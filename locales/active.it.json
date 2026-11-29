@@ -1042,5 +1042,41 @@
   },
   "TokenCreatedWarning": {
     "other": "Assicurati di copiare subito il tuo token API. Non potrai più vederlo in seguito!"
+  },
+  "EditImage": {
+    "other": "Modifica immagine"
+  },
+  "EditCurrentImage": {
+    "other": "Modifica immagine attuale"
+  },
+  "ImageEditorTitle": {
+    "other": "Ritaglia e ruota"
+  },
+  "ImageEditorHint": {
+    "other": "Trascina il riquadro per spostarlo e gli angoli per ridimensionarlo. Cambiare l'angolo reimposta il riquadro."
+  },
+  "ImageRotation": {
+    "other": "Rotazione"
+  },
+  "RotateLeft90": {
+    "other": "Ruota di 90° a sinistra"
+  },
+  "RotateRight90": {
+    "other": "Ruota di 90° a destra"
+  },
+  "CropRatio": {
+    "other": "Proporzioni del ritaglio"
+  },
+  "CropFree": {
+    "other": "Libero"
+  },
+  "CropAuto": {
+    "other": "Rimuovi angoli vuoti"
+  },
+  "ApplyImageEdit": {
+    "other": "Applica"
+  },
+  "ImageEditorLoadError": {
+    "other": "Impossibile aprire questa immagine."
   }
 }

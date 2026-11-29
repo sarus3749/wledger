@@ -1042,5 +1042,41 @@
   },
   "TokenCreatedWarning": {
     "other": "Assurez-vous de copier votre jeton API maintenant. Vous ne pourrez plus le voir par la suite !"
+  },
+  "EditImage": {
+    "other": "Modifier l'image"
+  },
+  "EditCurrentImage": {
+    "other": "Modifier l'image actuelle"
+  },
+  "ImageEditorTitle": {
+    "other": "Rogner et pivoter"
+  },
+  "ImageEditorHint": {
+    "other": "Faites glisser le cadre pour le déplacer et ses coins pour le redimensionner. Changer l'angle réinitialise le cadre."
+  },
+  "ImageRotation": {
+    "other": "Rotation"
+  },
+  "RotateLeft90": {
+    "other": "Pivoter de 90° à gauche"
+  },
+  "RotateRight90": {
+    "other": "Pivoter de 90° à droite"
+  },
+  "CropRatio": {
+    "other": "Format du rognage"
+  },
+  "CropFree": {
+    "other": "Libre"
+  },
+  "CropAuto": {
+    "other": "Supprimer les coins vides"
+  },
+  "ApplyImageEdit": {
+    "other": "Appliquer"
+  },
+  "ImageEditorLoadError": {
+    "other": "Impossible d'ouvrir cette image."
   }
 }

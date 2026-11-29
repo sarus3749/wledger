@@ -1060,5 +1060,41 @@
   },
   "TokenCreatedWarning": {
     "other": "Make sure to copy your API token now. You won't be able to see it again!"
+  },
+  "EditImage": {
+    "other": "Edit image"
+  },
+  "EditCurrentImage": {
+    "other": "Edit current image"
+  },
+  "ImageEditorTitle": {
+    "other": "Crop and rotate"
+  },
+  "ImageEditorHint": {
+    "other": "Drag the frame to move it and its corners to resize it. Changing the angle resets the frame."
+  },
+  "ImageRotation": {
+    "other": "Rotation"
+  },
+  "RotateLeft90": {
+    "other": "Rotate 90° left"
+  },
+  "RotateRight90": {
+    "other": "Rotate 90° right"
+  },
+  "CropRatio": {
+    "other": "Crop ratio"
+  },
+  "CropFree": {
+    "other": "Free"
+  },
+  "CropAuto": {
+    "other": "Remove empty corners"
+  },
+  "ApplyImageEdit": {
+    "other": "Apply"
+  },
+  "ImageEditorLoadError": {
+    "other": "Could not open this image."
   }
 }
