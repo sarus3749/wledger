@@ -1048,5 +1048,41 @@
   },
   "CurrencyHelp": {
     "other": "Wird für Stückkosten, Lagerwert und Stücklistenkosten verwendet."
+  },
+  "EditImage": {
+    "other": "Bild bearbeiten"
+  },
+  "EditCurrentImage": {
+    "other": "Aktuelles Bild bearbeiten"
+  },
+  "ImageEditorTitle": {
+    "other": "Zuschneiden und drehen"
+  },
+  "ImageEditorHint": {
+    "other": "Ziehen Sie den Rahmen zum Verschieben und die Ecken zum Ändern der Größe. Eine Winkeländerung setzt den Rahmen zurück."
+  },
+  "ImageRotation": {
+    "other": "Drehung"
+  },
+  "RotateLeft90": {
+    "other": "90° nach links drehen"
+  },
+  "RotateRight90": {
+    "other": "90° nach rechts drehen"
+  },
+  "CropRatio": {
+    "other": "Zuschnittverhältnis"
+  },
+  "CropFree": {
+    "other": "Frei"
+  },
+  "CropAuto": {
+    "other": "Leere Ecken entfernen"
+  },
+  "ApplyImageEdit": {
+    "other": "Anwenden"
+  },
+  "ImageEditorLoadError": {
+    "other": "Dieses Bild konnte nicht geöffnet werden."
   }
 }
