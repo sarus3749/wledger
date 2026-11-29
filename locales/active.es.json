@@ -708,7 +708,7 @@
     "other": "Control de Inventario"
   },
   "UnitCostLabel": {
-    "other": "Costo Unitario ($)"
+    "other": "Costo Unitario"
   },
   "MinStockLevel": {
     "other": "Nivel de Stock Mínimo"
@@ -1060,5 +1060,11 @@
   },
   "TokenCreatedWarning": {
     "other": "Asegúrate de copiar tu token de API ahora. ¡No podrás volver a verlo!"
+  },
+  "Currency": {
+    "other": "Moneda"
+  },
+  "CurrencyHelp": {
+    "other": "Se usa para mostrar costos unitarios, valor del inventario y costo de las listas de materiales."
   }
 }

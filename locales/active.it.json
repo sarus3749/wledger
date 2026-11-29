@@ -690,7 +690,7 @@
     "other": "Controllo Inventario"
   },
   "UnitCostLabel": {
-    "other": "Costo Unitario ($)"
+    "other": "Costo Unitario"
   },
   "MinStockLevel": {
     "other": "Livello Stock Minimo"
@@ -1042,5 +1042,11 @@
   },
   "TokenCreatedWarning": {
     "other": "Assicurati di copiare subito il tuo token API. Non potrai più vederlo in seguito!"
+  },
+  "Currency": {
+    "other": "Valuta"
+  },
+  "CurrencyHelp": {
+    "other": "Usata per mostrare costi unitari, valore del magazzino e costo delle distinte base."
   }
 }

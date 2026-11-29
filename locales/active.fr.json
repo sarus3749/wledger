@@ -690,7 +690,7 @@
     "other": "Contrôle d'inventaire"
   },
   "UnitCostLabel": {
-    "other": "Coût unitaire ($)"
+    "other": "Coût unitaire"
   },
   "MinStockLevel": {
     "other": "Niveau de stock min."
@@ -1042,5 +1042,11 @@
   },
   "TokenCreatedWarning": {
     "other": "Assurez-vous de copier votre jeton API maintenant. Vous ne pourrez plus le voir par la suite !"
+  },
+  "Currency": {
+    "other": "Monnaie"
+  },
+  "CurrencyHelp": {
+    "other": "Utilisée pour afficher les coûts unitaires, la valeur du stock et le coût des nomenclatures."
   }
 }

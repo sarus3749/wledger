@@ -257,3 +257,70 @@ func TestSettingsAuditLogging(t *testing.T) {
 		t.Errorf("expected summary in user delete log")
 	}
 }
+
+func TestHandleSettingsUpdate_Currency(t *testing.T) {
+	dbConn := openTestDB(t)
+	defer dbConn.Close()
+	setupTestSchema(t, dbConn)
+
+	s := db.NewStore(dbConn)
+	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
+	wClient := wled.NewClient()
+	h := &Handler{
+		Logger:   logger,
+		Queries:  s,
+		Database: dbConn,
+		Session:  scs.New(),
+		UIError:  uierror.New(logger),
+		Hardware: hardware.NewService(s, wClient, logger),
+		Settings: settings.NewService(s),
+		WLED:     wled.NewService(s, wClient, logger),
+	}
+	s.InitSettings(context.Background())
+
+	r := chi.NewRouter()
+	r.Post("/settings", h.HandleSettingsUpdate)
+	post := func(currencyCode string) *httptest.ResponseRecorder {
+		form := url.Values{}
+		form.Add("require_auth", "on")
+		form.Add("locate_timeout", "10")
+		if currencyCode != "" {
+			form.Add("currency", currencyCode)
+		}
+		req := httptest.NewRequest(http.MethodPost, "/settings", strings.NewReader(form.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		rr := httptest.NewRecorder()
+		r.ServeHTTP(rr, req)
+		return rr
+	}
+	current := func() string {
+		st, err := s.GetSettings(context.Background())
+		if err != nil {
+			t.Fatalf("get settings: %v", err)
+		}
+		return st.Currency
+	}
+
+	if rr := post("EUR"); rr.Code != http.StatusSeeOther {
+		t.Fatalf("valid currency expected redirect, got %d", rr.Code)
+	}
+	if got := current(); got != "EUR" {
+		t.Fatalf("expected EUR, got %q", got)
+	}
+
+	// A form without the field (e.g. an older client) keeps the stored currency.
+	if rr := post(""); rr.Code != http.StatusSeeOther {
+		t.Fatalf("form without currency expected redirect, got %d", rr.Code)
+	}
+	if got := current(); got != "EUR" {
+		t.Fatalf("currency must be kept when omitted, got %q", got)
+	}
+
+	// An unsupported code is rejected with 400 and does not change anything.
+	if rr := post("XXX"); rr.Code != http.StatusBadRequest {
+		t.Fatalf("invalid currency expected 400, got %d", rr.Code)
+	}
+	if got := current(); got != "EUR" {
+		t.Fatalf("currency must be unchanged after rejection, got %q", got)
+	}
+}

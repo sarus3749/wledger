@@ -690,7 +690,7 @@
     "other": "Bestandskontrolle"
   },
   "UnitCostLabel": {
-    "other": "Stückkosten ($)"
+    "other": "Stückkosten"
   },
   "MinStockLevel": {
     "other": "Mindestlagerbestand"
@@ -1042,5 +1042,11 @@
   },
   "TokenCreatedWarning": {
     "other": "Kopieren Sie Ihr API-Token jetzt. Sie können es später nicht mehr einsehen!"
+  },
+  "Currency": {
+    "other": "Währung"
+  },
+  "CurrencyHelp": {
+    "other": "Wird für Stückkosten, Lagerwert und Stücklistenkosten verwendet."
   }
 }

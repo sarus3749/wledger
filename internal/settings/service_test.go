@@ -3,6 +3,7 @@ package settings
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"strings"
 	"testing"
 
@@ -190,5 +191,61 @@ func TestService_PasswordHashingAndValidation(t *testing.T) {
 	}
 	if !auth.CheckPassword("valid-password-2", updated.PasswordHash) {
 		t.Fatal("updated password hash did not verify")
+	}
+}
+
+func TestService_CurrencySetting(t *testing.T) {
+	s, store, dbConn := setupTest(t)
+	defer dbConn.Close()
+	ctx := context.Background()
+	store.InitSettings(ctx)
+
+	base := UpdateSettingsParams{LocateTimeout: 10, ColorLocate: "#0000FF", ColorOk: "#00FF00", ColorLow: "#FFFF00", ColorCritical: "#FF0000"}
+
+	cur, err := s.GetSettings(ctx)
+	if err != nil {
+		t.Fatalf("get settings: %v", err)
+	}
+	if cur.Currency != "USD" {
+		t.Fatalf("default currency should be USD, got %q", cur.Currency)
+	}
+
+	// Omitting the currency keeps the current value.
+	if err := s.UpdateSettings(ctx, base); err != nil {
+		t.Fatalf("update without currency: %v", err)
+	}
+	if cur, _ = s.GetSettings(ctx); cur.Currency != "USD" {
+		t.Fatalf("currency changed unexpectedly: %q", cur.Currency)
+	}
+
+	// A valid code is stored normalized.
+	eur := " eur "
+	withEUR := base
+	withEUR.Currency = &eur
+	if err := s.UpdateSettings(ctx, withEUR); err != nil {
+		t.Fatalf("update to EUR: %v", err)
+	}
+	if cur, _ = s.GetSettings(ctx); cur.Currency != "EUR" {
+		t.Fatalf("expected EUR, got %q", cur.Currency)
+	}
+
+	// An unsupported code is rejected and nothing changes.
+	bad := "XXX"
+	withBad := base
+	withBad.Currency = &bad
+	if err := s.UpdateSettings(ctx, withBad); !errors.Is(err, ErrInvalidCurrency) {
+		t.Fatalf("expected ErrInvalidCurrency, got %v", err)
+	}
+	if cur, _ = s.GetSettings(ctx); cur.Currency != "EUR" {
+		t.Fatalf("currency changed after rejected update: %q", cur.Currency)
+	}
+
+	// The change is recorded in the audit log.
+	var n int
+	if err := dbConn.QueryRow(`SELECT COUNT(*) FROM audit_logs WHERE entity_type = 'SETTINGS' AND CAST(new_value AS TEXT) LIKE '%currency%'`).Scan(&n); err != nil {
+		t.Fatalf("audit query: %v", err)
+	}
+	if n == 0 {
+		t.Fatal("expected an audit entry for the currency change")
 	}
 }
