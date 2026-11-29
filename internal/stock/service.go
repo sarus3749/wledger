@@ -216,3 +216,27 @@ func (s *service) RemoveStock(ctx context.Context, req RemoveStockRequest) error
 		return nil
 	})
 }
+
+// SetQuantity replaces the quantity of a stock line (used when counting stock) and writes a
+// STOCK_COUNT audit entry. It runs on the given querier so callers can include it in their
+// own transaction. It returns the quantity the line had before.
+func SetQuantity(ctx context.Context, q db.Querier, assignmentID, quantity int64) (int64, error) {
+	if quantity < 0 {
+		return 0, fmt.Errorf("invalid quantity %d: it cannot be negative", quantity)
+	}
+	line, err := q.GetAssignment(ctx, assignmentID)
+	if err != nil {
+		return 0, fmt.Errorf("assignment not found: %w", err)
+	}
+	if line.Quantity == quantity {
+		return line.Quantity, nil
+	}
+	if err := q.UpdatePartAssignmentQuantityByID(ctx, db.UpdatePartAssignmentQuantityByIDParams{Quantity: quantity, ID: line.ID}); err != nil {
+		return 0, err
+	}
+	audit.Log(ctx, q, "STOCK_COUNT", "PART", line.PartID,
+		fmt.Sprintf("Counted stock: %d -> %d", line.Quantity, quantity),
+		map[string]any{"quantity": line.Quantity},
+		map[string]any{"quantity": quantity})
+	return line.Quantity, nil
+}

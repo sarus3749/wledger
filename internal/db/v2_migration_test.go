@@ -750,3 +750,45 @@ func TestMigration010_BinSpansAndHoverOption(t *testing.T) {
 		t.Fatal("the hover option was reset by an unrelated update")
 	}
 }
+
+func TestMigration011_InventorySessions(t *testing.T) {
+	conn, err := db.Open(filepath.Join(t.TempDir(), "mig011.db"))
+	if err != nil {
+		t.Fatalf("Open failed: %v", err)
+	}
+	defer conn.Close()
+	if err := db.Migrate(conn); err != nil {
+		t.Fatalf("Migrate failed: %v", err)
+	}
+	ctx := context.Background()
+	store := db.NewStore(conn)
+
+	sid, err := store.CreateInventorySession(ctx, db.CreateInventorySessionParams{ScopeName: "Rack", UserID: sql.NullInt64{}})
+	if err != nil {
+		t.Fatalf("CreateInventorySession: %v", err)
+	}
+	if err := store.AddInventorySessionBin(ctx, db.AddInventorySessionBinParams{SessionID: sid, Position: 1, BinID: 1, BinName: "A1", ContainerName: "Rack"}); err != nil {
+		t.Fatalf("AddInventorySessionBin: %v", err)
+	}
+	// A position can only be used once per session.
+	if err := store.AddInventorySessionBin(ctx, db.AddInventorySessionBinParams{SessionID: sid, Position: 1, BinID: 2, BinName: "B1"}); err == nil {
+		t.Error("two bins at the same position must be refused")
+	}
+	// Only the three known statuses are accepted.
+	if _, err := conn.Exec(`UPDATE inventory_session_bins SET status = 'weird' WHERE session_id = ?`, sid); err == nil {
+		t.Error("an unknown status must be refused by the CHECK constraint")
+	}
+	if err := store.RecordInventoryCount(ctx, db.RecordInventoryCountParams{SessionID: sid, BinID: 1, PartName: "Diode", Expected: 3, Counted: 5}); err != nil {
+		t.Fatalf("RecordInventoryCount: %v", err)
+	}
+
+	// Deleting a session removes its plan and counts, not other data.
+	if _, err := conn.Exec(`DELETE FROM inventory_sessions WHERE id = ?`, sid); err != nil {
+		t.Fatalf("delete session: %v", err)
+	}
+	var left int
+	_ = conn.QueryRow(`SELECT (SELECT COUNT(*) FROM inventory_session_bins) + (SELECT COUNT(*) FROM inventory_counts)`).Scan(&left)
+	if left != 0 {
+		t.Errorf("the plan and counts must go with their session, %d rows left", left)
+	}
+}

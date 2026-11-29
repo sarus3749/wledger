@@ -1174,5 +1174,98 @@
   },
   "Quantity": {
     "other": "Quantidade"
+  },
+  "StockCount": {
+    "other": "Contagem de estoque"
+  },
+  "StockCountIntro": {
+    "other": "Percorra suas gavetas uma a uma, conte o que realmente há dentro e o estoque é corrigido no caminho."
+  },
+  "StartStockCount": {
+    "other": "Iniciar uma contagem"
+  },
+  "StockCountRack": {
+    "other": "Rack"
+  },
+  "AllRacks": {
+    "other": "Todos os racks"
+  },
+  "StartCounting": {
+    "other": "Começar a contar"
+  },
+  "NoDrawersToCount": {
+    "other": "Ainda não há gavetas para contar. Crie primeiro um rack com gavetas."
+  },
+  "RecentStockCounts": {
+    "other": "Contagens recentes"
+  },
+  "Date": {
+    "other": "Data"
+  },
+  "DrawersCounted": {
+    "other": "Gavetas contadas"
+  },
+  "DifferencesFound": {
+    "other": "Diferenças encontradas"
+  },
+  "ViewSummary": {
+    "other": "Ver resumo"
+  },
+  "ResumeStockCount": {
+    "other": "Retomar"
+  },
+  "DrawerProgress": {
+    "other": "Gaveta {{.Current}} de {{.Total}}"
+  },
+  "EmptyDrawerCount": {
+    "other": "Esta gaveta não tem estoque registrado, então não há nada para contar. Valide para continuar."
+  },
+  "ExpectedQty": {
+    "other": "Esperado"
+  },
+  "CountedQty": {
+    "other": "Contado"
+  },
+  "ValidateAndNext": {
+    "other": "Validar e próxima"
+  },
+  "ValidateAndFinish": {
+    "other": "Validar e concluir"
+  },
+  "SkipDrawer": {
+    "other": "Pular"
+  },
+  "PreviousDrawer": {
+    "other": "Anterior"
+  },
+  "FinishStockCount": {
+    "other": "Concluir"
+  },
+  "StockCountSummary": {
+    "other": "Resumo da contagem"
+  },
+  "DrawersSkipped": {
+    "other": "Gavetas puladas"
+  },
+  "DrawersNotReached": {
+    "other": "Não alcançadas"
+  },
+  "DrawersNotCounted": {
+    "other": "Gavetas não contadas"
+  },
+  "NoDifferences": {
+    "other": "Nenhuma diferença: o estoque registrado estava certo."
+  },
+  "Drawer": {
+    "other": "Gaveta"
+  },
+  "PartLabel": {
+    "other": "Peça"
+  },
+  "Difference": {
+    "other": "Diferença"
+  },
+  "BackToStockCounts": {
+    "other": "Voltar às contagens"
   }
 }

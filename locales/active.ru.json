@@ -1174,5 +1174,98 @@
   },
   "Quantity": {
     "other": "Количество"
+  },
+  "StockCount": {
+    "other": "Инвентаризация"
+  },
+  "StockCountIntro": {
+    "other": "Проходите по ячейкам по одной, считайте, что в них на самом деле, и запасы исправляются по ходу."
+  },
+  "StartStockCount": {
+    "other": "Начать инвентаризацию"
+  },
+  "StockCountRack": {
+    "other": "Стеллаж"
+  },
+  "AllRacks": {
+    "other": "Все стеллажи"
+  },
+  "StartCounting": {
+    "other": "Начать подсчёт"
+  },
+  "NoDrawersToCount": {
+    "other": "Пока нет ячеек для подсчёта. Сначала создайте стеллаж с ячейками."
+  },
+  "RecentStockCounts": {
+    "other": "Недавние инвентаризации"
+  },
+  "Date": {
+    "other": "Дата"
+  },
+  "DrawersCounted": {
+    "other": "Посчитано ячеек"
+  },
+  "DifferencesFound": {
+    "other": "Найдено расхождений"
+  },
+  "ViewSummary": {
+    "other": "Показать итоги"
+  },
+  "ResumeStockCount": {
+    "other": "Продолжить"
+  },
+  "DrawerProgress": {
+    "other": "Ячейка {{.Current}} из {{.Total}}"
+  },
+  "EmptyDrawerCount": {
+    "other": "В этой ячейке нет учтённых запасов, считать нечего. Подтвердите, чтобы перейти дальше."
+  },
+  "ExpectedQty": {
+    "other": "Ожидается"
+  },
+  "CountedQty": {
+    "other": "Посчитано"
+  },
+  "ValidateAndNext": {
+    "other": "Подтвердить и далее"
+  },
+  "ValidateAndFinish": {
+    "other": "Подтвердить и завершить"
+  },
+  "SkipDrawer": {
+    "other": "Пропустить"
+  },
+  "PreviousDrawer": {
+    "other": "Назад"
+  },
+  "FinishStockCount": {
+    "other": "Завершить"
+  },
+  "StockCountSummary": {
+    "other": "Итоги инвентаризации"
+  },
+  "DrawersSkipped": {
+    "other": "Пропущено ячеек"
+  },
+  "DrawersNotReached": {
+    "other": "Не дошли"
+  },
+  "DrawersNotCounted": {
+    "other": "Непосчитанные ячейки"
+  },
+  "NoDifferences": {
+    "other": "Расхождений нет: учтённые запасы были верными."
+  },
+  "Drawer": {
+    "other": "Ячейка"
+  },
+  "PartLabel": {
+    "other": "Деталь"
+  },
+  "Difference": {
+    "other": "Разница"
+  },
+  "BackToStockCounts": {
+    "other": "К списку инвентаризаций"
   }
 }

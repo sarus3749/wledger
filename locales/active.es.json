@@ -1192,5 +1192,98 @@
   },
   "Quantity": {
     "other": "Cantidad"
+  },
+  "StockCount": {
+    "other": "Recuento de stock"
+  },
+  "StockCountIntro": {
+    "other": "Recorra sus cajones uno a uno, cuente lo que hay de verdad y el stock se corrige sobre la marcha."
+  },
+  "StartStockCount": {
+    "other": "Iniciar un recuento"
+  },
+  "StockCountRack": {
+    "other": "Rack"
+  },
+  "AllRacks": {
+    "other": "Todos los racks"
+  },
+  "StartCounting": {
+    "other": "Empezar a contar"
+  },
+  "NoDrawersToCount": {
+    "other": "Aún no hay cajones que contar. Cree primero un rack con cajones."
+  },
+  "RecentStockCounts": {
+    "other": "Recuentos recientes"
+  },
+  "Date": {
+    "other": "Fecha"
+  },
+  "DrawersCounted": {
+    "other": "Cajones contados"
+  },
+  "DifferencesFound": {
+    "other": "Diferencias halladas"
+  },
+  "ViewSummary": {
+    "other": "Ver resumen"
+  },
+  "ResumeStockCount": {
+    "other": "Reanudar"
+  },
+  "DrawerProgress": {
+    "other": "Cajón {{.Current}} de {{.Total}}"
+  },
+  "EmptyDrawerCount": {
+    "other": "Este cajón no tiene stock registrado, así que no hay nada que contar. Valide para continuar."
+  },
+  "ExpectedQty": {
+    "other": "Esperado"
+  },
+  "CountedQty": {
+    "other": "Contado"
+  },
+  "ValidateAndNext": {
+    "other": "Validar y siguiente"
+  },
+  "ValidateAndFinish": {
+    "other": "Validar y terminar"
+  },
+  "SkipDrawer": {
+    "other": "Saltar"
+  },
+  "PreviousDrawer": {
+    "other": "Anterior"
+  },
+  "FinishStockCount": {
+    "other": "Terminar"
+  },
+  "StockCountSummary": {
+    "other": "Resumen del recuento"
+  },
+  "DrawersSkipped": {
+    "other": "Cajones saltados"
+  },
+  "DrawersNotReached": {
+    "other": "Sin alcanzar"
+  },
+  "DrawersNotCounted": {
+    "other": "Cajones sin contar"
+  },
+  "NoDifferences": {
+    "other": "Sin diferencias: el stock registrado era correcto."
+  },
+  "Drawer": {
+    "other": "Cajón"
+  },
+  "PartLabel": {
+    "other": "Pieza"
+  },
+  "Difference": {
+    "other": "Diferencia"
+  },
+  "BackToStockCounts": {
+    "other": "Volver a los recuentos"
   }
 }

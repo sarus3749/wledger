@@ -1192,5 +1192,98 @@
   },
   "Quantity": {
     "other": "Quantity"
+  },
+  "StockCount": {
+    "other": "Stock count"
+  },
+  "StockCountIntro": {
+    "other": "Walk through your drawers one by one, count what is really inside, and the stock is corrected as you go."
+  },
+  "StartStockCount": {
+    "other": "Start a stock count"
+  },
+  "StockCountRack": {
+    "other": "Rack"
+  },
+  "AllRacks": {
+    "other": "All racks"
+  },
+  "StartCounting": {
+    "other": "Start counting"
+  },
+  "NoDrawersToCount": {
+    "other": "There are no drawers to count yet. Create a rack with drawers first."
+  },
+  "RecentStockCounts": {
+    "other": "Recent stock counts"
+  },
+  "Date": {
+    "other": "Date"
+  },
+  "DrawersCounted": {
+    "other": "Drawers counted"
+  },
+  "DifferencesFound": {
+    "other": "Differences found"
+  },
+  "ViewSummary": {
+    "other": "View summary"
+  },
+  "ResumeStockCount": {
+    "other": "Resume"
+  },
+  "DrawerProgress": {
+    "other": "Drawer {{.Current}} of {{.Total}}"
+  },
+  "EmptyDrawerCount": {
+    "other": "This drawer has no recorded stock, so there is nothing to count. Validate to move on."
+  },
+  "ExpectedQty": {
+    "other": "Expected"
+  },
+  "CountedQty": {
+    "other": "Counted"
+  },
+  "ValidateAndNext": {
+    "other": "Validate and next"
+  },
+  "ValidateAndFinish": {
+    "other": "Validate and finish"
+  },
+  "SkipDrawer": {
+    "other": "Skip"
+  },
+  "PreviousDrawer": {
+    "other": "Previous"
+  },
+  "FinishStockCount": {
+    "other": "Finish"
+  },
+  "StockCountSummary": {
+    "other": "Stock count summary"
+  },
+  "DrawersSkipped": {
+    "other": "Drawers skipped"
+  },
+  "DrawersNotReached": {
+    "other": "Not reached"
+  },
+  "DrawersNotCounted": {
+    "other": "Drawers not counted"
+  },
+  "NoDifferences": {
+    "other": "No difference: the recorded stock was right."
+  },
+  "Drawer": {
+    "other": "Drawer"
+  },
+  "PartLabel": {
+    "other": "Part"
+  },
+  "Difference": {
+    "other": "Difference"
+  },
+  "BackToStockCounts": {
+    "other": "Back to stock counts"
   }
 }

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tuxedocurly/wledger/internal/auth"
 	"github.com/tuxedocurly/wledger/internal/i18n"
 )
 
@@ -145,5 +146,25 @@ func TestPartPickerResults(t *testing.T) {
 	_ = PartPickerResults(nil, 3).Render(ctx, &buf)
 	if strings.Contains(buf.String(), "<form") || !strings.Contains(buf.String(), "No parts found") {
 		t.Errorf("an empty result shows a message and no form: %s", buf.String())
+	}
+}
+
+func TestNavLinks_StockCountOnlyForEditors(t *testing.T) {
+	ctx := testCtx(t)
+	render := func(role string) string {
+		var buf bytes.Buffer
+		if err := NavLinks(auth.User{ID: 1, Role: role}).Render(ctx, &buf); err != nil {
+			t.Fatalf("render: %v", err)
+		}
+		return buf.String()
+	}
+	if html := render("editor"); !strings.Contains(html, `href="/stock-count"`) || !strings.Contains(html, "Stock count") {
+		t.Error("editors see the stock count entry")
+	}
+	if html := render("admin"); !strings.Contains(html, `href="/stock-count"`) {
+		t.Error("admins see the stock count entry")
+	}
+	if html := render("viewer"); strings.Contains(html, "/stock-count") {
+		t.Error("viewers cannot count stock, so they get no entry")
 	}
 }
