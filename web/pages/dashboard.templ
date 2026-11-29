@@ -107,6 +107,7 @@ templ Dashboard(user auth.User, stats db.GetDashboardStatsRow, dashboardWalls []
 				}
 			}
 		</div>
+		<script src={ web.Static("/static/js/bin_hover.js") }></script>
 		<!-- Create Wall Modal -->
 		@components.Modal(components.ModalProps{
 			ID:    "create_wall_modal",

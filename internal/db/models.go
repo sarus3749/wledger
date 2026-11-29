@@ -40,6 +40,8 @@ type Bin struct {
 	Width       sql.NullInt64 `json:"width"`
 	GridX       sql.NullInt64 `json:"grid_x"`
 	GridY       sql.NullInt64 `json:"grid_y"`
+	ColSpan     int64         `json:"col_span"`
+	RowSpan     int64         `json:"row_span"`
 }
 
 type Container struct {
@@ -185,6 +187,7 @@ type Setting struct {
 	EnableControllerPing          sql.NullBool   `json:"enable_controller_ping"`
 	ControllerPingIntervalSeconds sql.NullInt64  `json:"controller_ping_interval_seconds"`
 	Currency                      string         `json:"currency"`
+	DashboardBinHover             bool           `json:"dashboard_bin_hover"`
 }
 
 type SystemFlag struct {

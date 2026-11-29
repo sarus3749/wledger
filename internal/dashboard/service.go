@@ -6,6 +6,7 @@ import (
 	"sort"
 
 	"github.com/tuxedocurly/wledger/internal/db"
+	"github.com/tuxedocurly/wledger/internal/images"
 	"github.com/tuxedocurly/wledger/internal/stock"
 	"github.com/tuxedocurly/wledger/web/components"
 )
@@ -205,6 +206,7 @@ func (s *service) GetWallWithContainers(ctx context.Context, wallID int64) ([]co
 		return posMap[results[i].ID] < posMap[results[j].ID]
 	})
 
+	s.enrichContainers(ctx, results)
 	return results, nil
 }
 
@@ -340,6 +342,9 @@ func (s *service) GetAllWallsWithContainers(ctx context.Context) ([]components.D
 		result = append(result, *dashboardWall)
 	}
 
+	for i := range result {
+		s.enrichContainers(ctx, result[i].Containers)
+	}
 	return result, nil
 }
 
@@ -430,6 +435,9 @@ func (s *service) GetGrid(ctx context.Context) ([]components.DashboardController
 		}
 	}
 
+	for i := range controllers {
+		s.enrichContainers(ctx, controllers[i].Containers)
+	}
 	return controllers, nil
 }
 
@@ -467,6 +475,7 @@ func (s *service) GetGridByController(ctx context.Context, controllerID int64) (
 		return nil, sql.ErrNoRows
 	}
 
+	s.enrichContainers(ctx, controllers[0].Containers)
 	return &controllers[0], nil
 }
 
@@ -559,4 +568,51 @@ func buildDashboardGridView(rows []gridRowData) []components.DashboardController
 	})
 
 	return controllers
+}
+
+// enrichContainers completes the bins of already assembled dashboard containers: their
+// visual size always, and - when the dashboard layout option is on - the racks' layout
+// flag and each bin's contents for the hover popup.
+func (s *service) enrichContainers(ctx context.Context, containers []components.DashboardContainer) {
+	if len(containers) == 0 {
+		return
+	}
+	type span struct{ cols, rows int }
+	spans := map[int64]span{}
+	if bins, err := s.store.GetAllBins(ctx); err == nil {
+		for _, b := range bins {
+			spans[b.ID] = span{int(b.ColSpan), int(b.RowSpan)}
+		}
+	}
+
+	showLayout := false
+	if settings, err := s.store.GetSettings(ctx); err == nil {
+		showLayout = settings.DashboardBinHover
+	}
+	contents := map[int64][]components.DashboardBinContent{}
+	if showLayout {
+		if rows, err := s.store.ListBinContents(ctx); err == nil {
+			for _, r := range rows {
+				contents[r.BinID.Int64] = append(contents[r.BinID.Int64], components.DashboardBinContent{
+					PartID:    r.PartID,
+					Name:      r.PartName,
+					ImagePath: images.ThumbURL(r.ImagePath.String),
+					Quantity:  r.Quantity,
+				})
+			}
+		}
+	}
+
+	for ci := range containers {
+		containers[ci].ShowLayout = showLayout
+		for bi := range containers[ci].Bins {
+			bin := &containers[ci].Bins[bi]
+			if sp, ok := spans[bin.ID]; ok {
+				bin.ColSpan, bin.RowSpan = sp.cols, sp.rows
+			}
+			if showLayout {
+				bin.Contents = contents[bin.ID]
+			}
+		}
+	}
 }

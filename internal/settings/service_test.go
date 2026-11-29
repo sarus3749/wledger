@@ -249,3 +249,45 @@ func TestService_CurrencySetting(t *testing.T) {
 		t.Fatal("expected an audit entry for the currency change")
 	}
 }
+
+func TestService_DashboardBinHoverSetting(t *testing.T) {
+	s, store, dbConn := setupTest(t)
+	defer dbConn.Close()
+	ctx := context.Background()
+	store.InitSettings(ctx)
+
+	base := UpdateSettingsParams{LocateTimeout: 10, ColorLocate: "#0000FF", ColorOk: "#00FF00", ColorLow: "#FFFF00", ColorCritical: "#FF0000"}
+	if cur, _ := s.GetSettings(ctx); cur.DashboardBinHover {
+		t.Fatal("the dashboard layout option is off by default")
+	}
+
+	on := true
+	withOn := base
+	withOn.DashboardBinHover = &on
+	if err := s.UpdateSettings(ctx, withOn); err != nil {
+		t.Fatalf("enable: %v", err)
+	}
+	if cur, _ := s.GetSettings(ctx); !cur.DashboardBinHover {
+		t.Fatal("expected the option to be on")
+	}
+	// Omitting it (nil) keeps the stored value.
+	if err := s.UpdateSettings(ctx, base); err != nil {
+		t.Fatalf("update without the option: %v", err)
+	}
+	if cur, _ := s.GetSettings(ctx); !cur.DashboardBinHover {
+		t.Fatal("an update that omits the option must not switch it off")
+	}
+	off := false
+	withOff := base
+	withOff.DashboardBinHover = &off
+	if err := s.UpdateSettings(ctx, withOff); err != nil {
+		t.Fatalf("disable: %v", err)
+	}
+	if cur, _ := s.GetSettings(ctx); cur.DashboardBinHover {
+		t.Fatal("expected the option to be off again")
+	}
+	var n int
+	if err := dbConn.QueryRow(`SELECT COUNT(*) FROM audit_logs WHERE entity_type = 'SETTINGS' AND CAST(new_value AS TEXT) LIKE '%dashboard_bin_hover%'`).Scan(&n); err != nil || n < 2 {
+		t.Fatalf("both changes must be audited, got %d (err %v)", n, err)
+	}
+}

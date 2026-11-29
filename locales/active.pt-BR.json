@@ -1135,5 +1135,44 @@
   },
   "CameraUnavailable": {
     "other": "A câmera não está disponível. Verifique a permissão do navegador e se a página usa HTTPS."
+  },
+  "DashboardRacks": {
+    "other": "Racks do painel"
+  },
+  "DashboardBinHover": {
+    "other": "Mostrar os racks com o esquema das gavetas"
+  },
+  "DashboardBinHoverHelp": {
+    "other": "Desenha as gavetas de cada rack no painel, no tamanho real. Ao passar o mouse sobre uma gaveta, suas peças aparecem com imagens e quantidades."
+  },
+  "EmptyDrawer": {
+    "other": "Esta gaveta está vazia."
+  },
+  "BinColumnSpan": {
+    "other": "Largura (colunas)"
+  },
+  "BinRowSpan": {
+    "other": "Altura (linhas)"
+  },
+  "BinSpanBlocked": {
+    "other": "Esse tamanho cobriria outra gaveta. Remova essa gaveta primeiro."
+  },
+  "BinSpanLimit": {
+    "other": "Uma gaveta não pode ultrapassar a borda da grade."
+  },
+  "AddExistingPart": {
+    "other": "Adicionar peça existente"
+  },
+  "AddExistingPartHint": {
+    "other": "Pesquise no seu inventário, escolha uma quantidade e adicione a esta gaveta."
+  },
+  "AlreadyInThisBin": {
+    "other": "Já nesta gaveta"
+  },
+  "Add": {
+    "other": "Adicionar"
+  },
+  "Quantity": {
+    "other": "Quantidade"
   }
 }

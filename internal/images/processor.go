@@ -202,3 +202,21 @@ func RegenerateThumbnails() (int, error) {
 	}
 	return rebuilt, nil
 }
+
+// ThumbURL returns the web path of an uploaded image's thumbnail when it exists on
+// disk, and the image's own path otherwise.
+func ThumbURL(webPath string) string {
+	if webPath == "" || !strings.HasPrefix(webPath, config.UrlPrefixImages) {
+		return webPath
+	}
+	name := filepath.Base(webPath)
+	ext := filepath.Ext(name)
+	base := strings.TrimSuffix(name, ext)
+	if ext == "" || strings.HasSuffix(base, "_thumb") {
+		return webPath
+	}
+	if info, err := os.Stat(filepath.Join(config.DirUploadsImages, base+"_thumb.jpg")); err != nil || info.IsDir() {
+		return webPath
+	}
+	return config.UrlPrefixImages + base + "_thumb.jpg"
+}

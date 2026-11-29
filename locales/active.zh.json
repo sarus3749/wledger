@@ -1135,5 +1135,44 @@
   },
   "CameraUnavailable": {
     "other": "摄像头不可用。请检查浏览器权限，并确认页面使用 HTTPS。"
+  },
+  "DashboardRacks": {
+    "other": "仪表板货架"
+  },
+  "DashboardBinHover": {
+    "other": "显示带抽屉布局的货架"
+  },
+  "DashboardBinHoverHelp": {
+    "other": "在仪表板上按实际大小绘制每个货架的抽屉。悬停抽屉时会列出其中的零件、图片和数量。"
+  },
+  "EmptyDrawer": {
+    "other": "此抽屉为空。"
+  },
+  "BinColumnSpan": {
+    "other": "宽度（列）"
+  },
+  "BinRowSpan": {
+    "other": "高度（行）"
+  },
+  "BinSpanBlocked": {
+    "other": "此尺寸会覆盖另一个抽屉，请先删除该抽屉。"
+  },
+  "BinSpanLimit": {
+    "other": "抽屉不能超出网格边缘。"
+  },
+  "AddExistingPart": {
+    "other": "添加已有零件"
+  },
+  "AddExistingPartHint": {
+    "other": "在库存中搜索，选择数量并添加到此抽屉。"
+  },
+  "AlreadyInThisBin": {
+    "other": "已在此抽屉中"
+  },
+  "Add": {
+    "other": "添加"
+  },
+  "Quantity": {
+    "other": "数量"
   }
 }

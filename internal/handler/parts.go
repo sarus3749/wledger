@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -15,6 +16,7 @@ import (
 	"github.com/tuxedocurly/wledger/internal/config"
 	"github.com/tuxedocurly/wledger/internal/db"
 	"github.com/tuxedocurly/wledger/internal/i18n"
+	"github.com/tuxedocurly/wledger/internal/images"
 	"github.com/tuxedocurly/wledger/internal/parts"
 	"github.com/tuxedocurly/wledger/internal/stock"
 	"github.com/tuxedocurly/wledger/web/components"
@@ -364,6 +366,8 @@ func (h *Handler) buildStandaloneBinPickerGrid(ctx context.Context) components.D
 				Name:     b.Name,
 				GridX:    gx,
 				GridY:    gy,
+				ColSpan:  int(b.ColSpan),
+				RowSpan:  int(b.RowSpan),
 				Statuses: statuses,
 			})
 		}
@@ -408,6 +412,12 @@ func (h *Handler) HandlePartAssign(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Adding from a bin's page returns to that bin's list. Only that exact local shape is
+	// honoured, so the parameter can never be used as an open redirect.
+	if rt := r.FormValue("return_to"); binReturnPattern.MatchString(rt) {
+		http.Redirect(w, r, rt, http.StatusSeeOther)
+		return
+	}
 	http.Redirect(w, r, fmt.Sprintf("/parts/%d", partID), http.StatusSeeOther)
 }
 
@@ -692,4 +702,38 @@ func (h *Handler) HandleQuickStockAdjust(w http.ResponseWriter, r *http.Request)
 	}
 	user, _ := auth.LookupUser(r.Context())
 	pages.PartQuickStock(view, user.CanWrite()).Render(r.Context(), w)
+}
+
+var binReturnPattern = regexp.MustCompile(`^/parts\?bin=[0-9]+$`)
+
+// GET /parts/picker?bin=N&q=text
+// Lists inventory parts that can be added to bin N (HTMX fragment for the picker dialog).
+func (h *Handler) HandlePartPicker(w http.ResponseWriter, r *http.Request) {
+	binID, err := strconv.ParseInt(r.URL.Query().Get("bin"), 10, 64)
+	if err != nil || binID <= 0 {
+		h.UIError.Respond(w, r, err, "Invalid bin", http.StatusBadRequest)
+		return
+	}
+	views, err := h.Parts.ListPartsFiltered(r.Context(), parts.ListPartsFilter{Search: strings.TrimSpace(r.URL.Query().Get("q")), Page: 1})
+	if err != nil {
+		h.UIError.Respond(w, r, err, "Failed to search parts", http.StatusInternalServerError)
+		return
+	}
+	items := make([]components.PartPickerItem, 0, len(views))
+	for _, v := range views {
+		item := components.PartPickerItem{ID: v.ID, Name: v.Name, TotalStock: v.TotalStock}
+		if v.PartNumber.Valid {
+			item.PartNumber = v.PartNumber.String
+		}
+		if v.ImagePath.Valid {
+			item.ImagePath = images.ThumbURL(v.ImagePath.String)
+		}
+		for _, a := range v.Assignments {
+			if a.BinID == binID {
+				item.InThisBin += a.Quantity
+			}
+		}
+		items = append(items, item)
+	}
+	components.PartPickerResults(items, binID).Render(r.Context(), w)
 }

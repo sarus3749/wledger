@@ -1153,5 +1153,44 @@
   },
   "CameraUnavailable": {
     "other": "La cámara no está disponible. Compruebe el permiso del navegador y que la página use HTTPS."
+  },
+  "DashboardRacks": {
+    "other": "Racks del panel"
+  },
+  "DashboardBinHover": {
+    "other": "Mostrar los racks con su esquema de cajones"
+  },
+  "DashboardBinHoverHelp": {
+    "other": "Dibuja los cajones de cada rack en el panel, con su tamaño real. Al pasar el ratón por un cajón se listan sus piezas con imagen y cantidad."
+  },
+  "EmptyDrawer": {
+    "other": "Este cajón está vacío."
+  },
+  "BinColumnSpan": {
+    "other": "Ancho (columnas)"
+  },
+  "BinRowSpan": {
+    "other": "Alto (filas)"
+  },
+  "BinSpanBlocked": {
+    "other": "Ese tamaño cubriría otro cajón. Elimine primero ese cajón."
+  },
+  "BinSpanLimit": {
+    "other": "Un cajón no puede sobrepasar el borde de la cuadrícula."
+  },
+  "AddExistingPart": {
+    "other": "Añadir pieza existente"
+  },
+  "AddExistingPartHint": {
+    "other": "Busque en su inventario, elija una cantidad y añádala a este cajón."
+  },
+  "AlreadyInThisBin": {
+    "other": "Ya en este cajón"
+  },
+  "Add": {
+    "other": "Añadir"
+  },
+  "Quantity": {
+    "other": "Cantidad"
   }
 }

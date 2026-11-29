@@ -180,6 +180,7 @@ func NewWithOptions(ctx context.Context, mw *middleware.Manager, sessionManager 
 
 				// Parts CRUD
 				r.Get("/parts/new", h.HandlePartsNew)
+				r.Get("/parts/picker", h.HandlePartPicker)
 				r.With(middleware.MaxBodyBytes(config.MaxUploadSizeParts)).Post("/parts", h.HandlePartsCreate)
 				r.Post("/parts/parse-barcode", h.HandleParseBarcode)
 				r.Get("/parts/import/template", h.HandlePartsImportTemplate)

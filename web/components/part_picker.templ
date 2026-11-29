@@ -1,0 +1,108 @@
+package components
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/tuxedocurly/wledger/internal/i18n"
+)
+
+// PartPickerItem is one inventory part offered when adding an existing part to a bin.
+type PartPickerItem struct {
+	ID         int64
+	Name       string
+	PartNumber string
+	ImagePath  string
+	TotalStock int64
+	InThisBin  int64
+}
+
+// BinIDFromFilters returns the id of the bin the inventory list is filtered on, or 0.
+func BinIDFromFilters(f PartSearchFilters) int64 {
+	for _, raw := range []string{f.Bin, f.BinID} {
+		if id, err := strconv.ParseInt(raw, 10, 64); err == nil && id > 0 {
+			return id
+		}
+	}
+	return 0
+}
+
+// AddExistingPartButton opens the picker dialog for the given bin.
+templ AddExistingPartButton(binID int64) {
+	<button
+		type="button"
+		id="add-existing-part-btn"
+		class="btn btn-outline flex-1 md:flex-none shadow-sm"
+		onclick="add_existing_modal.showModal()"
+	>
+		{ i18n.T(ctx, "AddExistingPart") }
+	</button>
+}
+
+// AddExistingPartModal is the dialog that searches the inventory and adds a quantity of
+// the chosen part to a bin. Results come from GET /parts/picker.
+templ AddExistingPartModal(binID int64) {
+	<dialog id="add_existing_modal" class="modal">
+		<div class="modal-box max-w-2xl">
+			<h3 class="font-bold text-lg mb-3">{ i18n.T(ctx, "AddExistingPart") }</h3>
+			<p class="text-xs opacity-60 mb-3">{ i18n.T(ctx, "AddExistingPartHint") }</p>
+			<input
+				type="search"
+				name="q"
+				class="input input-bordered w-full mb-4"
+				placeholder={ i18n.T(ctx, "SearchPartsPlaceholder") }
+				autocomplete="off"
+				hx-get={ fmt.Sprintf("/parts/picker?bin=%d", binID) }
+				hx-trigger="input changed delay:250ms, search, load"
+				hx-target="#add-existing-results"
+				hx-swap="innerHTML"
+			/>
+			<div id="add-existing-results" class="max-h-[50vh] overflow-y-auto"></div>
+			<div class="modal-action">
+				<form method="dialog">
+					<button class="btn btn-ghost">{ i18n.T(ctx, "Cancel") }</button>
+				</form>
+			</div>
+		</div>
+		<form method="dialog" class="modal-backdrop"><button type="submit">close</button></form>
+	</dialog>
+}
+
+// PartPickerResults lists the matching parts, each with a quantity and an Add button.
+templ PartPickerResults(items []PartPickerItem, binID int64) {
+	if len(items) == 0 {
+		<p class="py-6 text-center text-sm opacity-60">{ i18n.T(ctx, "NoPartsFound") }</p>
+	} else {
+		<ul class="divide-y divide-base-300">
+			for _, it := range items {
+				<li class="py-2" data-picker-part={ fmt.Sprintf("%d", it.ID) }>
+					<form method="POST" action={ templ.SafeURL(fmt.Sprintf("/parts/%d/assign", it.ID)) } class="flex items-center gap-3">
+						<input type="hidden" name="bin_id" value={ fmt.Sprintf("%d", binID) }/>
+						<input type="hidden" name="return_to" value={ fmt.Sprintf("/parts?bin=%d", binID) }/>
+						if it.ImagePath != "" {
+							<img src={ it.ImagePath } alt="" class="h-12 w-12 shrink-0 rounded bg-base-300 object-contain"/>
+						} else {
+							<span class="flex h-12 w-12 shrink-0 items-center justify-center rounded bg-base-300 text-xl opacity-40">📦</span>
+						}
+						<div class="min-w-0 flex-1">
+							<p class="truncate font-medium" title={ it.Name }>{ it.Name }</p>
+							<p class="truncate text-xs opacity-60">
+								if it.PartNumber != "" {
+									<span class="font-mono"># { it.PartNumber }</span>
+									<span> · </span>
+								}
+								{ i18n.T(ctx, "Stock") }: { fmt.Sprintf("%d", it.TotalStock) }
+								if it.InThisBin > 0 {
+									<span> · </span>
+									<span class="font-semibold">{ i18n.T(ctx, "AlreadyInThisBin") }: { fmt.Sprintf("%d", it.InThisBin) }</span>
+								}
+							</p>
+						</div>
+						<input type="number" name="quantity" value="1" min="1" class="input input-bordered input-sm w-20 shrink-0" aria-label={ i18n.T(ctx, "Quantity") }/>
+						<button type="submit" class="btn btn-primary btn-sm shrink-0">{ i18n.T(ctx, "Add") }</button>
+					</form>
+				</li>
+			}
+		</ul>
+	}
+}

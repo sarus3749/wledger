@@ -1135,5 +1135,44 @@
   },
   "CameraUnavailable": {
     "other": "Die Kamera ist nicht verfügbar. Prüfen Sie die Browser-Berechtigung und ob die Seite HTTPS nutzt."
+  },
+  "DashboardRacks": {
+    "other": "Racks im Dashboard"
+  },
+  "DashboardBinHover": {
+    "other": "Racks mit ihrem Fachplan anzeigen"
+  },
+  "DashboardBinHoverHelp": {
+    "other": "Zeichnet die Fächer jedes Racks im Dashboard in ihrer echten Größe. Beim Überfahren eines Fachs werden seine Teile mit Bild und Menge aufgelistet."
+  },
+  "EmptyDrawer": {
+    "other": "Dieses Fach ist leer."
+  },
+  "BinColumnSpan": {
+    "other": "Breite (Spalten)"
+  },
+  "BinRowSpan": {
+    "other": "Höhe (Zeilen)"
+  },
+  "BinSpanBlocked": {
+    "other": "Diese Größe würde ein anderes Fach überdecken. Entfernen Sie dieses Fach zuerst."
+  },
+  "BinSpanLimit": {
+    "other": "Ein Fach kann nicht über den Rand des Rasters hinausragen."
+  },
+  "AddExistingPart": {
+    "other": "Vorhandenes Teil hinzufügen"
+  },
+  "AddExistingPartHint": {
+    "other": "Durchsuchen Sie Ihr Inventar, wählen Sie eine Menge und fügen Sie sie diesem Fach hinzu."
+  },
+  "AlreadyInThisBin": {
+    "other": "Bereits in diesem Fach"
+  },
+  "Add": {
+    "other": "Hinzufügen"
+  },
+  "Quantity": {
+    "other": "Menge"
   }
 }

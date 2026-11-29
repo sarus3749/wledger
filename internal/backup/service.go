@@ -738,6 +738,7 @@ func (s *service) restoreData(ctx context.Context, qtx db.Querier, manifest Mani
 		EnableControllerPing:          enableControllerPing,
 		ControllerPingIntervalSeconds: pingInterval,
 		Currency:                      restoredCurrency,
+		DashboardBinHover:             manifest.Settings.DashboardBinHover,
 	}); err != nil {
 		return fmt.Errorf("settings restore: %w", err)
 	}
@@ -796,6 +797,13 @@ func (s *service) restoreEntities(ctx context.Context, qtx db.Querier, manifest 
 		}
 	}
 	for _, b := range manifest.Bins {
+		// Backups made before bins had a visual size carry no spans.
+		if b.ColSpan < 1 {
+			b.ColSpan = 1
+		}
+		if b.RowSpan < 1 {
+			b.RowSpan = 1
+		}
 		if err := qtx.RestoreBin(ctx, db.RestoreBinParams(b)); err != nil {
 			return fmt.Errorf("bin restore: %w", err)
 		}

@@ -280,8 +280,10 @@ templ gridPainterView(controllerID int64, formAction string, isStandalone bool, 
 					</div>
 				</div>
 			</div>
+			<div id="grid-painter-messages" class="hidden" data-span-blocked={ i18n.T(ctx, "BinSpanBlocked") } data-span-limit={ i18n.T(ctx, "BinSpanLimit") }></div>
 			<!-- Selected Bin Inspector -->
-			<div x-show="selectedCell" x-cloak class="mb-8 card bg-base-200 border border-primary/40 shadow-md">
+			<template x-if="selectedCell">
+			<div class="mb-8 card bg-base-200 border border-primary/40 shadow-md">
 				<div class="card-body p-4 flex flex-col md:flex-row items-end gap-4">
 					<div class="form-control flex-1 w-full">
 						<label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-60">Selected Bin Name</span></label>
@@ -290,6 +292,14 @@ templ gridPainterView(controllerID int64, formAction string, isStandalone bool, 
 					<div class="form-control w-full md:w-36" x-show="!currentContainer || currentContainer.config.type !== 'xy'">
 						<label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-60">Width (LEDs)</span></label>
 						<input type="number" x-model.number="selectedCell.width" min="1" max="100" class="input input-bordered input-sm w-full"/>
+					</div>
+					<div class="form-control w-full md:w-28" x-show="!currentContainer || currentContainer.config.type !== 'xy'">
+						<label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-60">{ i18n.T(ctx, "BinColumnSpan") }</span></label>
+						<input type="number" :value="selectedCell ? (selectedCell.col_span || 1) : 1" @change="setSpan('col', $event.target.value); $event.target.value = selectedCell ? (selectedCell.col_span || 1) : 1" min="1" max="64" class="input input-bordered input-sm w-full"/>
+					</div>
+					<div class="form-control w-full md:w-28" x-show="!currentContainer || currentContainer.config.type !== 'xy'">
+						<label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-60">{ i18n.T(ctx, "BinRowSpan") }</span></label>
+						<input type="number" :value="selectedCell ? (selectedCell.row_span || 1) : 1" @change="setSpan('row', $event.target.value); $event.target.value = selectedCell ? (selectedCell.row_span || 1) : 1" min="1" max="64" class="input input-bordered input-sm w-full"/>
 					</div>
 					<div class="form-control w-full md:w-44" x-show="selectedCell && selectedCell.led_index !== null && (!currentContainer || currentContainer.config.type !== 'xy')">
 						<label class="label py-1"><span class="label-text text-xs font-bold uppercase opacity-60">LED Start Index</span></label>
@@ -309,6 +319,7 @@ templ gridPainterView(controllerID int64, formAction string, isStandalone bool, 
 					</button>
 				</div>
 			</div>
+			</template>
 		} else {
 			<div class="alert alert-info shadow-sm mb-6">
 				<span>{ i18n.T(ctx, "ReadOnlyMode") }</span>
@@ -342,10 +353,12 @@ templ gridPainterView(controllerID int64, formAction string, isStandalone bool, 
 									>
 										<template x-for="i in (section.rows * section.cols)" :key="`${secIdx}-${i}`">
 											<div
-												class="aspect-square border border-base-300 rounded-md flex flex-col items-center justify-center text-xs transition-all duration-200 relative overflow-hidden shadow-sm"
+												class="border border-base-300 rounded-md flex flex-col items-center justify-center text-xs transition-all duration-200 relative overflow-hidden shadow-sm"
+												:style="cellStyle(cIdx, secIdx, (i - 1) % section.cols, Math.floor((i - 1) / section.cols))"
 												:class="[
+													isCovered(cIdx, secIdx, (i - 1) % section.cols, Math.floor((i - 1) / section.cols)) ? 'hidden' : '',
 													getCellClass(cIdx, secIdx, (i - 1) % section.cols, Math.floor((i - 1) / section.cols)),
-													canEdit ? 'cursor-pointer hover:scale-110 hover:z-10 hover:shadow-md hover:border-base-content/50' : 'cursor-default'
+													canEdit ? 'cursor-pointer hover:z-10 hover:shadow-md hover:border-base-content/50' : 'cursor-default'
 												]"
 												@click="clickCell(cIdx, secIdx, (i - 1) % section.cols, Math.floor((i - 1) / section.cols))"
 											>
