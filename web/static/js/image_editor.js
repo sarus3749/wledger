@@ -382,5 +382,10 @@
             }
         });
     }
+    // Other scripts (paste, camera) ask the editor to open on the file they just set.
+    document.addEventListener('wledger:edit-image', () => {
+        const f = input.files && input.files[0];
+        if (f && !dlg.open) open(f, f.name);
+    });
     editBtn.disabled = !(input.files && input.files.length);
 })();

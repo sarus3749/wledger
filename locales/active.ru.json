@@ -1108,5 +1108,32 @@
   },
   "LowLevelDefaultHint": {
     "other": "Не задано: без предупреждения «мало»."
+  },
+  "PasteImage": {
+    "other": "Вставить изображение"
+  },
+  "PasteImageHint": {
+    "other": "Скопируйте изображение и нажмите Ctrl+V (или Cmd+V) на этой странице"
+  },
+  "ClipboardNoImage": {
+    "other": "В буфере обмена нет изображения."
+  },
+  "ImagePasteFailed": {
+    "other": "Не удалось прочитать вставленное изображение."
+  },
+  "TakePhoto": {
+    "other": "Сделать фото"
+  },
+  "CameraTitle": {
+    "other": "Сделать фото"
+  },
+  "CameraCapture": {
+    "other": "Снять"
+  },
+  "CameraSwitch": {
+    "other": "Сменить камеру"
+  },
+  "CameraUnavailable": {
+    "other": "Камера недоступна. Проверьте разрешение браузера и что страница открыта по HTTPS."
   }
 }

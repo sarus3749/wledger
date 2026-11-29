@@ -1108,5 +1108,32 @@
   },
   "LowLevelDefaultHint": {
     "other": "Nicht gesetzt: keine „niedrig“-Warnung."
+  },
+  "PasteImage": {
+    "other": "Bild einfügen"
+  },
+  "PasteImageHint": {
+    "other": "Bild kopieren und dann Strg+V (oder Cmd+V) auf dieser Seite drücken"
+  },
+  "ClipboardNoImage": {
+    "other": "Kein Bild in der Zwischenablage gefunden."
+  },
+  "ImagePasteFailed": {
+    "other": "Das eingefügte Bild konnte nicht gelesen werden."
+  },
+  "TakePhoto": {
+    "other": "Foto aufnehmen"
+  },
+  "CameraTitle": {
+    "other": "Foto aufnehmen"
+  },
+  "CameraCapture": {
+    "other": "Aufnehmen"
+  },
+  "CameraSwitch": {
+    "other": "Kamera wechseln"
+  },
+  "CameraUnavailable": {
+    "other": "Die Kamera ist nicht verfügbar. Prüfen Sie die Browser-Berechtigung und ob die Seite HTTPS nutzt."
   }
 }
