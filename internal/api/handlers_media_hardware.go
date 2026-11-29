@@ -16,9 +16,11 @@ import (
 )
 
 const (
-	maxContainerRows = 64
-	maxContainerCols = 64
-	maxContainerBins = 1024
+	maxContainerRows     = 64
+	maxContainerCols     = 64
+	maxContainerBins     = 1024
+	maxContainerSections = 8
+	maxBinWidth          = 100
 )
 
 // baseUpdateRequest builds an UpdatePartRequest that preserves every existing
@@ -161,8 +163,8 @@ func (h *apiHandler) containerResponse(r *http.Request, c db.Container) (Contain
 	return item, nil
 }
 
-// handleCreateContainer creates a standalone container laid out as a rows x cols
-// grid and creates its bins in one call (row-major, led_index = y*cols+x).
+// handleCreateContainer creates a standalone container and its bins in one call.
+// A single rows x cols grid is the default; "sections" builds a compound layout.
 func (h *apiHandler) handleCreateContainer(w http.ResponseWriter, r *http.Request) {
 	if h.deps.Hardware == nil {
 		writeError(w, http.StatusNotImplemented, "hardware service not configured")
@@ -178,19 +180,42 @@ func (h *apiHandler) handleCreateContainer(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, "container name is required")
 		return
 	}
-	rows, cols := payload.Rows, payload.Cols
-	if rows == 0 {
-		rows = 4
+
+	sections := payload.Sections
+	compound := len(sections) > 0
+	if !compound {
+		rows, cols := payload.Rows, payload.Cols
+		if rows == 0 {
+			rows = 4
+		}
+		if cols == 0 {
+			cols = 4
+		}
+		sections = []ContainerSectionPayload{{Rows: rows, Cols: cols, BinWidth: payload.BinWidth}}
 	}
-	if cols == 0 {
-		cols = 4
-	}
-	if rows < 1 || cols < 1 || rows > maxContainerRows || cols > maxContainerCols || rows*cols > maxContainerBins {
-		writeError(w, http.StatusBadRequest, fmt.Sprintf("rows and cols must be between 1 and %d, with at most %d bins", maxContainerRows, maxContainerBins))
+	if len(sections) > maxContainerSections {
+		writeError(w, http.StatusBadRequest, fmt.Sprintf("at most %d sections are allowed", maxContainerSections))
 		return
 	}
+	totalBins := 0
+	for i := range sections {
+		sec := &sections[i]
+		if sec.BinWidth == 0 {
+			sec.BinWidth = 1
+		}
+		if sec.Rows < 1 || sec.Cols < 1 || sec.Rows > maxContainerRows || sec.Cols > maxContainerCols ||
+			sec.BinWidth < 1 || sec.BinWidth > maxBinWidth {
+			writeError(w, http.StatusBadRequest, fmt.Sprintf("rows and cols must be between 1 and %d and bin_width between 1 and %d", maxContainerRows, maxBinWidth))
+			return
+		}
+		totalBins += sec.Rows * sec.Cols
+		if totalBins > maxContainerBins {
+			writeError(w, http.StatusBadRequest, fmt.Sprintf("at most %d bins are allowed", maxContainerBins))
+			return
+		}
+	}
 
-	id, err := h.deps.Hardware.CreateStandaloneContainer(r.Context(), name, rows, cols)
+	id, err := h.deps.Hardware.CreateStandaloneContainer(r.Context(), name, sections[0].Rows, sections[0].Cols)
 	if err != nil {
 		writeMappedError(w, err, "failed to create container")
 		return
@@ -204,19 +229,35 @@ func (h *apiHandler) handleCreateContainer(w http.ResponseWriter, r *http.Reques
 		Width          int    `json:"width"`
 		Name           string `json:"name"`
 	}
-	bins := make([]gridBin, 0, rows*cols)
-	for y := 0; y < rows; y++ {
-		for x := 0; x < cols; x++ {
-			idx := y*cols + x
-			binName := fmt.Sprintf("%d-%d", y+1, x+1)
-			if idx < len(payload.BinNames) {
-				if n := strings.TrimSpace(payload.BinNames[idx]); n != "" {
-					binName = n
+	bins := make([]gridBin, 0, totalBins)
+	nameIdx, led, yBase := 0, 0, 0
+	cfgSections := make([]mapper.Section, 0, len(sections))
+	for si, sec := range sections {
+		cfgSections = append(cfgSections, mapper.Section{Rows: sec.Rows, Cols: sec.Cols})
+		for y := 0; y < sec.Rows; y++ {
+			for x := 0; x < sec.Cols; x++ {
+				binName := fmt.Sprintf("%d-%d", y+1, x+1)
+				if si > 0 {
+					binName = fmt.Sprintf("S%d-%s", si+1, binName)
 				}
+				if nameIdx < len(payload.BinNames) {
+					if n := strings.TrimSpace(payload.BinNames[nameIdx]); n != "" {
+						binName = n
+					}
+				}
+				nameIdx++
+				l := led
+				bins = append(bins, gridBin{X: x, Y: yBase + y, LedIndex: &l, Width: sec.BinWidth, Name: binName})
+				led += sec.BinWidth
 			}
-			led := idx
-			bins = append(bins, gridBin{X: x, Y: y, LedIndex: &led, Width: 1, Name: binName})
 		}
+		// The UI leaves one blank row between compound sections.
+		yBase += sec.Rows + 1
+	}
+
+	cfg := mapper.ContainerConfig{Type: "grid", Rows: sections[0].Rows, Cols: sections[0].Cols}
+	if compound {
+		cfg = mapper.ContainerConfig{Type: "compound", Rows: sections[0].Rows, Cols: sections[0].Cols, Sections: cfgSections}
 	}
 	gridJSON, _ := json.Marshal(bins)
 	cfgJSON, _ := json.Marshal([]map[string]any{{
@@ -224,7 +265,7 @@ func (h *apiHandler) handleCreateContainer(w http.ResponseWriter, r *http.Reques
 		"name":           name,
 		"segment_id":     0,
 		"position_index": 0,
-		"config":         mapper.ContainerConfig{Type: "grid", Rows: rows, Cols: cols},
+		"config":         cfg,
 	}})
 
 	if _, err := h.deps.Hardware.SaveStandaloneGrid(r.Context(), id, string(gridJSON), string(cfgJSON)); err != nil {
