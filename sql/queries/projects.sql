@@ -1,6 +1,6 @@
 -- name: CreateProject :one
-INSERT INTO projects (name, description, status)
-VALUES (?, ?, ?)
+INSERT INTO projects (name, description, status, github_repo)
+VALUES (?, ?, ?, ?)
 RETURNING *;
 
 -- name: GetProject :one
@@ -15,7 +15,7 @@ ORDER BY p.updated_at DESC, p.id DESC;
 
 -- name: UpdateProject :exec
 UPDATE projects
-SET name = ?, description = ?, status = ?, updated_at = CURRENT_TIMESTAMP
+SET name = ?, description = ?, status = ?, github_repo = ?, updated_at = CURRENT_TIMESTAMP
 WHERE id = ?;
 
 -- name: DeleteProject :exec
@@ -28,8 +28,8 @@ SELECT * FROM projects ORDER BY id;
 DELETE FROM projects;
 
 -- name: RestoreProject :exec
-INSERT INTO projects (id, name, description, status, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?);
+INSERT INTO projects (id, name, description, status, created_at, updated_at, github_repo)
+VALUES (?, ?, ?, ?, ?, ?, ?);
 
 -- BOM Items
 -- name: AddProjectBOMItem :one

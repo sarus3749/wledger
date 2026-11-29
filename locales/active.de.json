@@ -1267,5 +1267,14 @@
   },
   "BackToStockCounts": {
     "other": "Zurück zu den Inventuren"
+  },
+  "GitHubRepository": {
+    "other": "GitHub-Repository"
+  },
+  "GitHubRepositoryHelp": {
+    "other": "Besitzer/Repo oder github.com-URL (optional)"
+  },
+  "OpenOnGitHub": {
+    "other": "Auf GitHub öffnen"
   }
 }

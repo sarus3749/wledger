@@ -312,6 +312,7 @@ func (a projectManagerAdapter) ListProjects(ctx context.Context) ([]api.ProjectS
 			Description:  row.Description.String,
 			Status:       row.Status,
 			BOMItemCount: row.BomItemCount,
+			GitHubRepo:   row.GithubRepo.String,
 		}
 		if row.CreatedAt.Valid {
 			t := row.CreatedAt.Time.UTC()

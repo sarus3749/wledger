@@ -1267,5 +1267,14 @@
   },
   "BackToStockCounts": {
     "other": "К списку инвентаризаций"
+  },
+  "GitHubRepository": {
+    "other": "Репозиторий GitHub"
+  },
+  "GitHubRepositoryHelp": {
+    "other": "владелец/репозиторий или URL github.com (необязательно)"
+  },
+  "OpenOnGitHub": {
+    "other": "Открыть на GitHub"
   }
 }

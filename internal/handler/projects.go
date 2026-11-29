@@ -188,6 +188,7 @@ func (h *Handler) HandleProjectCreate(w http.ResponseWriter, r *http.Request) {
 		Name:        r.FormValue("name"),
 		Description: r.FormValue("description"),
 		Status:      r.FormValue("status"),
+		GitHubRepo:  r.FormValue("github_repo"),
 	})
 	if err != nil {
 		if errors.Is(err, projects.ErrInvalidInput) {
@@ -277,6 +278,7 @@ func (h *Handler) HandleProjectUpdate(w http.ResponseWriter, r *http.Request) {
 		Name:        r.FormValue("name"),
 		Description: r.FormValue("description"),
 		Status:      r.FormValue("status"),
+		GitHubRepo:  r.FormValue("github_repo"),
 	})
 	if err != nil {
 		if errors.Is(err, projects.ErrNotFound) {

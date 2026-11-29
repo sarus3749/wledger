@@ -180,6 +180,7 @@ type Project struct {
 	Status      string         `json:"status"`
 	CreatedAt   sql.NullTime   `json:"created_at"`
 	UpdatedAt   sql.NullTime   `json:"updated_at"`
+	GithubRepo  sql.NullString `json:"github_repo"`
 }
 
 type ProjectBomItem struct {
