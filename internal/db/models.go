@@ -184,6 +184,7 @@ type Setting struct {
 	LocateColorByStock            sql.NullBool   `json:"locate_color_by_stock"`
 	EnableControllerPing          sql.NullBool   `json:"enable_controller_ping"`
 	ControllerPingIntervalSeconds sql.NullInt64  `json:"controller_ping_interval_seconds"`
+	Currency                      string         `json:"currency"`
 }
 
 type SystemFlag struct {

@@ -3,12 +3,12 @@ INSERT OR REPLACE INTO settings (
     id, require_auth_for_read, locate_timeout_seconds, enable_locate_timeout,
     enable_debug_logs, color_locate, color_stock_ok, color_stock_low, color_stock_critical,
     created_at, updated_at, inspiration_seeds_applied, locate_color_by_stock,
-    enable_controller_ping, controller_ping_interval_seconds
+    enable_controller_ping, controller_ping_interval_seconds, currency
 ) VALUES (
     1, ?, ?, ?,
     ?, ?, ?, ?, ?,
     ?, ?, ?, ?,
-    ?, ?
+    ?, ?, ?
 );
 
 -- name: GetSettings :one
@@ -19,9 +19,9 @@ INSERT OR IGNORE INTO settings (
     id, require_auth_for_read, color_locate, color_stock_ok, color_stock_low,
     color_stock_critical, locate_timeout_seconds, enable_locate_timeout,
     enable_debug_logs, inspiration_seeds_applied, locate_color_by_stock,
-    enable_controller_ping, controller_ping_interval_seconds
+    enable_controller_ping, controller_ping_interval_seconds, currency
 )
-VALUES (1, 1, '#0000FF', '#00FF00', '#FFFF00', '#FF0000', 10, 1, 0, 0, 0, 1, 600);
+VALUES (1, 1, '#0000FF', '#00FF00', '#FFFF00', '#FF0000', 10, 1, 0, 0, 0, 1, 600, 'USD');
 
 -- name: UpdateGeneralSettings :exec
 UPDATE settings 
@@ -33,6 +33,7 @@ SET
     locate_color_by_stock = COALESCE(sqlc.narg('locate_color_by_stock'), locate_color_by_stock),
     enable_controller_ping = COALESCE(sqlc.narg('enable_controller_ping'), enable_controller_ping),
     controller_ping_interval_seconds = COALESCE(sqlc.narg('controller_ping_interval_seconds'), controller_ping_interval_seconds),
+    currency = COALESCE(sqlc.narg('currency'), currency),
     updated_at = CURRENT_TIMESTAMP
 WHERE id = 1;
 

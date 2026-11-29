@@ -690,7 +690,7 @@
     "other": "库存控制"
   },
   "UnitCostLabel": {
-    "other": "单价 ($)"
+    "other": "单价"
   },
   "MinStockLevel": {
     "other": "最低库存水平"
@@ -1042,6 +1042,12 @@
   },
   "TokenCreatedWarning": {
     "other": "请务必立即复制您的 API 令牌。关闭后您将无法再次查看！"
+  },
+  "Currency": {
+    "other": "货币"
+  },
+  "CurrencyHelp": {
+    "other": "用于显示单价、库存价值和物料清单成本。"
   },
   "EditImage": {
     "other": "编辑图片"

@@ -708,7 +708,7 @@
     "other": "Inventory Control"
   },
   "UnitCostLabel": {
-    "other": "Unit Cost ($)"
+    "other": "Unit Cost"
   },
   "MinStockLevel": {
     "other": "Min Stock Level"
@@ -1060,6 +1060,12 @@
   },
   "TokenCreatedWarning": {
     "other": "Make sure to copy your API token now. You won't be able to see it again!"
+  },
+  "Currency": {
+    "other": "Currency"
+  },
+  "CurrencyHelp": {
+    "other": "Used to display unit costs, stock value and BOM costs."
   },
   "EditImage": {
     "other": "Edit image"
