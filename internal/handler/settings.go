@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"errors"
 	"net/http"
 	"strconv"
 
@@ -82,6 +83,12 @@ func (h *Handler) HandleSettingsUpdate(w http.ResponseWriter, r *http.Request) {
 		enablePing = &enabled
 	}
 
+	var currencyCode *string
+	if r.Form.Has("currency") {
+		c := r.FormValue("currency")
+		currencyCode = &c
+	}
+
 	colorLocate := r.FormValue("color_locate")
 	colorOk := r.FormValue("color_ok")
 	colorLow := r.FormValue("color_low")
@@ -100,8 +107,13 @@ func (h *Handler) HandleSettingsUpdate(w http.ResponseWriter, r *http.Request) {
 		ColorCritical:          colorCritical,
 		EnableControllerPing:   enablePing,
 		ControllerPingInterval: pingInterval,
+		Currency:               currencyCode,
 	})
 
+	if errors.Is(err, settings.ErrInvalidCurrency) {
+		h.UIError.Respond(w, r, err, "Unsupported currency", http.StatusBadRequest)
+		return
+	}
 	if err != nil {
 		h.UIError.Respond(w, r, err, "Failed to update settings", http.StatusInternalServerError)
 		return

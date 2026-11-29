@@ -3,9 +3,12 @@ package settings
 import (
 	"context"
 	"database/sql"
+	"errors"
+	"fmt"
 
 	"github.com/tuxedocurly/wledger/internal/audit"
 	"github.com/tuxedocurly/wledger/internal/auth"
+	"github.com/tuxedocurly/wledger/internal/currency"
 	"github.com/tuxedocurly/wledger/internal/db"
 )
 
@@ -49,6 +52,8 @@ type UpdateSettingsParams struct {
 	EnableDebugLogs        bool
 	EnableControllerPing   *bool
 	ControllerPingInterval *int
+	// Currency is an ISO 4217 code from the currency package; nil leaves it unchanged.
+	Currency *string
 	ColorLocate            string
 	ColorOk                string
 	ColorLow               string
@@ -65,7 +70,19 @@ func (s *service) GetSettings(ctx context.Context) (db.Setting, error) {
 	return s.store.GetSettings(ctx)
 }
 
+// ErrInvalidCurrency is returned when the requested currency is not in the supported list.
+var ErrInvalidCurrency = errors.New("invalid currency")
+
 func (s *service) UpdateSettings(ctx context.Context, params UpdateSettingsParams) error {
+	var currencyParam sql.NullString
+	if params.Currency != nil {
+		code := currency.Normalize(*params.Currency)
+		if !currency.Valid(code) {
+			return fmt.Errorf("%w: %q", ErrInvalidCurrency, *params.Currency)
+		}
+		currencyParam = sql.NullString{String: code, Valid: true}
+	}
+
 	// Fetch current for diffing
 	current, _ := s.store.GetSettings(ctx)
 
@@ -86,6 +103,7 @@ func (s *service) UpdateSettings(ctx context.Context, params UpdateSettingsParam
 			EnableDebugLogs:               sql.NullBool{Bool: params.EnableDebugLogs, Valid: true},
 			EnableControllerPing:          enablePingParam,
 			ControllerPingIntervalSeconds: pingIntervalParam,
+			Currency:                      currencyParam,
 		})
 		if err != nil {
 			return err
@@ -129,6 +147,10 @@ func (s *service) UpdateSettings(ctx context.Context, params UpdateSettingsParam
 		if params.ControllerPingInterval != nil && int(current.ControllerPingIntervalSeconds.Int64) != *params.ControllerPingInterval {
 			oldDiff["controller_ping_interval"] = current.ControllerPingIntervalSeconds.Int64
 			newDiff["controller_ping_interval"] = *params.ControllerPingInterval
+		}
+		if currencyParam.Valid && current.Currency != currencyParam.String {
+			oldDiff["currency"] = current.Currency
+			newDiff["currency"] = currencyParam.String
 		}
 		if params.ColorLocate != "" && current.ColorLocate.String != params.ColorLocate {
 			oldDiff["color_locate"] = current.ColorLocate.String

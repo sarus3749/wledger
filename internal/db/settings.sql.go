@@ -137,7 +137,7 @@ func (q *Queries) ClearWalls(ctx context.Context) error {
 }
 
 const getSettings = `-- name: GetSettings :one
-SELECT id, require_auth_for_read, locate_timeout_seconds, enable_locate_timeout, enable_debug_logs, color_locate, color_stock_ok, color_stock_low, color_stock_critical, created_at, updated_at, inspiration_seeds_applied, locate_color_by_stock, enable_controller_ping, controller_ping_interval_seconds FROM settings WHERE id = 1
+SELECT id, require_auth_for_read, locate_timeout_seconds, enable_locate_timeout, enable_debug_logs, color_locate, color_stock_ok, color_stock_low, color_stock_critical, created_at, updated_at, inspiration_seeds_applied, locate_color_by_stock, enable_controller_ping, controller_ping_interval_seconds, currency FROM settings WHERE id = 1
 `
 
 func (q *Queries) GetSettings(ctx context.Context) (Setting, error) {
@@ -159,6 +159,7 @@ func (q *Queries) GetSettings(ctx context.Context) (Setting, error) {
 		&i.LocateColorByStock,
 		&i.EnableControllerPing,
 		&i.ControllerPingIntervalSeconds,
+		&i.Currency,
 	)
 	return i, err
 }
@@ -168,9 +169,9 @@ INSERT OR IGNORE INTO settings (
     id, require_auth_for_read, color_locate, color_stock_ok, color_stock_low,
     color_stock_critical, locate_timeout_seconds, enable_locate_timeout,
     enable_debug_logs, inspiration_seeds_applied, locate_color_by_stock,
-    enable_controller_ping, controller_ping_interval_seconds
+    enable_controller_ping, controller_ping_interval_seconds, currency
 )
-VALUES (1, 1, '#0000FF', '#00FF00', '#FFFF00', '#FF0000', 10, 1, 0, 0, 0, 1, 600)
+VALUES (1, 1, '#0000FF', '#00FF00', '#FFFF00', '#FF0000', 10, 1, 0, 0, 0, 1, 600, 'USD')
 `
 
 func (q *Queries) InitSettings(ctx context.Context) error {
@@ -194,12 +195,12 @@ INSERT OR REPLACE INTO settings (
     id, require_auth_for_read, locate_timeout_seconds, enable_locate_timeout,
     enable_debug_logs, color_locate, color_stock_ok, color_stock_low, color_stock_critical,
     created_at, updated_at, inspiration_seeds_applied, locate_color_by_stock,
-    enable_controller_ping, controller_ping_interval_seconds
+    enable_controller_ping, controller_ping_interval_seconds, currency
 ) VALUES (
     1, ?, ?, ?,
     ?, ?, ?, ?, ?,
     ?, ?, ?, ?,
-    ?, ?
+    ?, ?, ?
 )
 `
 
@@ -218,6 +219,7 @@ type RestoreSettingsParams struct {
 	LocateColorByStock            sql.NullBool   `json:"locate_color_by_stock"`
 	EnableControllerPing          sql.NullBool   `json:"enable_controller_ping"`
 	ControllerPingIntervalSeconds sql.NullInt64  `json:"controller_ping_interval_seconds"`
+	Currency                      string         `json:"currency"`
 }
 
 func (q *Queries) RestoreSettings(ctx context.Context, arg RestoreSettingsParams) error {
@@ -236,6 +238,7 @@ func (q *Queries) RestoreSettings(ctx context.Context, arg RestoreSettingsParams
 		arg.LocateColorByStock,
 		arg.EnableControllerPing,
 		arg.ControllerPingIntervalSeconds,
+		arg.Currency,
 	)
 	return err
 }
@@ -278,18 +281,20 @@ SET
     locate_color_by_stock = COALESCE(?5, locate_color_by_stock),
     enable_controller_ping = COALESCE(?6, enable_controller_ping),
     controller_ping_interval_seconds = COALESCE(?7, controller_ping_interval_seconds),
+    currency = COALESCE(?8, currency),
     updated_at = CURRENT_TIMESTAMP
 WHERE id = 1
 `
 
 type UpdateGeneralSettingsParams struct {
-	RequireAuthForRead            sql.NullBool  `json:"require_auth_for_read"`
-	LocateTimeoutSeconds          sql.NullInt64 `json:"locate_timeout_seconds"`
-	EnableLocateTimeout           sql.NullBool  `json:"enable_locate_timeout"`
-	EnableDebugLogs               sql.NullBool  `json:"enable_debug_logs"`
-	LocateColorByStock            sql.NullBool  `json:"locate_color_by_stock"`
-	EnableControllerPing          sql.NullBool  `json:"enable_controller_ping"`
-	ControllerPingIntervalSeconds sql.NullInt64 `json:"controller_ping_interval_seconds"`
+	RequireAuthForRead            sql.NullBool   `json:"require_auth_for_read"`
+	LocateTimeoutSeconds          sql.NullInt64  `json:"locate_timeout_seconds"`
+	EnableLocateTimeout           sql.NullBool   `json:"enable_locate_timeout"`
+	EnableDebugLogs               sql.NullBool   `json:"enable_debug_logs"`
+	LocateColorByStock            sql.NullBool   `json:"locate_color_by_stock"`
+	EnableControllerPing          sql.NullBool   `json:"enable_controller_ping"`
+	ControllerPingIntervalSeconds sql.NullInt64  `json:"controller_ping_interval_seconds"`
+	Currency                      sql.NullString `json:"currency"`
 }
 
 func (q *Queries) UpdateGeneralSettings(ctx context.Context, arg UpdateGeneralSettingsParams) error {
@@ -301,6 +306,7 @@ func (q *Queries) UpdateGeneralSettings(ctx context.Context, arg UpdateGeneralSe
 		arg.LocateColorByStock,
 		arg.EnableControllerPing,
 		arg.ControllerPingIntervalSeconds,
+		arg.Currency,
 	)
 	return err
 }

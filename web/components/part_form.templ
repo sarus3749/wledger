@@ -2,6 +2,7 @@ package components
 
 import (
 	"fmt"
+	"github.com/tuxedocurly/wledger/internal/currency"
 	"github.com/tuxedocurly/wledger/internal/db"
 	"github.com/tuxedocurly/wledger/internal/i18n"
 	"github.com/tuxedocurly/wledger/web/icons"
@@ -106,7 +107,7 @@ templ PartForm(part db.Part, tags []db.Tag, allTags []db.Tag, links []db.PartLin
 				<h3 class="card-title text-sm opacity-50 uppercase tracking-widest mb-4">{ i18n.T(ctx, "InventoryControl") }</h3>
 				<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 					<div class="form-control w-full">
-						<label class="label"><span class="label-text font-medium mb-2">{ i18n.T(ctx, "UnitCostLabel") }</span></label>
+						<label class="label"><span class="label-text font-medium mb-2">{ i18n.T(ctx, "UnitCostLabel") } ({ currency.Symbol(ctx) })</span></label>
 						<input id="unit_cost" type="number" step="0.01" name="unit_cost" value={ fmt.Sprintf("%.2f", part.UnitCost.Float64) } class="input input-bordered w-full"/>
 					</div>
 					<div class="form-control w-full">
