@@ -17,6 +17,7 @@ import (
 	"github.com/tuxedocurly/wledger/internal/db"
 	"github.com/tuxedocurly/wledger/internal/documents"
 	"github.com/tuxedocurly/wledger/internal/images"
+	"github.com/tuxedocurly/wledger/internal/stock"
 	"github.com/tuxedocurly/wledger/internal/tags"
 	"github.com/tuxedocurly/wledger/web/pages"
 )
@@ -30,6 +31,12 @@ type Service interface {
 	ListParts(ctx context.Context, search string, page int, binID *int64) ([]pages.PartView, error)
 	ListPartsFiltered(ctx context.Context, filter ListPartsFilter) ([]pages.PartView, error)
 	GetPartDetail(ctx context.Context, id int64) (PartDetail, error)
+	// DuplicatePart copies a part: fields, tags, links, image, documents and stock
+	// (same bins, same quantities). The copy's name is the original plus nameSuffix and
+	// its barcode is cleared, since barcodes are unique.
+	DuplicatePart(ctx context.Context, id int64, nameSuffix string) (int64, error)
+	// GetPartView returns one part as shown in the inventory list (totals, status, stock lines).
+	GetPartView(ctx context.Context, id int64) (pages.PartView, error)
 }
 
 // ListPartsFilter specifies pagination, search, and hardware filters for listing parts.
@@ -196,6 +203,9 @@ func (s *service) ListPartsFiltered(ctx context.Context, filter ListPartsFilter)
 				TotalStock:    row.TotalStock,
 				ValidStock:    row.ValidStock,
 				OrphanedStock: row.OrphanedStock,
+
+				ReorderLevel:      row.ReorderLevel.Int64,
+				MinStockThreshold: row.MinStockThreshold.Int64,
 			})
 		}
 	} else {
@@ -221,10 +231,36 @@ func (s *service) ListPartsFiltered(ctx context.Context, filter ListPartsFilter)
 				TotalStock:    row.TotalStock,
 				ValidStock:    row.ValidStock,
 				OrphanedStock: row.OrphanedStock,
+
+				ReorderLevel:      row.ReorderLevel.Int64,
+				MinStockThreshold: row.MinStockThreshold.Int64,
 			})
 		}
 	}
+	s.attachStockDetails(ctx, viewParts)
 	return viewParts, nil
+}
+
+// attachStockDetails fills each part's stock status and its per-bin stock lines.
+func (s *service) attachStockDetails(ctx context.Context, views []pages.PartView) {
+	if len(views) == 0 {
+		return
+	}
+	byPart := map[int64][]pages.PartAssignmentView{}
+	if rows, err := s.store.ListAssignmentsWithBins(ctx); err == nil {
+		for _, r := range rows {
+			byPart[r.PartID] = append(byPart[r.PartID], pages.PartAssignmentView{
+				ID: r.AssignmentID, BinID: r.BinID, BinName: r.BinName,
+				ContainerName: r.ContainerName, Quantity: r.Quantity,
+			})
+		}
+	} else {
+		s.logger.Warn("could not load stock lines for the parts list", "err", err)
+	}
+	for i := range views {
+		views[i].Assignments = byPart[views[i].ID]
+		views[i].Status = stock.Status(views[i].TotalStock, views[i].ReorderLevel, views[i].MinStockThreshold)
+	}
 }
 
 func (s *service) GetPartDetail(ctx context.Context, id int64) (PartDetail, error) {
@@ -591,4 +627,131 @@ func (s *service) cleanupFiles(uploadedNewImage bool, imagePath string, uploaded
 		relPath := filepath.Join(config.DirUploads, rel)
 		os.Remove(relPath)
 	}
+}
+
+func (s *service) DuplicatePart(ctx context.Context, id int64, nameSuffix string) (int64, error) {
+	src, err := s.store.GetPart(ctx, id)
+	if err != nil {
+		return 0, fmt.Errorf("part not found: %w", err)
+	}
+
+	// Copy the image files first; they are removed again if the database work fails.
+	imagePath := ""
+	if src.ImagePath.Valid && src.ImagePath.String != "" {
+		if name, copyErr := images.CopyImage(src.ImagePath.String); copyErr == nil {
+			imagePath = config.UrlPrefixImages + name
+		} else {
+			s.logger.Warn("could not copy part image while duplicating", "id", id, "err", copyErr)
+		}
+	}
+
+	newName := src.Name
+	if suffix := strings.TrimSpace(nameSuffix); suffix != "" {
+		newName = src.Name + " " + suffix
+	}
+
+	var newID int64
+	var copiedDocs []string
+	err = s.store.ExecTx(ctx, func(q db.Querier) error {
+		var err error
+		newID, err = q.CreatePart(ctx, db.CreatePartParams{
+			Name:              newName,
+			Description:       src.Description,
+			PartNumber:        src.PartNumber,
+			Manufacturer:      src.Manufacturer,
+			Supplier:          src.Supplier,
+			UnitCost:          src.UnitCost,
+			ReorderLevel:      src.ReorderLevel,
+			MinStockThreshold: src.MinStockThreshold,
+			ImagePath:         sql.NullString{String: imagePath, Valid: imagePath != ""},
+			BarcodeData:       sql.NullString{}, // unique per part: never copied
+		})
+		if err != nil {
+			return err
+		}
+
+		links, err := q.GetPartLinks(ctx, id)
+		if err != nil {
+			return err
+		}
+		for _, l := range links {
+			if err := q.CreatePartLink(ctx, db.CreatePartLinkParams{PartID: newID, Url: l.Url, Label: l.Label}); err != nil {
+				return fmt.Errorf("failed to copy link: %w", err)
+			}
+		}
+
+		docs, err := q.GetPartDocs(ctx, id)
+		if err != nil {
+			return err
+		}
+		for _, d := range docs {
+			path, err := s.docs.CopyDocument(ctx, q, newID, d.FilePath, d.FileName)
+			if err != nil {
+				return err
+			}
+			copiedDocs = append(copiedDocs, path)
+		}
+
+		tagRows, err := q.GetTagsForPart(ctx, id)
+		if err != nil {
+			return err
+		}
+		names := make([]string, 0, len(tagRows))
+		for _, t := range tagRows {
+			names = append(names, t.Name)
+		}
+		if err := s.tags.SyncTags(ctx, q, newID, names); err != nil {
+			return fmt.Errorf("failed to copy tags: %w", err)
+		}
+
+		assignments, err := q.GetPartAssignments(ctx, id)
+		if err != nil {
+			return err
+		}
+		for _, a := range assignments {
+			if !a.BinID.Valid { // orphaned stock has no location to copy
+				continue
+			}
+			if err := q.CreatePartAssignment(ctx, db.CreatePartAssignmentParams{PartID: newID, BinID: a.BinID, Quantity: a.Quantity}); err != nil {
+				return fmt.Errorf("failed to copy stock: %w", err)
+			}
+		}
+
+		audit.Log(ctx, q, "CREATE", "PART", newID, "Duplicated part "+src.Name, nil, map[string]any{
+			"id": newID, "name": newName, "duplicated_from": id,
+		})
+		return nil
+	})
+	if err != nil {
+		s.cleanupFiles(imagePath != "", imagePath, copiedDocs)
+		return 0, err
+	}
+	return newID, nil
+}
+
+func (s *service) GetPartView(ctx context.Context, id int64) (pages.PartView, error) {
+	p, err := s.store.GetPart(ctx, id)
+	if err != nil {
+		return pages.PartView{}, err
+	}
+	view := pages.PartView{
+		ID: p.ID, Name: p.Name, Description: p.Description, PartNumber: p.PartNumber,
+		ImagePath: p.ImagePath, IsFavorite: p.IsFavorite, UnitCost: p.UnitCost,
+		ReorderLevel: p.ReorderLevel.Int64, MinStockThreshold: p.MinStockThreshold.Int64,
+	}
+	rows, err := s.store.GetPartAssignments(ctx, id)
+	if err != nil {
+		return pages.PartView{}, err
+	}
+	for _, r := range rows {
+		view.TotalStock += r.Quantity
+		if r.BinID.Valid {
+			view.ValidStock += r.Quantity
+		} else {
+			view.OrphanedStock += r.Quantity
+		}
+	}
+	views := []pages.PartView{view}
+	s.attachStockDetails(ctx, views)
+	return views[0], nil
 }

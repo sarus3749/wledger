@@ -29,6 +29,12 @@ templ PartDetail(user auth.User, part db.Part, stock []db.GetPartAssignmentsRow,
 						<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
 						{ i18n.T(ctx, "EditPart") }
 					</a>
+					<form method="post" action={ templ.SafeURL(fmt.Sprintf("/parts/%d/duplicate", part.ID)) } class="inline">
+						<button type="submit" class="btn btn-outline gap-2" title={ i18n.T(ctx, "DuplicatePartTooltip") }>
+							<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+							{ i18n.T(ctx, "DuplicatePart") }
+						</button>
+					</form>
 					@components.DeleteButton(components.DeleteButtonProps{
 						ID:          fmt.Sprintf("%d", part.ID),
 						TargetURL:   fmt.Sprintf("/parts/%d/delete", part.ID),
@@ -40,9 +46,9 @@ templ PartDetail(user auth.User, part db.Part, stock []db.GetPartAssignmentsRow,
 			<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 				<div class="space-y-6">
 					<div class="card bg-base-200 shadow-xl border border-base-300 overflow-hidden">
-						<figure class="aspect-square bg-base-300 relative group">
+						<figure class="bg-base-300 relative group flex items-center justify-center min-h-48">
 							if part.ImagePath.Valid && part.ImagePath.String != "" {
-								<img src={ part.ImagePath.String } alt={ part.Name } class="w-full h-full object-cover"/>
+								<img src={ part.ImagePath.String } alt={ part.Name } class="w-full h-auto max-h-[28rem] object-contain"/>
 							} else {
 								<div class="flex flex-col items-center justify-center h-full opacity-20">
 									<svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>

@@ -1084,5 +1084,29 @@
   },
   "ImageEditorLoadError": {
     "other": "Impossibile aprire questa immagine."
+  },
+  "DecreaseStock": {
+    "other": "Riduci la scorta di 1"
+  },
+  "IncreaseStock": {
+    "other": "Aumenta la scorta di 1"
+  },
+  "StockByBin": {
+    "other": "Scorta per cassetto"
+  },
+  "DuplicatePart": {
+    "other": "Duplica"
+  },
+  "DuplicatePartTooltip": {
+    "other": "Copia questo articolo con immagine, tag, link, documenti e scorte"
+  },
+  "DuplicateCopySuffix": {
+    "other": "(copia)"
+  },
+  "CriticalLevelDefaultHint": {
+    "other": "Non impostato: critico solo a scorta esaurita (0)."
+  },
+  "LowLevelDefaultHint": {
+    "other": "Non impostato: nessun avviso «basso»."
   }
 }

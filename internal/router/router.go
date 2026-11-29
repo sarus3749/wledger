@@ -195,6 +195,8 @@ func NewWithOptions(ctx context.Context, mw *middleware.Manager, sessionManager 
 				r.Get("/parts/{id}/edit", h.HandlePartEdit)
 				r.With(middleware.MaxBodyBytes(config.MaxUploadSizeParts)).Post("/parts/{id}/update", h.HandlePartUpdate)
 				r.Post("/parts/{id}/delete", h.HandlePartDelete)
+				r.Post("/parts/{id}/duplicate", h.HandlePartDuplicate)
+				r.Post("/parts/{id}/quick_stock", h.HandleQuickStockAdjust)
 
 				// Sub-Resources
 				r.Delete("/parts/links/{id}", h.HandleLinkDelete)

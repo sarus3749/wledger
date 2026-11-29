@@ -6,6 +6,7 @@ import (
 	"sort"
 
 	"github.com/tuxedocurly/wledger/internal/db"
+	"github.com/tuxedocurly/wledger/internal/stock"
 	"github.com/tuxedocurly/wledger/web/components"
 )
 
@@ -40,13 +41,7 @@ func (s *service) GetWalls(ctx context.Context) ([]db.Wall, error) {
 }
 
 func calcStockStatus(qty, minThresh, reorder int64) string {
-	if qty <= minThresh {
-		return "critical"
-	}
-	if qty <= reorder {
-		return "low"
-	}
-	return "ok"
+	return stock.Status(qty, reorder, minThresh)
 }
 
 func sortDashboardBins(bins []components.DashboardBin) {

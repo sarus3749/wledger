@@ -1084,5 +1084,29 @@
   },
   "ImageEditorLoadError": {
     "other": "无法打开此图片。"
+  },
+  "DecreaseStock": {
+    "other": "库存减 1"
+  },
+  "IncreaseStock": {
+    "other": "库存加 1"
+  },
+  "StockByBin": {
+    "other": "按抽屉查看库存"
+  },
+  "DuplicatePart": {
+    "other": "复制"
+  },
+  "DuplicatePartTooltip": {
+    "other": "复制此零件及其图片、标签、链接、文档和库存"
+  },
+  "DuplicateCopySuffix": {
+    "other": "(副本)"
+  },
+  "CriticalLevelDefaultHint": {
+    "other": "未设置：仅在缺货（0）时为严重。"
+  },
+  "LowLevelDefaultHint": {
+    "other": "未设置：不显示“偏低”提示。"
   }
 }
