@@ -1,5 +1,7 @@
 package components
 
+import "github.com/tuxedocurly/wledger/web"
+
 // BarcodeScannerModal renders the hidden dialog and the logic required for scanning.
 // Place this ONCE at the bottom of your page or layout.
 templ BarcodeScannerModal() {
@@ -71,7 +73,7 @@ templ BarcodeScannerModal() {
         
         #reader { border: none !important; }
     </style>
-	<script src="/static/js/barcode_scanner.js"></script>
+	<script src={ web.Static("/static/js/barcode_scanner.js") }></script>
 }
 
 // BarcodeTrigger renders the square scan button.

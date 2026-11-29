@@ -1,6 +1,7 @@
 package components
 
 import (
+	"github.com/tuxedocurly/wledger/web"
 	"fmt"
 	"github.com/tuxedocurly/wledger/internal/db"
 	"github.com/tuxedocurly/wledger/internal/i18n"
@@ -391,5 +392,5 @@ templ gridPainterView(controllerID int64, formAction string, isStandalone bool, 
 			}
 		}
 	</div>
-	<script src="/static/js/grid_painter.js"></script>
+	<script src={ web.Static("/static/js/grid_painter.js") }></script>
 }

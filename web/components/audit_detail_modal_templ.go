@@ -8,6 +8,8 @@ package components
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
+import "github.com/tuxedocurly/wledger/web"
+
 func AuditDetailModal() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -41,7 +43,20 @@ func AuditDetailModal() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div id=\"audit-detail-content\" class=\"space-y-6\"><div class=\"grid grid-cols-1 lg:grid-cols-2 gap-4\"><div class=\"space-y-2\"><h4 class=\"text-xs font-bold uppercase opacity-50 flex items-center gap-2\"><div class=\"w-2 h-2 rounded-full bg-error\"></div>Old Value</h4><div class=\"relative group\"><pre id=\"audit-detail-old\" class=\"bg-base-200 p-4 rounded-lg overflow-x-auto text-[10px] font-mono min-h-[200px] border border-base-300\"></pre><button type=\"button\" class=\"btn btn-xs btn-ghost absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity\" onclick=\"copyToClipboard('audit-detail-old')\">Copy</button></div></div><div class=\"space-y-2\"><h4 class=\"text-xs font-bold uppercase opacity-50 flex items-center gap-2\"><div class=\"w-2 h-2 rounded-full bg-success\"></div>New Value</h4><div class=\"relative group\"><pre id=\"audit-detail-new\" class=\"bg-base-200 p-4 rounded-lg overflow-x-auto text-[10px] font-mono min-h-[200px] border border-base-300\"></pre><button type=\"button\" class=\"btn btn-xs btn-ghost absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity\" onclick=\"copyToClipboard('audit-detail-new')\">Copy</button></div></div></div></div><div class=\"modal-action\"><button class=\"btn btn-ghost\" onclick=\"audit_detail_modal.close()\">Close</button></div><script src=\"/static/js/audit.js\"></script>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div id=\"audit-detail-content\" class=\"space-y-6\"><div class=\"grid grid-cols-1 lg:grid-cols-2 gap-4\"><div class=\"space-y-2\"><h4 class=\"text-xs font-bold uppercase opacity-50 flex items-center gap-2\"><div class=\"w-2 h-2 rounded-full bg-error\"></div>Old Value</h4><div class=\"relative group\"><pre id=\"audit-detail-old\" class=\"bg-base-200 p-4 rounded-lg overflow-x-auto text-[10px] font-mono min-h-[200px] border border-base-300\"></pre><button type=\"button\" class=\"btn btn-xs btn-ghost absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity\" onclick=\"copyToClipboard('audit-detail-old')\">Copy</button></div></div><div class=\"space-y-2\"><h4 class=\"text-xs font-bold uppercase opacity-50 flex items-center gap-2\"><div class=\"w-2 h-2 rounded-full bg-success\"></div>New Value</h4><div class=\"relative group\"><pre id=\"audit-detail-new\" class=\"bg-base-200 p-4 rounded-lg overflow-x-auto text-[10px] font-mono min-h-[200px] border border-base-300\"></pre><button type=\"button\" class=\"btn btn-xs btn-ghost absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity\" onclick=\"copyToClipboard('audit-detail-new')\">Copy</button></div></div></div></div><div class=\"modal-action\"><button class=\"btn btn-ghost\" onclick=\"audit_detail_modal.close()\">Close</button></div><script src=\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var3 string
+			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(web.Static("/static/js/audit.js"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/components/audit_detail_modal.templ`, Line: 50, Col: 49}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\"></script>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

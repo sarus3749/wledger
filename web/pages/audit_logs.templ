@@ -1,6 +1,7 @@
 package pages
 
 import (
+	"github.com/tuxedocurly/wledger/web"
 	"database/sql"
 	"fmt"
 	"net/url"
@@ -130,7 +131,7 @@ templ AuditLogs(user auth.User, logs []db.ListAuditLogsRow, users []db.ListUsers
 			<!-- Infinite Scroll Sentinel is inside AuditLogRows -->
 		</div>
 		@components.AuditDetailModal()
-		<script src="/static/js/audit.js"></script>
+		<script src={ web.Static("/static/js/audit.js") }></script>
 	}
 }
 

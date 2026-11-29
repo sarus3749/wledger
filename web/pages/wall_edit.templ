@@ -1,6 +1,7 @@
 package pages
 
 import (
+	"github.com/tuxedocurly/wledger/web"
 	"fmt"
 	"github.com/tuxedocurly/wledger/internal/auth"
 	"github.com/tuxedocurly/wledger/internal/db"
@@ -130,6 +131,6 @@ templ WallEdit(user auth.User, wall db.Wall, wallContainers []components.Dashboa
 				</div>
 			</form>
 		</div>
-		<script src="/static/js/wall_edit.js"></script>
+		<script src={ web.Static("/static/js/wall_edit.js") }></script>
 	}
 }

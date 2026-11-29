@@ -1,6 +1,7 @@
 package components
 
 import (
+	"github.com/tuxedocurly/wledger/web"
 	"github.com/tuxedocurly/wledger/internal/db"
 )
 
@@ -53,7 +54,7 @@ templ TagInput(currentTags []db.Tag, allTags []db.Tag) {
 			<span class="label-text-alt opacity-60">Separate tags with commas or press Enter.</span>
 		</label>
 	</div>
-	<script src="/static/js/tag_input.js"></script>
+	<script src={ web.Static("/static/js/tag_input.js") }></script>
 }
 
 func getTagNames(tags []db.Tag) []string {
