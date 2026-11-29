@@ -1,8 +1,10 @@
 package pages
 
 import (
+	"github.com/tuxedocurly/wledger/web"
 	"fmt"
 	"github.com/tuxedocurly/wledger/internal/auth"
+	"github.com/tuxedocurly/wledger/internal/currency"
 	"github.com/tuxedocurly/wledger/internal/db"
 	"github.com/tuxedocurly/wledger/internal/i18n"
 	"github.com/tuxedocurly/wledger/web/components"
@@ -39,7 +41,7 @@ templ Dashboard(user auth.User, stats db.GetDashboardStatsRow, dashboardWalls []
 			)
 			@components.StatCard(
 				i18n.T(ctx, "TotalValue"),
-				fmt.Sprintf("$%.2f", stats.TotalStockValue),
+				currency.FormatValue(ctx, stats.TotalStockValue),
 				"text",
 			)
 			@components.StatCard(
@@ -64,7 +66,7 @@ templ Dashboard(user auth.User, stats db.GetDashboardStatsRow, dashboardWalls []
 							@icons.X(templ.Attributes{"class": "w-4 h-4"})
 						</button>
 					</div>
-					<script src="/static/js/dashboard.js"></script>
+					<script src={ web.Static("/static/js/dashboard.js") }></script>
 					for _, ctrl := range legacyControllers {
 						@components.DashboardGrid(ctrl)
 					}

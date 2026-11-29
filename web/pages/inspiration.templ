@@ -1,6 +1,7 @@
 package pages
 
 import (
+	"github.com/tuxedocurly/wledger/web"
 	"github.com/tuxedocurly/wledger/internal/auth"
 	"github.com/tuxedocurly/wledger/internal/db"
 	"github.com/tuxedocurly/wledger/internal/i18n"
@@ -67,7 +68,7 @@ templ Inspiration(templates []db.InspirationTemplate, allTags []string, user aut
 					@components.InspirationCard(t, user.CanWrite())
 				}
 			</div>
-			<script src="/static/js/inspiration.js"></script>
+			<script src={ web.Static("/static/js/inspiration.js") }></script>
 		</div>
 	}
 }

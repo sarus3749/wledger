@@ -708,7 +708,7 @@
     "other": "Control de Inventario"
   },
   "UnitCostLabel": {
-    "other": "Costo Unitario ($)"
+    "other": "Costo Unitario"
   },
   "MinStockLevel": {
     "other": "Nivel de Stock Mínimo"
@@ -1060,5 +1060,47 @@
   },
   "TokenCreatedWarning": {
     "other": "Asegúrate de copiar tu token de API ahora. ¡No podrás volver a verlo!"
+  },
+  "Currency": {
+    "other": "Moneda"
+  },
+  "CurrencyHelp": {
+    "other": "Se usa para mostrar costos unitarios, valor del inventario y costo de las listas de materiales."
+  },
+  "EditImage": {
+    "other": "Editar imagen"
+  },
+  "EditCurrentImage": {
+    "other": "Editar imagen actual"
+  },
+  "ImageEditorTitle": {
+    "other": "Recortar y girar"
+  },
+  "ImageEditorHint": {
+    "other": "Arrastre el marco para moverlo y sus esquinas para cambiar el tamaño. Cambiar el ángulo restablece el marco."
+  },
+  "ImageRotation": {
+    "other": "Rotación"
+  },
+  "RotateLeft90": {
+    "other": "Girar 90° a la izquierda"
+  },
+  "RotateRight90": {
+    "other": "Girar 90° a la derecha"
+  },
+  "CropRatio": {
+    "other": "Proporción del recorte"
+  },
+  "CropFree": {
+    "other": "Libre"
+  },
+  "CropAuto": {
+    "other": "Quitar esquinas vacías"
+  },
+  "ApplyImageEdit": {
+    "other": "Aplicar"
+  },
+  "ImageEditorLoadError": {
+    "other": "No se pudo abrir esta imagen."
   }
 }

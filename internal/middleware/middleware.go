@@ -13,6 +13,7 @@ import (
 	"github.com/alexedwards/scs/v2"
 	"github.com/tuxedocurly/wledger/internal/auth"
 	"github.com/tuxedocurly/wledger/internal/config"
+	"github.com/tuxedocurly/wledger/internal/currency"
 	"github.com/tuxedocurly/wledger/internal/db"
 	"github.com/tuxedocurly/wledger/internal/i18n"
 	"github.com/tuxedocurly/wledger/internal/uierror"
@@ -119,11 +120,13 @@ func (m *Manager) InjectStockColors(next http.Handler) http.Handler {
 				m.Logger.Debug("failed to load settings for stock colors", "err", err)
 			}
 			ctx = layouts.WithStockColors(ctx, layouts.DefaultStockColors())
+			ctx = currency.WithCode(ctx, currency.Default)
 			next.ServeHTTP(w, r.WithContext(ctx))
 			return
 		}
 
 		ctx = context.WithValue(ctx, settingsContextKey{}, s)
+		ctx = currency.WithCode(ctx, s.Currency)
 		ctx = layouts.WithStockColors(ctx, layouts.StockColors{
 			Locate:   s.ColorLocate.String,
 			Ok:       s.ColorStockOk.String,

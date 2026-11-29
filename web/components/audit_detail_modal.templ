@@ -1,5 +1,7 @@
 package components
 
+import "github.com/tuxedocurly/wledger/web"
+
 templ AuditDetailModal() {
 	@Modal(ModalProps{
 		ID:       "audit_detail_modal",
@@ -45,6 +47,6 @@ templ AuditDetailModal() {
 		<div class="modal-action">
 			<button class="btn btn-ghost" onclick="audit_detail_modal.close()">Close</button>
 		</div>
-		<script src="/static/js/audit.js"></script>
+		<script src={ web.Static("/static/js/audit.js") }></script>
 	}
 }

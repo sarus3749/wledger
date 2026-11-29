@@ -1,7 +1,9 @@
 package components
 
 import (
+	"github.com/tuxedocurly/wledger/web"
 	"fmt"
+	"github.com/tuxedocurly/wledger/internal/currency"
 	"github.com/tuxedocurly/wledger/internal/db"
 	"github.com/tuxedocurly/wledger/internal/i18n"
 	"github.com/tuxedocurly/wledger/web/icons"
@@ -53,6 +55,17 @@ templ PartForm(part db.Part, tags []db.Tag, allTags []db.Tag, links []db.PartLin
 								</div>
 							}
 							<input type="file" name="image" accept="image/*" class="file-input file-input-bordered file-input-primary w-full"/>
+						</div>
+						<div class="flex flex-wrap items-center gap-2 mt-3">
+							<button type="button" id="image-edit-btn" class="btn btn-outline btn-sm" disabled>{ i18n.T(ctx, "EditImage") }</button>
+							if isEdit && part.ImagePath.Valid && part.ImagePath.String != "" {
+								<button type="button" id="image-edit-current-btn" class="btn btn-ghost btn-sm" data-src={ part.ImagePath.String }>{ i18n.T(ctx, "EditCurrentImage") }</button>
+							}
+							<div data-image-edit-thumb class="avatar hidden">
+								<div class="w-10 h-10 rounded border border-base-300">
+									<img id="image-edit-preview" alt="" class="object-cover w-full h-full"/>
+								</div>
+							</div>
 						</div>
 						<label class="label mt-2"><span class="label-text-alt opacity-60">{ i18n.T(ctx, "ReplaceImageNote") }</span></label>
 					</div>
@@ -106,7 +119,7 @@ templ PartForm(part db.Part, tags []db.Tag, allTags []db.Tag, links []db.PartLin
 				<h3 class="card-title text-sm opacity-50 uppercase tracking-widest mb-4">{ i18n.T(ctx, "InventoryControl") }</h3>
 				<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 					<div class="form-control w-full">
-						<label class="label"><span class="label-text font-medium mb-2">{ i18n.T(ctx, "UnitCostLabel") }</span></label>
+						<label class="label"><span class="label-text font-medium mb-2">{ i18n.T(ctx, "UnitCostLabel") } ({ currency.Symbol(ctx) })</span></label>
 						<input id="unit_cost" type="number" step="0.01" name="unit_cost" value={ fmt.Sprintf("%.2f", part.UnitCost.Float64) } class="input input-bordered w-full"/>
 					</div>
 					<div class="form-control w-full">
@@ -220,8 +233,59 @@ templ PartForm(part db.Part, tags []db.Tag, allTags []db.Tag, links []db.PartLin
 			</button>
 		</div>
 	</form>
-	<script src="/static/js/part_form.js"></script>
+	<script src={ web.Static("/static/js/part_form.js") }></script>
+	@ImageEditorModal()
+	<script src={ web.Static("/static/js/image_editor.js") }></script>
 	@BarcodeScannerModal()
+}
+
+// ImageEditorModal is the crop/rotate dialog driven by /static/js/image_editor.js.
+// The markup lives here (not in JS) so Tailwind sees its classes.
+templ ImageEditorModal() {
+	<dialog id="image-editor" class="modal" data-error-load={ i18n.T(ctx, "ImageEditorLoadError") }>
+		<div class="modal-box max-w-3xl w-full">
+			<h3 class="font-bold text-lg mb-1">{ i18n.T(ctx, "ImageEditorTitle") }</h3>
+			<p class="text-xs opacity-60 mb-4">{ i18n.T(ctx, "ImageEditorHint") }</p>
+			<div id="image-editor-error" class="alert alert-error text-sm mb-3 hidden"></div>
+			<div class="flex justify-center bg-base-300 rounded-lg p-2 overflow-hidden">
+				<div id="image-editor-stage" class="relative" style="touch-action: none;">
+					<canvas id="image-editor-canvas" class="block rounded"></canvas>
+					<canvas id="image-editor-overlay" class="absolute inset-0" style="touch-action: none;"></canvas>
+				</div>
+			</div>
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+				<div class="form-control">
+					<label class="label py-1" for="image-editor-angle"><span class="label-text font-medium">{ i18n.T(ctx, "ImageRotation") }</span></label>
+					<div class="flex items-center gap-2">
+						<button type="button" id="image-editor-left" class="btn btn-sm btn-outline" title={ i18n.T(ctx, "RotateLeft90") } aria-label={ i18n.T(ctx, "RotateLeft90") }>↺ 90°</button>
+						<input id="image-editor-angle" type="range" min="-180" max="180" step="0.1" value="0" class="range range-primary range-sm flex-1"/>
+						<button type="button" id="image-editor-right" class="btn btn-sm btn-outline" title={ i18n.T(ctx, "RotateRight90") } aria-label={ i18n.T(ctx, "RotateRight90") }>↻ 90°</button>
+					</div>
+					<div class="flex items-center gap-2 mt-2">
+						<input id="image-editor-angle-num" type="number" min="-180" max="180" step="0.1" value="0" class="input input-bordered input-sm w-24"/>
+						<span class="text-sm opacity-60">°</span>
+					</div>
+				</div>
+				<div class="form-control">
+					<label class="label py-1" for="image-editor-aspect"><span class="label-text font-medium">{ i18n.T(ctx, "CropRatio") }</span></label>
+					<select id="image-editor-aspect" class="select select-bordered select-sm w-full">
+						<option value="free">{ i18n.T(ctx, "CropFree") }</option>
+						<option value="1:1">1:1</option>
+						<option value="4:3">4:3</option>
+						<option value="3:4">3:4</option>
+						<option value="16:9">16:9</option>
+					</select>
+					<button type="button" id="image-editor-auto" class="btn btn-sm btn-ghost mt-2 self-start">{ i18n.T(ctx, "CropAuto") }</button>
+				</div>
+			</div>
+			<div class="modal-action">
+				<button type="button" id="image-editor-reset" class="btn btn-ghost mr-auto">{ i18n.T(ctx, "Reset") }</button>
+				<button type="button" id="image-editor-cancel" class="btn btn-ghost">{ i18n.T(ctx, "Cancel") }</button>
+				<button type="button" id="image-editor-apply" class="btn btn-primary">{ i18n.T(ctx, "ApplyImageEdit") }</button>
+			</div>
+		</div>
+		<form method="dialog" class="modal-backdrop"><button type="submit">close</button></form>
+	</dialog>
 }
 
 templ BinOptions(bins []db.Bin) {

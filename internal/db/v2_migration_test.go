@@ -634,3 +634,53 @@ func TestMigration008_ControllerPingSettings(t *testing.T) {
 		t.Fatalf("expected updated ping settings (false, 180), got %+v", sett)
 	}
 }
+
+func TestMigration009_CurrencySetting(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "mig009.db")
+	conn, err := db.Open(dbPath)
+	if err != nil {
+		t.Fatalf("Open failed: %v", err)
+	}
+	defer conn.Close()
+
+	goose.SetBaseFS(schema.Migrations)
+	if err := goose.SetDialect("sqlite3"); err != nil {
+		t.Fatalf("SetDialect failed: %v", err)
+	}
+	if err := goose.UpTo(conn, ".", 8); err != nil {
+		t.Fatalf("UpTo 8 failed: %v", err)
+	}
+	if _, err := conn.Exec(`INSERT INTO settings (id, require_auth_for_read) VALUES (1, 1)`); err != nil {
+		t.Fatalf("seed pre-009 settings failed: %v", err)
+	}
+	if err := goose.Up(conn, "."); err != nil {
+		t.Fatalf("Up to 009 failed: %v", err)
+	}
+
+	store := db.NewStore(conn)
+	ctx := context.Background()
+	sett, err := store.GetSettings(ctx)
+	if err != nil {
+		t.Fatalf("GetSettings after 009 failed: %v", err)
+	}
+	if sett.Currency != "USD" {
+		t.Fatalf("existing installs must keep USD, got %q", sett.Currency)
+	}
+
+	if err := store.UpdateGeneralSettings(ctx, db.UpdateGeneralSettingsParams{
+		Currency: sql.NullString{String: "EUR", Valid: true},
+	}); err != nil {
+		t.Fatalf("UpdateGeneralSettings failed: %v", err)
+	}
+	if sett, _ = store.GetSettings(ctx); sett.Currency != "EUR" {
+		t.Fatalf("expected EUR after update, got %q", sett.Currency)
+	}
+
+	// A NULL currency parameter leaves the stored value alone.
+	if err := store.UpdateGeneralSettings(ctx, db.UpdateGeneralSettingsParams{}); err != nil {
+		t.Fatalf("UpdateGeneralSettings (no currency) failed: %v", err)
+	}
+	if sett, _ = store.GetSettings(ctx); sett.Currency != "EUR" {
+		t.Fatalf("currency lost on unrelated update: %q", sett.Currency)
+	}
+}

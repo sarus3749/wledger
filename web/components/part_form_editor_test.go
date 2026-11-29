@@ -1,0 +1,64 @@
+package components
+
+import (
+	"bytes"
+	"context"
+	"strings"
+	"testing"
+
+	"github.com/tuxedocurly/wledger/internal/db"
+	"github.com/tuxedocurly/wledger/internal/i18n"
+	"github.com/tuxedocurly/wledger/web"
+)
+
+func renderPartForm(t *testing.T, isEdit bool, part db.Part) string {
+	t.Helper()
+	if err := i18n.Init(); err != nil {
+		t.Fatalf("i18n.Init failed: %v", err)
+	}
+	ctx := i18n.WithLocalizer(context.Background(), "en")
+	var buf bytes.Buffer
+	if err := PartForm(part, nil, nil, nil, nil, "/parts", isEdit).Render(ctx, &buf); err != nil {
+		t.Fatalf("render part form: %v", err)
+	}
+	return buf.String()
+}
+
+func TestPartForm_ImageEditorMarkup(t *testing.T) {
+	html := renderPartForm(t, false, db.Part{})
+	for _, want := range []string{
+		`id="image-editor"`, `id="image-editor-canvas"`, `id="image-editor-overlay"`,
+		`id="image-editor-angle"`, `id="image-editor-aspect"`, `id="image-editor-apply"`,
+		`id="image-edit-btn"`, "Crop and rotate",
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("part form is missing %q", want)
+		}
+	}
+	if !strings.Contains(html, "/static/js/image_editor.js?v="+web.AssetVersion()) {
+		t.Error("the editor script must be referenced with the asset version")
+	}
+	// The editor dialog must live outside the <form>, so none of its controls are submitted.
+	formEnd := strings.Index(html, "</form>")
+	if dlg := strings.Index(html, `id="image-editor"`); formEnd < 0 || dlg < formEnd {
+		t.Fatal("the image editor dialog must be rendered after the form closes")
+	}
+	// Creating a part has no current image to edit.
+	if strings.Contains(html, `id="image-edit-current-btn"`) {
+		t.Error("create form must not offer to edit a current image")
+	}
+}
+
+func TestPartForm_EditCurrentImageButton(t *testing.T) {
+	part := db.Part{ID: 3, Name: "ESP32"}
+	part.ImagePath.String = "/uploads/images/part_1.jpg"
+	part.ImagePath.Valid = true
+	html := renderPartForm(t, true, part)
+	if !strings.Contains(html, `id="image-edit-current-btn"`) || !strings.Contains(html, `data-src="/uploads/images/part_1.jpg"`) {
+		t.Fatal("edit form with an image must offer to edit the current image")
+	}
+	// Editing a part without an image must not show the button.
+	if strings.Contains(renderPartForm(t, true, db.Part{ID: 4}), `id="image-edit-current-btn"`) {
+		t.Fatal("no current image: the button must be absent")
+	}
+}

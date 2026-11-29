@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/tuxedocurly/wledger/internal/audit"
+	"github.com/tuxedocurly/wledger/internal/currency"
 	"github.com/tuxedocurly/wledger/internal/db"
 	"github.com/tuxedocurly/wledger/internal/logger"
 )
@@ -715,6 +716,12 @@ func (s *service) restoreData(ctx context.Context, qtx db.Querier, manifest Mani
 		pingInterval = sql.NullInt64{Int64: 600, Valid: true}
 	}
 
+	// Backups made before the currency setting existed carry no (or an unknown) code.
+	restoredCurrency := currency.Normalize(manifest.Settings.Currency)
+	if !currency.Valid(restoredCurrency) {
+		restoredCurrency = currency.Default
+	}
+
 	if err := qtx.RestoreSettings(ctx, db.RestoreSettingsParams{
 		RequireAuthForRead:            manifest.Settings.RequireAuthForRead,
 		LocateTimeoutSeconds:          manifest.Settings.LocateTimeoutSeconds,
@@ -730,6 +737,7 @@ func (s *service) restoreData(ctx context.Context, qtx db.Querier, manifest Mani
 		LocateColorByStock:            locateColorByStock,
 		EnableControllerPing:          enableControllerPing,
 		ControllerPingIntervalSeconds: pingInterval,
+		Currency:                      restoredCurrency,
 	}); err != nil {
 		return fmt.Errorf("settings restore: %w", err)
 	}
