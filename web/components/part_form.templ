@@ -50,7 +50,7 @@ templ PartForm(part db.Part, tags []db.Tag, allTags []db.Tag, links []db.PartLin
 							if isEdit && part.ImagePath.Valid {
 								<div class="avatar">
 									<div class="w-16 h-16 rounded border border-base-300">
-										<img src={ part.ImagePath.String } alt={ i18n.T(ctx, "CurrentCoverImage") } class="object-cover w-full h-full"/>
+										<img src={ part.ImagePath.String } alt={ i18n.T(ctx, "CurrentCoverImage") } class="object-contain w-full h-full"/>
 									</div>
 								</div>
 							}
@@ -63,7 +63,7 @@ templ PartForm(part db.Part, tags []db.Tag, allTags []db.Tag, links []db.PartLin
 							}
 							<div data-image-edit-thumb class="avatar hidden">
 								<div class="w-10 h-10 rounded border border-base-300">
-									<img id="image-edit-preview" alt="" class="object-cover w-full h-full"/>
+									<img id="image-edit-preview" alt="" class="object-contain w-full h-full"/>
 								</div>
 							</div>
 						</div>
@@ -127,14 +127,16 @@ templ PartForm(part db.Part, tags []db.Tag, allTags []db.Tag, links []db.PartLin
 							<span class="label-text font-medium">{ i18n.T(ctx, "MinStockLevel") }</span>
 							@QuestionTooltip(i18n.T(ctx, "MinStockTooltip"))
 						</label>
-						<input id="min_stock" type="number" name="min_stock" value={ fmt.Sprintf("%d", part.MinStockThreshold.Int64) } class="input input-bordered w-full"/>
+						<input id="min_stock" type="number" min="0" name="min_stock" value={ fmt.Sprintf("%d", part.MinStockThreshold.Int64) } class="input input-bordered w-full"/>
+						<span class="label-text-alt opacity-60 mt-1">{ i18n.T(ctx, "CriticalLevelDefaultHint") }</span>
 					</div>
 					<div class="form-control w-full">
 						<label class="label mb-2">
 							<span class="label-text font-medium">{ i18n.T(ctx, "ReorderLevelLabel") }</span>
 							@QuestionTooltip(i18n.T(ctx, "ReorderLevelTooltip"))
 						</label>
-						<input id="reorder_level" type="number" name="reorder_level" value={ fmt.Sprintf("%d", part.ReorderLevel.Int64) } class="input input-bordered w-full"/>
+						<input id="reorder_level" type="number" min="0" name="reorder_level" value={ fmt.Sprintf("%d", part.ReorderLevel.Int64) } class="input input-bordered w-full"/>
+						<span class="label-text-alt opacity-60 mt-1">{ i18n.T(ctx, "LowLevelDefaultHint") }</span>
 					</div>
 				</div>
 			</div>

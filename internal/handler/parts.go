@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"net/http"
 	"sort"
@@ -13,6 +14,7 @@ import (
 	"github.com/tuxedocurly/wledger/internal/auth"
 	"github.com/tuxedocurly/wledger/internal/config"
 	"github.com/tuxedocurly/wledger/internal/db"
+	"github.com/tuxedocurly/wledger/internal/i18n"
 	"github.com/tuxedocurly/wledger/internal/parts"
 	"github.com/tuxedocurly/wledger/internal/stock"
 	"github.com/tuxedocurly/wledger/web/components"
@@ -331,13 +333,9 @@ func (h *Handler) buildStandaloneBinPickerGrid(ctx context.Context) components.D
 			if !a.BinID.Valid {
 				continue
 			}
-			status := "ok"
+			status := stock.StatusOK
 			if p, ok := partByID[a.PartID]; ok {
-				if p.MinStockThreshold.Valid && a.Quantity <= p.MinStockThreshold.Int64 {
-					status = "critical"
-				} else if p.ReorderLevel.Valid && a.Quantity <= p.ReorderLevel.Int64 {
-					status = "low"
-				}
+				status = stock.Status(a.Quantity, p.ReorderLevel.Int64, p.MinStockThreshold.Int64)
 			}
 			binStatuses[a.BinID.Int64] = append(binStatuses[a.BinID.Int64], status)
 		}
@@ -638,4 +636,60 @@ func (h *Handler) parseFormDocuments(r *http.Request) []parts.DocUpload {
 		}
 	}
 	return uploads
+}
+
+// POST /parts/{id}/duplicate
+// Copies a part (fields, tags, links, image, documents and stock) and opens the copy for editing.
+func (h *Handler) HandlePartDuplicate(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
+	if err != nil || id <= 0 {
+		h.UIError.Respond(w, r, err, "Invalid part ID", http.StatusBadRequest)
+		return
+	}
+	newID, err := h.Parts.DuplicatePart(r.Context(), id, i18n.T(r.Context(), "DuplicateCopySuffix"))
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			h.UIError.Respond(w, r, err, "Part not found", http.StatusNotFound)
+			return
+		}
+		h.UIError.Respond(w, r, err, "Failed to duplicate part", http.StatusInternalServerError)
+		return
+	}
+	http.Redirect(w, r, fmt.Sprintf("/parts/%d/edit", newID), http.StatusSeeOther)
+}
+
+// POST /parts/{id}/quick_stock?assignment_id=N&delta=D
+// Adjusts one stock line from the inventory list and returns the refreshed stock control.
+func (h *Handler) HandleQuickStockAdjust(w http.ResponseWriter, r *http.Request) {
+	partID, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
+	if err != nil || partID <= 0 {
+		h.UIError.Respond(w, r, err, "Invalid part ID", http.StatusBadRequest)
+		return
+	}
+	assignmentID, err := strconv.ParseInt(r.URL.Query().Get("assignment_id"), 10, 64)
+	if err != nil || assignmentID <= 0 {
+		h.UIError.Respond(w, r, err, "Invalid assignment", http.StatusBadRequest)
+		return
+	}
+	delta, err := strconv.Atoi(r.URL.Query().Get("delta"))
+	if err != nil || delta == 0 || delta > 1000 || delta < -1000 {
+		h.UIError.Respond(w, r, err, "Invalid delta", http.StatusBadRequest)
+		return
+	}
+	assignment, err := h.Queries.GetAssignment(r.Context(), assignmentID)
+	if err != nil || assignment.PartID != partID {
+		h.UIError.Respond(w, r, err, "Stock line not found for this part", http.StatusNotFound)
+		return
+	}
+	if err := h.Stock.AdjustStock(r.Context(), assignmentID, delta); err != nil {
+		h.UIError.Respond(w, r, err, "Failed to adjust stock", http.StatusInternalServerError)
+		return
+	}
+	view, err := h.Parts.GetPartView(r.Context(), partID)
+	if err != nil {
+		h.UIError.Respond(w, r, err, "Failed to reload part", http.StatusInternalServerError)
+		return
+	}
+	user, _ := auth.LookupUser(r.Context())
+	pages.PartQuickStock(view, user.CanWrite()).Render(r.Context(), w)
 }

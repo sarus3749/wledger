@@ -214,3 +214,16 @@ DELETE FROM part_assignments WHERE part_id = ? AND bin_id = ?;
 
 -- name: DeleteAssignment :exec
 DELETE FROM part_assignments WHERE id = ?;
+
+-- name: ListAssignmentsWithBins :many
+SELECT
+    pa.id AS assignment_id,
+    pa.part_id,
+    pa.quantity,
+    b.id AS bin_id,
+    b.name AS bin_name,
+    CAST(COALESCE(c.name, '') AS TEXT) AS container_name
+FROM part_assignments pa
+JOIN bins b ON pa.bin_id = b.id
+LEFT JOIN containers c ON b.container_id = c.id
+ORDER BY pa.part_id, c.name, b.name;

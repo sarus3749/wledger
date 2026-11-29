@@ -140,6 +140,7 @@ type Querier interface {
 	LinkProjectBOMItemPart(ctx context.Context, arg LinkProjectBOMItemPartParams) error
 	ListAPITokensByUser(ctx context.Context, userID int64) ([]ListAPITokensByUserRow, error)
 	ListAllTags(ctx context.Context) ([]Tag, error)
+	ListAssignmentsWithBins(ctx context.Context) ([]ListAssignmentsWithBinsRow, error)
 	ListAuditLogs(ctx context.Context, arg ListAuditLogsParams) ([]ListAuditLogsRow, error)
 	ListParts(ctx context.Context, arg ListPartsParams) ([]ListPartsRow, error)
 	ListProjectBOMItems(ctx context.Context, projectID int64) ([]ListProjectBOMItemsRow, error)

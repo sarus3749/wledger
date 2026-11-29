@@ -1084,5 +1084,29 @@
   },
   "ImageEditorLoadError": {
     "other": "Не удалось открыть это изображение."
+  },
+  "DecreaseStock": {
+    "other": "Уменьшить запас на 1"
+  },
+  "IncreaseStock": {
+    "other": "Увеличить запас на 1"
+  },
+  "StockByBin": {
+    "other": "Запас по ячейкам"
+  },
+  "DuplicatePart": {
+    "other": "Дублировать"
+  },
+  "DuplicatePartTooltip": {
+    "other": "Скопировать деталь с изображением, тегами, ссылками, документами и запасом"
+  },
+  "DuplicateCopySuffix": {
+    "other": "(копия)"
+  },
+  "CriticalLevelDefaultHint": {
+    "other": "Не задано: критично только при нулевом запасе (0)."
+  },
+  "LowLevelDefaultHint": {
+    "other": "Не задано: без предупреждения «мало»."
   }
 }

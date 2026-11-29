@@ -1102,5 +1102,29 @@
   },
   "ImageEditorLoadError": {
     "other": "Could not open this image."
+  },
+  "DecreaseStock": {
+    "other": "Decrease stock by 1"
+  },
+  "IncreaseStock": {
+    "other": "Increase stock by 1"
+  },
+  "StockByBin": {
+    "other": "Stock by bin"
+  },
+  "DuplicatePart": {
+    "other": "Duplicate"
+  },
+  "DuplicatePartTooltip": {
+    "other": "Copy this part with its image, tags, links, documents and stock"
+  },
+  "DuplicateCopySuffix": {
+    "other": "(copy)"
+  },
+  "CriticalLevelDefaultHint": {
+    "other": "Not set: critical only when out of stock (0)."
+  },
+  "LowLevelDefaultHint": {
+    "other": "Not set: no \"low\" warning."
   }
 }

@@ -169,6 +169,20 @@ func main() {
 		os.Exit(1)
 	}
 
+	// Older thumbnails were square center-crops that cut parts off; rebuild them once
+	// so they show the whole component.
+	const thumbsFlag = "thumbnails_fit_v1"
+	if _, err := store.GetFlag(context.Background(), thumbsFlag); err != nil {
+		if n, regenErr := images.RegenerateThumbnails(); regenErr != nil {
+			log.Warn("Could not rebuild thumbnails", "error", regenErr)
+		} else {
+			log.Info("Rebuilt part thumbnails", "count", n)
+			if setErr := store.SetFlag(context.Background(), db.SetFlagParams{Key: thumbsFlag, Value: "1"}); setErr != nil {
+				log.Warn("Could not record thumbnail rebuild", "error", setErr)
+			}
+		}
+	}
+
 	// Handler instantiation
 	h := handler.New(
 		log,

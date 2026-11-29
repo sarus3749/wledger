@@ -23,6 +23,8 @@ type Service interface {
 	DeleteLink(ctx context.Context, id int64) error
 	UploadDocument(ctx context.Context, q db.Querier, partID int64, file io.Reader, filename string) (string, error)
 	DeleteDocument(ctx context.Context, id int64) error
+	// CopyDocument duplicates a stored document file and attaches the copy to partID.
+	CopyDocument(ctx context.Context, q db.Querier, partID int64, srcWebPath, filename string) (string, error)
 }
 
 type service struct {
@@ -165,10 +167,12 @@ func (s *service) saveDocument(src io.Reader, filename string) (string, error) {
 		base = "document"
 	}
 
-	cleanName := fmt.Sprintf("%s_%d%s", base, time.Now().Unix(), ext)
+	// Nanoseconds (not seconds) keep two saves of the same file name from sharing a file,
+	// and O_EXCL makes a collision an error instead of silently overwriting another part's document.
+	cleanName := fmt.Sprintf("%s_%d%s", base, time.Now().UnixNano(), ext)
 	destPath := filepath.Join(config.DirUploadsDocs, cleanName)
 
-	dst, err := os.Create(destPath)
+	dst, err := os.OpenFile(destPath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 	if err != nil {
 		return "", err
 	}
@@ -196,4 +200,28 @@ func (s *service) deleteFile(webPath string) {
 			s.logger.Warn("failed to delete doc file", "path", diskPath, "err", err)
 		}
 	}
+}
+
+func (s *service) CopyDocument(ctx context.Context, q db.Querier, partID int64, srcWebPath, filename string) (string, error) {
+	if !strings.HasPrefix(srcWebPath, config.UrlPrefixDocs) {
+		return "", fmt.Errorf("invalid document path %q", srcWebPath)
+	}
+	srcDisk := filepath.Join(config.DirUploadsDocs, filepath.Base(srcWebPath))
+	in, err := os.Open(srcDisk)
+	if err != nil {
+		return "", fmt.Errorf("failed to open document %s: %w", filename, err)
+	}
+	defer in.Close()
+
+	// Re-run the normal save path so the copy gets a fresh, sanitized name and the
+	// same content-type validation as any other document.
+	newPath, err := s.saveDocument(in, filename)
+	if err != nil {
+		return "", fmt.Errorf("failed to copy document %s: %w", filename, err)
+	}
+	if err := q.CreatePartDoc(ctx, db.CreatePartDocParams{PartID: partID, FilePath: newPath, FileName: filename}); err != nil {
+		s.deleteFile(newPath)
+		return "", fmt.Errorf("failed to create doc record: %w", err)
+	}
+	return newPath, nil
 }

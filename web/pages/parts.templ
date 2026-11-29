@@ -26,6 +26,21 @@ type PartView struct {
 	TotalStock    int64
 	ValidStock    int64
 	OrphanedStock int64
+	// Stock levels (0 = not set) and the resulting status ("ok", "low" or "critical").
+	ReorderLevel      int64
+	MinStockThreshold int64
+	Status            string
+	// Assignments lists where the stock sits, for the quick +/- controls.
+	Assignments []PartAssignmentView
+}
+
+// PartAssignmentView is one stock line of a part (a quantity in a bin).
+type PartAssignmentView struct {
+	ID            int64
+	BinID         int64
+	BinName       string
+	ContainerName string
+	Quantity      int64
 }
 
 // PartsList is the full page wrapper
@@ -130,7 +145,7 @@ templ PartCards(parts []PartView, search string, page int, binID *int64, filters
 					<img
 						src={ ImageThumbURL(part.ImagePath.String) }
 						alt={ part.Name }
-						class="object-cover w-full h-full transform transition-transform duration-500 group-hover:scale-110"
+						class="object-contain w-full h-full p-1"
 					/>
 				} else {
 					<div class="flex items-center justify-center w-full h-full text-4xl opacity-30 transform transition-transform duration-500 group-hover:scale-110 grayscale">📷</div>
@@ -169,7 +184,8 @@ templ PartCards(parts []PartView, search string, page int, binID *int64, filters
 						} else {
 							<span class="text-sm font-mono opacity-50 block h-5"></span>
 						}
-						<span class="badge badge-info font-semibold mt-1 shrink-0">{ i18n.T(ctx, "Stock") }: { fmt.Sprintf("%d", part.TotalStock) }</span>
+						{{ viewer, _ := auth.LookupUser(ctx) }}
+						@PartQuickStock(part, viewer.CanWrite())
 					</div>
 					<div class="flex items-center gap-2 shrink-0">
 						if part.OrphanedStock > 0 {
@@ -193,6 +209,81 @@ templ PartCards(parts []PartView, search string, page int, binID *int64, filters
 		>
 			<span class="loading loading-dots loading-lg text-primary"></span>
 		</div>
+	}
+}
+
+// PartQuickStock shows a part's total stock, coloured by its status, with +/- controls
+// for people who can edit stock. One stock line gets inline buttons; several lines get a
+// small menu listing each bin. It is also the fragment returned after an adjustment.
+templ PartQuickStock(part PartView, canWrite bool) {
+	<div id={ fmt.Sprintf("qs-%d", part.ID) } class="relative mt-1 flex items-center gap-1" x-data="{ open: false }" @click.stop @click.outside="open = false">
+		if canWrite && len(part.Assignments) == 1 {
+			<button
+				type="button"
+				class="btn btn-xs btn-circle btn-outline"
+				aria-label={ i18n.T(ctx, "DecreaseStock") }
+				title={ i18n.T(ctx, "DecreaseStock") }
+				hx-post={ fmt.Sprintf("/parts/%d/quick_stock?assignment_id=%d&delta=-1", part.ID, part.Assignments[0].ID) }
+				hx-target={ fmt.Sprintf("#qs-%d", part.ID) }
+				hx-swap="outerHTML"
+				disabled?={ part.Assignments[0].Quantity <= 0 }
+			>−</button>
+		}
+		<span class={ "badge font-semibold shrink-0 " + stockBadgeClass(part.Status) } data-stock-status={ part.Status }>{ i18n.T(ctx, "Stock") }: { fmt.Sprintf("%d", part.TotalStock) }</span>
+		if canWrite && len(part.Assignments) == 1 {
+			<button
+				type="button"
+				class="btn btn-xs btn-circle btn-outline"
+				aria-label={ i18n.T(ctx, "IncreaseStock") }
+				title={ i18n.T(ctx, "IncreaseStock") }
+				hx-post={ fmt.Sprintf("/parts/%d/quick_stock?assignment_id=%d&delta=1", part.ID, part.Assignments[0].ID) }
+				hx-target={ fmt.Sprintf("#qs-%d", part.ID) }
+				hx-swap="outerHTML"
+			>+</button>
+		}
+		if canWrite && len(part.Assignments) > 1 {
+			<button type="button" class="btn btn-xs btn-outline" @click="open = !open" aria-label={ i18n.T(ctx, "StockByBin") } title={ i18n.T(ctx, "StockByBin") }>±</button>
+			<div x-show="open" x-cloak x-transition.opacity class="absolute left-0 top-full z-40 mt-1 w-64 rounded-lg border border-base-300 bg-base-100 p-2 shadow-xl">
+				<p class="px-1 pb-1 text-xs font-bold uppercase opacity-50">{ i18n.T(ctx, "StockByBin") }</p>
+				for _, a := range part.Assignments {
+					<div class="flex items-center justify-between gap-2 py-1 text-sm" data-assignment={ fmt.Sprintf("%d", a.ID) }>
+						<span class="min-w-0 truncate" title={ a.ContainerName + " / " + a.BinName }>{ a.BinName }</span>
+						<span class="flex items-center gap-1 shrink-0">
+							<button
+								type="button"
+								class="btn btn-xs btn-circle btn-outline"
+								aria-label={ i18n.T(ctx, "DecreaseStock") }
+								hx-post={ fmt.Sprintf("/parts/%d/quick_stock?assignment_id=%d&delta=-1", part.ID, a.ID) }
+								hx-target={ fmt.Sprintf("#qs-%d", part.ID) }
+								hx-swap="outerHTML"
+								disabled?={ a.Quantity <= 0 }
+							>−</button>
+							<span class="w-8 text-center font-mono">{ fmt.Sprintf("%d", a.Quantity) }</span>
+							<button
+								type="button"
+								class="btn btn-xs btn-circle btn-outline"
+								aria-label={ i18n.T(ctx, "IncreaseStock") }
+								hx-post={ fmt.Sprintf("/parts/%d/quick_stock?assignment_id=%d&delta=1", part.ID, a.ID) }
+								hx-target={ fmt.Sprintf("#qs-%d", part.ID) }
+								hx-swap="outerHTML"
+							>+</button>
+						</span>
+					</div>
+				}
+			</div>
+		}
+	</div>
+}
+
+// stockBadgeClass maps a stock status to a badge colour.
+func stockBadgeClass(status string) string {
+	switch status {
+	case "critical":
+		return "badge-error"
+	case "low":
+		return "badge-warning"
+	default:
+		return "badge-info"
 	}
 }
 

@@ -1084,5 +1084,29 @@
   },
   "ImageEditorLoadError": {
     "other": "Impossible d'ouvrir cette image."
+  },
+  "DecreaseStock": {
+    "other": "Retirer 1 au stock"
+  },
+  "IncreaseStock": {
+    "other": "Ajouter 1 au stock"
+  },
+  "StockByBin": {
+    "other": "Stock par tiroir"
+  },
+  "DuplicatePart": {
+    "other": "Dupliquer"
+  },
+  "DuplicatePartTooltip": {
+    "other": "Copier cet article avec son image, ses tags, ses liens, ses documents et son stock"
+  },
+  "DuplicateCopySuffix": {
+    "other": "(copie)"
+  },
+  "CriticalLevelDefaultHint": {
+    "other": "Non défini : critique uniquement en rupture de stock (0)."
+  },
+  "LowLevelDefaultHint": {
+    "other": "Non défini : pas d'alerte « bas »."
   }
 }

@@ -1102,5 +1102,29 @@
   },
   "ImageEditorLoadError": {
     "other": "No se pudo abrir esta imagen."
+  },
+  "DecreaseStock": {
+    "other": "Restar 1 al stock"
+  },
+  "IncreaseStock": {
+    "other": "Sumar 1 al stock"
+  },
+  "StockByBin": {
+    "other": "Stock por cajón"
+  },
+  "DuplicatePart": {
+    "other": "Duplicar"
+  },
+  "DuplicatePartTooltip": {
+    "other": "Copiar esta pieza con su imagen, etiquetas, enlaces, documentos y stock"
+  },
+  "DuplicateCopySuffix": {
+    "other": "(copia)"
+  },
+  "CriticalLevelDefaultHint": {
+    "other": "Sin definir: crítico solo sin stock (0)."
+  },
+  "LowLevelDefaultHint": {
+    "other": "Sin definir: sin aviso de «bajo»."
   }
 }

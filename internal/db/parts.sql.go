@@ -541,6 +541,59 @@ func (q *Queries) GetPartLinks(ctx context.Context, partID int64) ([]PartLink, e
 	return items, nil
 }
 
+const listAssignmentsWithBins = `-- name: ListAssignmentsWithBins :many
+SELECT
+    pa.id AS assignment_id,
+    pa.part_id,
+    pa.quantity,
+    b.id AS bin_id,
+    b.name AS bin_name,
+    CAST(COALESCE(c.name, '') AS TEXT) AS container_name
+FROM part_assignments pa
+JOIN bins b ON pa.bin_id = b.id
+LEFT JOIN containers c ON b.container_id = c.id
+ORDER BY pa.part_id, c.name, b.name
+`
+
+type ListAssignmentsWithBinsRow struct {
+	AssignmentID  int64  `json:"assignment_id"`
+	PartID        int64  `json:"part_id"`
+	Quantity      int64  `json:"quantity"`
+	BinID         int64  `json:"bin_id"`
+	BinName       string `json:"bin_name"`
+	ContainerName string `json:"container_name"`
+}
+
+func (q *Queries) ListAssignmentsWithBins(ctx context.Context) ([]ListAssignmentsWithBinsRow, error) {
+	rows, err := q.db.QueryContext(ctx, listAssignmentsWithBins)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListAssignmentsWithBinsRow
+	for rows.Next() {
+		var i ListAssignmentsWithBinsRow
+		if err := rows.Scan(
+			&i.AssignmentID,
+			&i.PartID,
+			&i.Quantity,
+			&i.BinID,
+			&i.BinName,
+			&i.ContainerName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listParts = `-- name: ListParts :many
 WITH stock_totals AS (
     SELECT

@@ -1084,5 +1084,29 @@
   },
   "ImageEditorLoadError": {
     "other": "Dieses Bild konnte nicht geöffnet werden."
+  },
+  "DecreaseStock": {
+    "other": "Bestand um 1 verringern"
+  },
+  "IncreaseStock": {
+    "other": "Bestand um 1 erhöhen"
+  },
+  "StockByBin": {
+    "other": "Bestand pro Fach"
+  },
+  "DuplicatePart": {
+    "other": "Duplizieren"
+  },
+  "DuplicatePartTooltip": {
+    "other": "Dieses Teil mit Bild, Tags, Links, Dokumenten und Bestand kopieren"
+  },
+  "DuplicateCopySuffix": {
+    "other": "(Kopie)"
+  },
+  "CriticalLevelDefaultHint": {
+    "other": "Nicht gesetzt: kritisch nur bei leerem Bestand (0)."
+  },
+  "LowLevelDefaultHint": {
+    "other": "Nicht gesetzt: keine „niedrig“-Warnung."
   }
 }
