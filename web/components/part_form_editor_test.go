@@ -8,6 +8,7 @@ import (
 
 	"github.com/tuxedocurly/wledger/internal/db"
 	"github.com/tuxedocurly/wledger/internal/i18n"
+	"github.com/tuxedocurly/wledger/web"
 )
 
 func renderPartForm(t *testing.T, isEdit bool, part db.Part) string {
@@ -28,11 +29,14 @@ func TestPartForm_ImageEditorMarkup(t *testing.T) {
 	for _, want := range []string{
 		`id="image-editor"`, `id="image-editor-canvas"`, `id="image-editor-overlay"`,
 		`id="image-editor-angle"`, `id="image-editor-aspect"`, `id="image-editor-apply"`,
-		`id="image-edit-btn"`, `/static/js/image_editor.js`, "Crop and rotate",
+		`id="image-edit-btn"`, "Crop and rotate",
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("part form is missing %q", want)
 		}
+	}
+	if !strings.Contains(html, "/static/js/image_editor.js?v="+web.AssetVersion()) {
+		t.Error("the editor script must be referenced with the asset version")
 	}
 	// The editor dialog must live outside the <form>, so none of its controls are submitted.
 	formEnd := strings.Index(html, "</form>")

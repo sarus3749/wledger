@@ -1,6 +1,7 @@
 package components
 
 import (
+	"github.com/tuxedocurly/wledger/web"
 	"fmt"
 	"github.com/tuxedocurly/wledger/internal/currency"
 	"github.com/tuxedocurly/wledger/internal/db"
@@ -232,9 +233,9 @@ templ PartForm(part db.Part, tags []db.Tag, allTags []db.Tag, links []db.PartLin
 			</button>
 		</div>
 	</form>
-	<script src="/static/js/part_form.js"></script>
+	<script src={ web.Static("/static/js/part_form.js") }></script>
 	@ImageEditorModal()
-	<script src="/static/js/image_editor.js"></script>
+	<script src={ web.Static("/static/js/image_editor.js") }></script>
 	@BarcodeScannerModal()
 }
 
