@@ -3,16 +3,12 @@
 </p>
 <div align="center">
 
-[![Report Bug](https://img.shields.io/badge/GitHub-Report%20Bug-black?style=for-the-badge&logo=github)](https://github.com/tuxedocurly/wledger/issues) [![Join Discord](https://img.shields.io/badge/Discord-Get%20Support-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/wmDdcar7Kq) [![Support WLEDger](https://img.shields.io/badge/Ko--Fi-Support%20Me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/tuxedomakes)
-
-![](https://img.shields.io/badge/built%20with%20ai%20assistance-gemini-brightgreen?style=for-the-badge "hover!")
+[![CI](https://github.com/sarus3749/wledger/actions/workflows/ci.yml/badge.svg)](https://github.com/sarus3749/wledger/actions/workflows/ci.yml) [![Docker image](https://img.shields.io/badge/ghcr.io-sarus3749%2Fwledger-2496ED?logo=docker&logoColor=white)](https://github.com/sarus3749/wledger/pkgs/container/wledger) [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
 </div>
 
-> **The Ultimate Inventory Management System for Makers.**
-> *Organize your electronic components and find them instantly with WLED.*
-
-Check out the official WLEDger documentation site at [https://wledger.app](https://wledger.app).
+> **A self-hosted inventory for makers, with a friendlier UI and a richer API.**
+> *This is a fork of [tuxedocurly/wledger](https://github.com/tuxedocurly/wledger). All credit for the original project goes to its author.*
 
 ## What is WLEDger?
 
@@ -26,6 +22,38 @@ I have hundreds of electronic components in my lab. I couldn't remember what par
 <br><br>
 Existing tools were expensive, closed source, or lacking in features and WLED integration. WLEDger bridges these gaps, providing a purpose-built, open-source inventory manager that's simple to use and feature-rich.
 </details>
+
+---
+
+## What this fork adds
+
+This fork layers on features that were missing for day-to-day use. Everything below is merged into `main` and published as a Docker image.
+
+**Parts**
+- **Duplicate a part** (image copy, tags, links, attached documents and stock quantities).
+- **Quick +/- stock buttons** straight from the inventory list, with audit logging.
+- **Per-part critical stock level.** Parts without one keep the previous automatic rule.
+- **Full images, no cropping**: thumbnails and the part page show the whole component instead of a zoomed square.
+- **Paste an image** (Ctrl+V) or **take a photo with your device camera**, then crop and rotate freely in the built-in editor.
+- **Currency setting** for prices.
+
+**Storage**
+- **Drawer width and height** (like `colspan` / `rowspan`) so racks look like the real thing; overlaps are rejected.
+- **Compound containers** with several sections of different widths.
+- **Add an existing part** to a drawer, not only create a new one.
+- **Stock count by location**: walk through drawers one by one, enter what you counted, validate and move to the next. The counted quantity replaces the stock and every change is audited.
+
+**Dashboard**
+- Optional **rack view with the real drawer layout**; hover a drawer to see its contents with images (enable it in Settings).
+
+**Projects**
+- **Attach a project to a GitHub repository** (`owner/repo` or any github.com URL). Pushing the BOM to it is planned.
+
+**API**
+- Upload and delete part images (`POST` / `DELETE /api/v1/parts/{id}/image`), create/list/delete containers (including compound ones) and edit bins (`PATCH /api/v1/bins/{id}`). Project summaries include `github_repo`.
+
+**Delivery**
+- A GitHub Actions workflow builds and publishes a `linux/amd64` image to GHCR, and static assets carry a content hash so a reverse proxy never serves stale files.
 
 ---
 
@@ -79,7 +107,7 @@ WLEDger supports 8 languages out of the box (embedded directly into the binary):
 - Russian / Русский (`ru`)
 - Simplified Chinese / 简体中文 (`zh`)
 
-> Non-English translations may contain inaccuracies. If you notice any translation errors or have suggestions for improvements, please [file an issue on GitHub](https://github.com/tuxedocurly/wledger/issues).
+> Non-English translations may contain inaccuracies. If you notice any translation errors or have suggestions for improvements, please [file an issue on GitHub](https://github.com/sarus3749/wledger/issues).
 
 ---
 
@@ -99,7 +127,7 @@ WLEDger V2 is built as a self-contained, single-binary application with zero ext
 
 ### Option 1: Docker (Recommended)
 
-The easiest way to run WLEDger is via Docker. The container runs as a hardened non-root user (`wledger`) with all static assets, locales, and database migrations embedded inside the binary.
+The easiest way to run WLEDger is via Docker. The image is published at `ghcr.io/sarus3749/wledger:latest` (`linux/amd64`; it is public, no login required). The container runs as a hardened non-root user (`wledger`) with all static assets, locales, and database migrations embedded inside the binary.
 
 1. Create a directory for your WLEDger data:
 
@@ -112,7 +140,7 @@ mkdir -p wledger/data wledger/uploads && cd wledger
 ```yaml
 services:
   wledger:
-    image: tuxedomakes/wledger:latest
+    image: ghcr.io/sarus3749/wledger:latest
     container_name: wledger
     ports:
       - "8080:8080"
@@ -131,13 +159,17 @@ services:
 docker compose up -d
 ```
 
+> **Permissions:** the container runs as UID `10001`. Make the host folders writable by it (`sudo chown -R 10001:10001 data uploads`) or you will get `unable to open database file`. Mount `data` on `/wledger/data` and `uploads` on `/wledger/app/uploads` (not the other way round).
+>
+> **Updating:** `docker compose pull && docker compose up -d` (in Portainer: *Recreate* with *Re-pull image*).
+
 Visit `http://localhost:8080` (or `https://<host-ip>:8080` if `WLEDGER_TLS_SELF_SIGNED=true` is enabled) to complete the Setup Wizard.
 
 > **mDNS Discovery in Docker:** On Linux hosts, set `network_mode: host` (and remove `ports:`) in [docker-compose.yaml](docker-compose.yaml) so WLEDger can send/receive LAN mDNS (`_wled._tcp.local.`) and resolve `.local` hostnames. On macOS/Windows, Docker containers run inside a Linux VM whose NAT bridge does not forward multicast, so add controllers by LAN IP address (or run the native binary for mDNS auto-discovery).
 
 ### Option 2: Pre-Built Pure-Go Single Binary
 
-Download the static archive for your platform (`linux/amd64`, `linux/arm64`, `darwin/arm64`, `darwin/amd64`, or `windows/amd64`) from [GitHub Releases](https://github.com/tuxedocurly/wledger/releases):
+Download the static archive for your platform (`linux/amd64`, `linux/arm64`, `darwin/arm64`, `darwin/amd64`, or `windows/amd64`) from [GitHub Releases](https://github.com/sarus3749/wledger/releases) (if this fork has published one; otherwise use Docker or build from source):
 
 ```bash
 tar -xzf wledger_v*_linux_amd64.tar.gz
@@ -156,7 +188,7 @@ No Node.js, CGO, or SQLite shared libraries are required at runtime. Configure p
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/tuxedocurly/wledger.git
+git clone https://github.com/sarus3749/wledger.git
 cd wledger
 
 # 2. Install Go codegen tools (templ, sqlc) and Node dependencies
@@ -188,11 +220,15 @@ make dev     # live reload server + Tailwind watcher
 
 Contributions are welcome!
 
-1. Fork the repository.
+1. Fork this repository.
 2. Create a feature branch (`git checkout -b feature/amazing-feature`).
 3. Run `make generate`, `make vet`, and `make test`.
-4. Commit your changes and open a Pull Request.
+4. Commit your changes and open a Pull Request. `main` is protected: changes land through PRs with a green CI check.
 
 ## License
 
 WLEDger is released under AGPL-3.0-only — see the [LICENSE](LICENSE) file for details.
+
+## Credits
+
+WLEDger is created by [tuxedocurly](https://github.com/tuxedocurly/wledger) ([documentation](https://wledger.app)). This fork builds on that work; please support the original project.
