@@ -1108,5 +1108,32 @@
   },
   "LowLevelDefaultHint": {
     "other": "Não definido: sem alerta de «baixo»."
+  },
+  "PasteImage": {
+    "other": "Colar imagem"
+  },
+  "PasteImageHint": {
+    "other": "Copie uma imagem e pressione Ctrl+V (ou Cmd+V) nesta página"
+  },
+  "ClipboardNoImage": {
+    "other": "Nenhuma imagem na área de transferência."
+  },
+  "ImagePasteFailed": {
+    "other": "Não foi possível ler a imagem colada."
+  },
+  "TakePhoto": {
+    "other": "Tirar foto"
+  },
+  "CameraTitle": {
+    "other": "Tirar uma foto"
+  },
+  "CameraCapture": {
+    "other": "Capturar"
+  },
+  "CameraSwitch": {
+    "other": "Trocar de câmera"
+  },
+  "CameraUnavailable": {
+    "other": "A câmera não está disponível. Verifique a permissão do navegador e se a página usa HTTPS."
   }
 }

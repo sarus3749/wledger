@@ -62,3 +62,26 @@ func TestPartForm_EditCurrentImageButton(t *testing.T) {
 		t.Fatal("no current image: the button must be absent")
 	}
 }
+
+func TestPartForm_PasteAndCameraControls(t *testing.T) {
+	html := renderPartForm(t, false, db.Part{})
+	for _, want := range []string{
+		`id="image-paste-btn"`, `id="image-camera-btn"`, `id="image-capture-input"`, `capture="environment"`,
+		`id="camera-capture"`, `id="camera-video"`, `id="camera-capture-btn"`, `id="camera-switch-btn"`,
+		"Paste image", "Take photo",
+		"/static/js/image_capture.js?v=" + web.AssetVersion(),
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("part form is missing %q", want)
+		}
+	}
+	// The camera dialog is outside the form so none of its controls are submitted.
+	formEnd := strings.Index(html, "</form>")
+	if dlg := strings.Index(html, `id="camera-capture"`); formEnd < 0 || dlg < formEnd {
+		t.Fatal("the camera dialog must be rendered after the form closes")
+	}
+	// Messages used by the script are translated server-side.
+	if !strings.Contains(html, "data-error-camera=") || !strings.Contains(html, "data-error-no-image=") {
+		t.Error("the camera dialog must carry its translated messages")
+	}
+}

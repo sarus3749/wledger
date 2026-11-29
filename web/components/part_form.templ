@@ -57,6 +57,9 @@ templ PartForm(part db.Part, tags []db.Tag, allTags []db.Tag, links []db.PartLin
 							<input type="file" name="image" accept="image/*" class="file-input file-input-bordered file-input-primary w-full"/>
 						</div>
 						<div class="flex flex-wrap items-center gap-2 mt-3">
+							<button type="button" id="image-paste-btn" class="btn btn-outline btn-sm" title={ i18n.T(ctx, "PasteImageHint") }>{ i18n.T(ctx, "PasteImage") }</button>
+							<button type="button" id="image-camera-btn" class="btn btn-outline btn-sm">{ i18n.T(ctx, "TakePhoto") }</button>
+							<input type="file" id="image-capture-input" accept="image/*" capture="environment" class="hidden"/>
 							<button type="button" id="image-edit-btn" class="btn btn-outline btn-sm" disabled>{ i18n.T(ctx, "EditImage") }</button>
 							if isEdit && part.ImagePath.Valid && part.ImagePath.String != "" {
 								<button type="button" id="image-edit-current-btn" class="btn btn-ghost btn-sm" data-src={ part.ImagePath.String }>{ i18n.T(ctx, "EditCurrentImage") }</button>
@@ -237,7 +240,9 @@ templ PartForm(part db.Part, tags []db.Tag, allTags []db.Tag, links []db.PartLin
 	</form>
 	<script src={ web.Static("/static/js/part_form.js") }></script>
 	@ImageEditorModal()
+	@CameraCaptureModal()
 	<script src={ web.Static("/static/js/image_editor.js") }></script>
+	<script src={ web.Static("/static/js/image_capture.js") }></script>
 	@BarcodeScannerModal()
 }
 
@@ -295,4 +300,31 @@ templ BinOptions(bins []db.Bin) {
 	for _, b := range bins {
 		<option value={ fmt.Sprintf("%d", b.ID) }>{ b.Name }</option>
 	}
+}
+
+// CameraCaptureModal is the live camera dialog driven by /static/js/image_capture.js.
+// It also carries the messages the script shows, so they are translated server-side.
+templ CameraCaptureModal() {
+	<dialog
+		id="camera-capture"
+		class="modal"
+		data-error-camera={ i18n.T(ctx, "CameraUnavailable") }
+		data-error-paste={ i18n.T(ctx, "ImagePasteFailed") }
+		data-error-no-image={ i18n.T(ctx, "ClipboardNoImage") }
+		data-hint-paste={ i18n.T(ctx, "PasteImageHint") }
+	>
+		<div class="modal-box max-w-2xl w-full">
+			<h3 class="font-bold text-lg mb-3">{ i18n.T(ctx, "CameraTitle") }</h3>
+			<div id="camera-error" class="alert alert-error text-sm mb-3 hidden"></div>
+			<div class="bg-base-300 rounded-lg overflow-hidden flex justify-center">
+				<video id="camera-video" class="w-full max-h-[60vh] object-contain" autoplay playsinline muted></video>
+			</div>
+			<div class="modal-action">
+				<button type="button" id="camera-switch-btn" class="btn btn-ghost mr-auto hidden">{ i18n.T(ctx, "CameraSwitch") }</button>
+				<button type="button" id="camera-cancel-btn" class="btn btn-ghost">{ i18n.T(ctx, "Cancel") }</button>
+				<button type="button" id="camera-capture-btn" class="btn btn-primary">{ i18n.T(ctx, "CameraCapture") }</button>
+			</div>
+		</div>
+		<form method="dialog" class="modal-backdrop"><button type="submit">close</button></form>
+	</dialog>
 }

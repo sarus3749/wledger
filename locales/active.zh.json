@@ -1108,5 +1108,32 @@
   },
   "LowLevelDefaultHint": {
     "other": "未设置：不显示“偏低”提示。"
+  },
+  "PasteImage": {
+    "other": "粘贴图片"
+  },
+  "PasteImageHint": {
+    "other": "复制图片后，在本页按 Ctrl+V（或 Cmd+V）"
+  },
+  "ClipboardNoImage": {
+    "other": "剪贴板中没有图片。"
+  },
+  "ImagePasteFailed": {
+    "other": "无法读取粘贴的图片。"
+  },
+  "TakePhoto": {
+    "other": "拍照"
+  },
+  "CameraTitle": {
+    "other": "拍摄照片"
+  },
+  "CameraCapture": {
+    "other": "拍摄"
+  },
+  "CameraSwitch": {
+    "other": "切换摄像头"
+  },
+  "CameraUnavailable": {
+    "other": "摄像头不可用。请检查浏览器权限，并确认页面使用 HTTPS。"
   }
 }
