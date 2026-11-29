@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -57,7 +58,9 @@ func TestHandlePartPicker(t *testing.T) {
 		}
 	}
 	// Only stock in THIS bin (6) is reported as already there, not the 4 in the other bin.
-	if !strings.Contains(body, "AlreadyInThisBin: 6") {
+	// (The label is the raw key when no test in this run has initialised translations,
+	// and the English text when one has.)
+	if !regexp.MustCompile(`(AlreadyInThisBin|Already in this drawer): 6`).MatchString(body) {
 		t.Errorf("expected the quantity already in this bin (6): %s", body)
 	}
 
