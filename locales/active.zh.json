@@ -1267,5 +1267,14 @@
   },
   "BackToStockCounts": {
     "other": "返回盘点列表"
+  },
+  "GitHubRepository": {
+    "other": "GitHub 仓库"
+  },
+  "GitHubRepositoryHelp": {
+    "other": "owner/repo 或 github.com 网址（可选）"
+  },
+  "OpenOnGitHub": {
+    "other": "在 GitHub 上打开"
   }
 }

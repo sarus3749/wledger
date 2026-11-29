@@ -14,6 +14,7 @@ import (
 
 	"github.com/tuxedocurly/wledger/internal/audit"
 	"github.com/tuxedocurly/wledger/internal/db"
+	"github.com/tuxedocurly/wledger/internal/githubrepo"
 	"github.com/tuxedocurly/wledger/internal/hardware/mapper"
 	"github.com/tuxedocurly/wledger/internal/wled"
 )
@@ -83,6 +84,8 @@ type CreateProjectRequest struct {
 	Name        string
 	Description string
 	Status      string
+	// GitHubRepo is the repository the project belongs to ("owner/repo" or a github.com URL; empty for none).
+	GitHubRepo string
 }
 
 // UpdateProjectRequest defines inputs for updating a project.
@@ -91,6 +94,8 @@ type UpdateProjectRequest struct {
 	Name        string
 	Description string
 	Status      string
+	// GitHubRepo replaces the project's repository; an empty value removes the link.
+	GitHubRepo string
 }
 
 // AddBOMItemRequest defines inputs for adding a BOM line item to a project.
@@ -282,6 +287,10 @@ func (s *service) CreateProject(ctx context.Context, req CreateProjectRequest) (
 	if err != nil {
 		return db.Project{}, err
 	}
+	repo, err := githubrepo.Normalize(req.GitHubRepo)
+	if err != nil {
+		return db.Project{}, fmt.Errorf("%w: %v", ErrInvalidInput, err)
+	}
 
 	var created db.Project
 	err = s.store.ExecTx(ctx, func(q db.Querier) error {
@@ -289,6 +298,7 @@ func (s *service) CreateProject(ctx context.Context, req CreateProjectRequest) (
 			Name:        name,
 			Description: toNullString(req.Description),
 			Status:      status,
+			GithubRepo:  toNullString(repo),
 		})
 		if err != nil {
 			return err
@@ -296,9 +306,10 @@ func (s *service) CreateProject(ctx context.Context, req CreateProjectRequest) (
 		created = proj
 
 		audit.Log(ctx, q, "CREATE", "PROJECT", proj.ID, "Created project "+proj.Name, nil, map[string]any{
-			"id":     proj.ID,
-			"name":   proj.Name,
-			"status": proj.Status,
+			"id":          proj.ID,
+			"name":        proj.Name,
+			"status":      proj.Status,
+			"github_repo": repo,
 		})
 		return nil
 	})
@@ -317,6 +328,10 @@ func (s *service) UpdateProject(ctx context.Context, req UpdateProjectRequest) e
 	if err != nil {
 		return err
 	}
+	repo, err := githubrepo.Normalize(req.GitHubRepo)
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrInvalidInput, err)
+	}
 
 	return s.store.ExecTx(ctx, func(q db.Querier) error {
 		oldProj, err := q.GetProject(ctx, req.ID)
@@ -332,14 +347,15 @@ func (s *service) UpdateProject(ctx context.Context, req UpdateProjectRequest) e
 			Name:        name,
 			Description: desc,
 			Status:      status,
+			GithubRepo:  toNullString(repo),
 			ID:          req.ID,
 		}); err != nil {
 			return err
 		}
 
 		audit.Log(ctx, q, "UPDATE", "PROJECT", req.ID, "Updated project "+name,
-			map[string]any{"name": oldProj.Name, "description": oldProj.Description.String, "status": oldProj.Status},
-			map[string]any{"name": name, "description": desc.String, "status": status},
+			map[string]any{"name": oldProj.Name, "description": oldProj.Description.String, "status": oldProj.Status, "github_repo": oldProj.GithubRepo.String},
+			map[string]any{"name": name, "description": desc.String, "status": status, "github_repo": repo},
 		)
 		return nil
 	})

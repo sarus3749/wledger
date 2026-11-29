@@ -313,13 +313,15 @@ type LocateControllerPayload struct {
 
 // ProjectSummary represents a hardware project with BOM item count.
 type ProjectSummary struct {
-	ID           int64      `json:"id"`
-	Name         string     `json:"name"`
-	Description  string     `json:"description,omitempty"`
-	Status       string     `json:"status"`
-	BOMItemCount int64      `json:"bom_item_count"`
-	CreatedAt    *time.Time `json:"created_at,omitempty"`
-	UpdatedAt    *time.Time `json:"updated_at,omitempty"`
+	ID           int64  `json:"id"`
+	Name         string `json:"name"`
+	Description  string `json:"description,omitempty"`
+	Status       string `json:"status"`
+	BOMItemCount int64  `json:"bom_item_count"`
+	// GitHubRepo is the project's repository as "owner/repo" (omitted when none).
+	GitHubRepo string     `json:"github_repo,omitempty"`
+	CreatedAt  *time.Time `json:"created_at,omitempty"`
+	UpdatedAt  *time.Time `json:"updated_at,omitempty"`
 }
 
 // ProjectBuildPayload configures POST /api/v1/projects/{id}/build.

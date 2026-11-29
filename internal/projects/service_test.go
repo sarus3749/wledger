@@ -806,3 +806,36 @@ func TestLocateProjectBOM_XYAndGridContainers(t *testing.T) {
 		t.Fatalf("expected XY indices 3 and 8 plus grid range [12,14) in batched payload, got %s", iStr)
 	}
 }
+
+func TestProjectGitHubRepo(t *testing.T) {
+	_, store, ctx := setupProjectsTestDB(t)
+	svc := NewService(store, &mockWLEDService{}, discardLogger())
+
+	if _, err := svc.CreateProject(ctx, CreateProjectRequest{Name: "Bad", GitHubRepo: "https://gitlab.com/a/b"}); !errors.Is(err, ErrInvalidInput) {
+		t.Fatalf("expected ErrInvalidInput for non-GitHub host, got %v", err)
+	}
+
+	p, err := svc.CreateProject(ctx, CreateProjectRequest{Name: "Linked", GitHubRepo: "https://github.com/sarus3749/wledger.git"})
+	if err != nil {
+		t.Fatalf("CreateProject failed: %v", err)
+	}
+	if got := p.GithubRepo.String; got != "sarus3749/wledger" {
+		t.Fatalf("expected normalized repo, got %q", got)
+	}
+
+	if err := svc.UpdateProject(ctx, UpdateProjectRequest{ID: p.ID, Name: "Linked", Status: "draft", GitHubRepo: "git@github.com:foo/bar.git"}); err != nil {
+		t.Fatalf("UpdateProject failed: %v", err)
+	}
+	got, err := store.GetProject(ctx, p.ID)
+	if err != nil || got.GithubRepo.String != "foo/bar" {
+		t.Fatalf("expected foo/bar after update, got %+v err=%v", got, err)
+	}
+
+	if err := svc.UpdateProject(ctx, UpdateProjectRequest{ID: p.ID, Name: "Linked", Status: "draft"}); err != nil {
+		t.Fatalf("clearing repo failed: %v", err)
+	}
+	got, _ = store.GetProject(ctx, p.ID)
+	if got.GithubRepo.Valid {
+		t.Fatalf("expected repo cleared, got %+v", got.GithubRepo)
+	}
+}

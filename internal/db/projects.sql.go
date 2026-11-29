@@ -71,19 +71,25 @@ func (q *Queries) ClearProjects(ctx context.Context) error {
 }
 
 const createProject = `-- name: CreateProject :one
-INSERT INTO projects (name, description, status)
-VALUES (?, ?, ?)
-RETURNING id, name, description, status, created_at, updated_at
+INSERT INTO projects (name, description, status, github_repo)
+VALUES (?, ?, ?, ?)
+RETURNING id, name, description, status, created_at, updated_at, github_repo
 `
 
 type CreateProjectParams struct {
 	Name        string         `json:"name"`
 	Description sql.NullString `json:"description"`
 	Status      string         `json:"status"`
+	GithubRepo  sql.NullString `json:"github_repo"`
 }
 
 func (q *Queries) CreateProject(ctx context.Context, arg CreateProjectParams) (Project, error) {
-	row := q.db.QueryRowContext(ctx, createProject, arg.Name, arg.Description, arg.Status)
+	row := q.db.QueryRowContext(ctx, createProject,
+		arg.Name,
+		arg.Description,
+		arg.Status,
+		arg.GithubRepo,
+	)
 	var i Project
 	err := row.Scan(
 		&i.ID,
@@ -92,6 +98,7 @@ func (q *Queries) CreateProject(ctx context.Context, arg CreateProjectParams) (P
 		&i.Status,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.GithubRepo,
 	)
 	return i, err
 }
@@ -152,7 +159,7 @@ func (q *Queries) GetAllProjectBOMItems(ctx context.Context) ([]ProjectBomItem, 
 }
 
 const getAllProjects = `-- name: GetAllProjects :many
-SELECT id, name, description, status, created_at, updated_at FROM projects ORDER BY id
+SELECT id, name, description, status, created_at, updated_at, github_repo FROM projects ORDER BY id
 `
 
 func (q *Queries) GetAllProjects(ctx context.Context) ([]Project, error) {
@@ -171,6 +178,7 @@ func (q *Queries) GetAllProjects(ctx context.Context) ([]Project, error) {
 			&i.Status,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.GithubRepo,
 		); err != nil {
 			return nil, err
 		}
@@ -186,7 +194,7 @@ func (q *Queries) GetAllProjects(ctx context.Context) ([]Project, error) {
 }
 
 const getProject = `-- name: GetProject :one
-SELECT id, name, description, status, created_at, updated_at FROM projects WHERE id = ? LIMIT 1
+SELECT id, name, description, status, created_at, updated_at, github_repo FROM projects WHERE id = ? LIMIT 1
 `
 
 func (q *Queries) GetProject(ctx context.Context, id int64) (Project, error) {
@@ -199,6 +207,7 @@ func (q *Queries) GetProject(ctx context.Context, id int64) (Project, error) {
 		&i.Status,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.GithubRepo,
 	)
 	return i, err
 }
@@ -475,7 +484,7 @@ func (q *Queries) ListProjectBOMItems(ctx context.Context, projectID int64) ([]L
 
 const listProjects = `-- name: ListProjects :many
 SELECT
-    p.id, p.name, p.description, p.status, p.created_at, p.updated_at,
+    p.id, p.name, p.description, p.status, p.created_at, p.updated_at, p.github_repo,
     CAST(COALESCE((SELECT COUNT(*) FROM project_bom_items bom WHERE bom.project_id = p.id), 0) AS INTEGER) AS bom_item_count
 FROM projects p
 ORDER BY p.updated_at DESC, p.id DESC
@@ -488,6 +497,7 @@ type ListProjectsRow struct {
 	Status       string         `json:"status"`
 	CreatedAt    sql.NullTime   `json:"created_at"`
 	UpdatedAt    sql.NullTime   `json:"updated_at"`
+	GithubRepo   sql.NullString `json:"github_repo"`
 	BomItemCount int64          `json:"bom_item_count"`
 }
 
@@ -507,6 +517,7 @@ func (q *Queries) ListProjects(ctx context.Context) ([]ListProjectsRow, error) {
 			&i.Status,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.GithubRepo,
 			&i.BomItemCount,
 		); err != nil {
 			return nil, err
@@ -523,8 +534,8 @@ func (q *Queries) ListProjects(ctx context.Context) ([]ListProjectsRow, error) {
 }
 
 const restoreProject = `-- name: RestoreProject :exec
-INSERT INTO projects (id, name, description, status, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?)
+INSERT INTO projects (id, name, description, status, created_at, updated_at, github_repo)
+VALUES (?, ?, ?, ?, ?, ?, ?)
 `
 
 type RestoreProjectParams struct {
@@ -534,6 +545,7 @@ type RestoreProjectParams struct {
 	Status      string         `json:"status"`
 	CreatedAt   sql.NullTime   `json:"created_at"`
 	UpdatedAt   sql.NullTime   `json:"updated_at"`
+	GithubRepo  sql.NullString `json:"github_repo"`
 }
 
 func (q *Queries) RestoreProject(ctx context.Context, arg RestoreProjectParams) error {
@@ -544,6 +556,7 @@ func (q *Queries) RestoreProject(ctx context.Context, arg RestoreProjectParams) 
 		arg.Status,
 		arg.CreatedAt,
 		arg.UpdatedAt,
+		arg.GithubRepo,
 	)
 	return err
 }
@@ -582,7 +595,7 @@ func (q *Queries) RestoreProjectBOMItem(ctx context.Context, arg RestoreProjectB
 
 const updateProject = `-- name: UpdateProject :exec
 UPDATE projects
-SET name = ?, description = ?, status = ?, updated_at = CURRENT_TIMESTAMP
+SET name = ?, description = ?, status = ?, github_repo = ?, updated_at = CURRENT_TIMESTAMP
 WHERE id = ?
 `
 
@@ -590,6 +603,7 @@ type UpdateProjectParams struct {
 	Name        string         `json:"name"`
 	Description sql.NullString `json:"description"`
 	Status      string         `json:"status"`
+	GithubRepo  sql.NullString `json:"github_repo"`
 	ID          int64          `json:"id"`
 }
 
@@ -598,6 +612,7 @@ func (q *Queries) UpdateProject(ctx context.Context, arg UpdateProjectParams) er
 		arg.Name,
 		arg.Description,
 		arg.Status,
+		arg.GithubRepo,
 		arg.ID,
 	)
 	return err

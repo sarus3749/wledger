@@ -6,6 +6,7 @@ import (
 	"github.com/tuxedocurly/wledger/internal/auth"
 	"github.com/tuxedocurly/wledger/internal/currency"
 	"github.com/tuxedocurly/wledger/internal/db"
+	"github.com/tuxedocurly/wledger/internal/githubrepo"
 	"github.com/tuxedocurly/wledger/internal/i18n"
 	"github.com/tuxedocurly/wledger/web/components"
 	"github.com/tuxedocurly/wledger/web/icons"
@@ -93,6 +94,19 @@ templ ProjectDetailContent(user auth.User, detail ProjectDetailView, allParts []
 				<span class={ "badge badge-md uppercase", projectStatusBadgeClass(detail.Project.Status) }>
 					{ detail.Project.Status }
 				</span>
+				if repoURL := githubrepo.URL(detail.Project.GithubRepo.String); repoURL != "" {
+					<a
+						href={ templ.SafeURL(repoURL) }
+						target="_blank"
+						rel="noopener noreferrer"
+						class="btn btn-outline gap-2"
+						title={ i18n.T(ctx, "OpenOnGitHub") }
+						data-github-repo
+					>
+						@icons.Github(templ.Attributes{"class": "w-4 h-4"})
+						<span class="font-mono text-xs">{ detail.Project.GithubRepo.String }</span>
+					</a>
+				}
 				<form
 					hx-post={ fmt.Sprintf("/projects/%d/locate", detail.Project.ID) }
 					hx-swap="none"

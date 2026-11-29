@@ -927,6 +927,7 @@ func (h *apiHandler) handleListProjects(w http.ResponseWriter, r *http.Request) 
 			Description:  row.Description.String,
 			Status:       row.Status,
 			BOMItemCount: row.BomItemCount,
+			GitHubRepo:   row.GithubRepo.String,
 		}
 		if row.CreatedAt.Valid {
 			t := row.CreatedAt.Time.UTC()

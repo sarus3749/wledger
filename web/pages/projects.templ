@@ -5,6 +5,7 @@ import (
 
 	"github.com/tuxedocurly/wledger/internal/auth"
 	"github.com/tuxedocurly/wledger/internal/db"
+	"github.com/tuxedocurly/wledger/internal/githubrepo"
 	"github.com/tuxedocurly/wledger/internal/i18n"
 	"github.com/tuxedocurly/wledger/web/components"
 	"github.com/tuxedocurly/wledger/web/icons"
@@ -72,6 +73,19 @@ templ ProjectsList(user auth.User, projectList []db.ListProjectsRow) {
 										<p class="text-sm opacity-75 line-clamp-2">{ proj.Description.String }</p>
 									} else {
 										<p class="text-sm opacity-40 italic">No description</p>
+									}
+									if repoURL := githubrepo.URL(proj.GithubRepo.String); repoURL != "" {
+										<a
+											href={ templ.SafeURL(repoURL) }
+											target="_blank"
+											rel="noopener noreferrer"
+											class="inline-flex items-center gap-1.5 text-xs font-mono opacity-70 hover:opacity-100 hover:text-primary"
+											title={ i18n.T(ctx, "OpenOnGitHub") }
+											data-github-repo
+										>
+											@icons.Github(templ.Attributes{"class": "w-3.5 h-3.5"})
+											{ proj.GithubRepo.String }
+										</a>
 									}
 								</div>
 								<div class="flex items-center justify-between pt-2 border-t border-base-200">
