@@ -247,14 +247,29 @@ type BinResponse struct {
 	GridY       *int64 `json:"grid_y,omitempty"`
 }
 
+// ContainerSectionPayload describes one rectangular section of a compound container.
+// BinWidth is the number of LEDs lit for each bin of the section (default 1), e.g. 4 for a wide drawer.
+type ContainerSectionPayload struct {
+	Rows     int `json:"rows"`
+	Cols     int `json:"cols"`
+	BinWidth int `json:"bin_width"`
+}
+
 // CreateContainerPayload is the JSON request body for POST /api/v1/containers.
-// Rows/Cols default to 4x4. BinNames optionally names bins in row-major order
-// (extra names are ignored, missing names default to "<row>-<col>", 1-based).
+//
+// Either give rows/cols for a single grid (default 4x4), or give sections for a
+// compound container (several grids wired one after the other, like the UI's
+// "compound" layout). BinNames optionally names bins in row-major order across
+// all sections; missing names default to "<row>-<col>" (1-based, per section,
+// prefixed "S<n>-" from the second section on).
+// LED indexes are assigned sequentially in that same order, advancing by each bin's width.
 type CreateContainerPayload struct {
-	Name     string   `json:"name"`
-	Rows     int      `json:"rows"`
-	Cols     int      `json:"cols"`
-	BinNames []string `json:"bin_names"`
+	Name     string                    `json:"name"`
+	Rows     int                       `json:"rows"`
+	Cols     int                       `json:"cols"`
+	BinWidth int                       `json:"bin_width"`
+	Sections []ContainerSectionPayload `json:"sections"`
+	BinNames []string                  `json:"bin_names"`
 }
 
 // UpdateBinPayload is the JSON request body for PATCH /api/v1/bins/{id}.

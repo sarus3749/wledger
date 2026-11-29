@@ -214,3 +214,63 @@ func TestAPI_ContainerCreateBinsAndStock(t *testing.T) {
 		t.Fatalf("deleted container expected 404, got %d", rr.Code)
 	}
 }
+
+func TestAPI_CompoundContainerWithWideDrawer(t *testing.T) {
+	h := newHarness(t, false, false)
+	_, writeTok := seedUserAndToken(t, h.tokenSvc, h.store, "cmp@example.com", "editor", "read,write", nil)
+
+	// 4x4 drawers plus one wide drawer (4 LEDs) underneath.
+	rr := doAPIRequest(t, h.handler, http.MethodPost, "/api/v1/containers", writeTok.Plaintext, map[string]any{
+		"name": "Rangement",
+		"sections": []map[string]any{
+			{"rows": 4, "cols": 4},
+			{"rows": 1, "cols": 1, "bin_width": 4},
+		},
+		"bin_names": []string{"A"},
+	})
+	if rr.Code != http.StatusCreated {
+		t.Fatalf("compound create expected 201, got %d (%s)", rr.Code, rr.Body.String())
+	}
+	var c api.ContainerResponse
+	decodeBody(t, rr, &c)
+	if len(c.Bins) != 17 {
+		t.Fatalf("expected 17 bins, got %d", len(c.Bins))
+	}
+	var wide, first *api.BinResponse
+	for i := range c.Bins {
+		b := &c.Bins[i]
+		if b.Name == "A" {
+			first = b
+		}
+		if b.Name == "S2-1-1" {
+			wide = b
+		}
+	}
+	if first == nil || *first.GridX != 0 || *first.GridY != 0 || *first.LedIndex != 0 || *first.Width != 1 {
+		t.Fatalf("unexpected first bin: %+v", first)
+	}
+	// Second section starts after 4 rows plus the blank separator row, LEDs continue after the 16 first bins.
+	if wide == nil || *wide.GridY != 5 || *wide.GridX != 0 || *wide.Width != 4 || *wide.LedIndex != 16 {
+		t.Fatalf("unexpected wide bin: %+v", wide)
+	}
+
+	// The stored layout must round-trip as a compound container with both sections.
+	cont, err := h.hwSvc.GetContainer(t.Context(), c.ID)
+	if err != nil {
+		t.Fatalf("get container: %v", err)
+	}
+	if !cont.ConfigJson.Valid || !strings.Contains(cont.ConfigJson.String, `"compound"`) ||
+		strings.Count(cont.ConfigJson.String, `"rows"`) < 3 {
+		t.Fatalf("unexpected stored config: %q", cont.ConfigJson.String)
+	}
+
+	for _, bad := range []map[string]any{
+		{"name": "x", "sections": []map[string]any{{"rows": 0, "cols": 2}}},
+		{"name": "x", "sections": []map[string]any{{"rows": 2, "cols": 2, "bin_width": 101}}},
+		{"name": "x", "sections": []map[string]any{{"rows": 40, "cols": 40}}},
+	} {
+		if rr := doAPIRequest(t, h.handler, http.MethodPost, "/api/v1/containers", writeTok.Plaintext, bad); rr.Code != http.StatusBadRequest {
+			t.Fatalf("payload %v expected 400, got %d", bad, rr.Code)
+		}
+	}
+}
