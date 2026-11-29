@@ -49,6 +49,10 @@ type HardwareManager interface {
 	GetBinsByController(ctx context.Context, id int64) ([]db.Bin, error)
 	ListAllContainersWithController(ctx context.Context) ([]db.GetAllContainersWithControllerRow, error)
 	GetBinsByContainer(ctx context.Context, containerID int64) ([]db.Bin, error)
+	GetContainer(ctx context.Context, id int64) (db.Container, error)
+	CreateStandaloneContainer(ctx context.Context, name string, rows, cols int) (int64, error)
+	SaveStandaloneGrid(ctx context.Context, containerID int64, gridDataJSON string, configJSON string) (int64, error)
+	DeleteContainer(ctx context.Context, containerID int64) error
 }
 
 // WLEDController triggers LED locate and global-off actions.
@@ -241,6 +245,21 @@ type BinResponse struct {
 	Width       *int64 `json:"width,omitempty"`
 	GridX       *int64 `json:"grid_x,omitempty"`
 	GridY       *int64 `json:"grid_y,omitempty"`
+}
+
+// CreateContainerPayload is the JSON request body for POST /api/v1/containers.
+// Rows/Cols default to 4x4. BinNames optionally names bins in row-major order
+// (extra names are ignored, missing names default to "<row>-<col>", 1-based).
+type CreateContainerPayload struct {
+	Name     string   `json:"name"`
+	Rows     int      `json:"rows"`
+	Cols     int      `json:"cols"`
+	BinNames []string `json:"bin_names"`
+}
+
+// UpdateBinPayload is the JSON request body for PATCH /api/v1/bins/{id}.
+type UpdateBinPayload struct {
+	Name *string `json:"name"`
 }
 
 // ContainerResponse serializes a container with optional WLED controller binding and bins.

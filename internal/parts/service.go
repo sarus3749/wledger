@@ -88,6 +88,7 @@ type UpdatePartRequest struct {
 	ReorderLevel      int
 	MinStockThreshold int
 	Image             *DocUpload
+	RemoveImage       bool
 	ExistingLinks     []LinkDTO
 	NewLinks          []LinkDTO
 	NewDocuments      []DocUpload
@@ -359,6 +360,12 @@ func (s *service) UpdatePart(ctx context.Context, req UpdatePartRequest) error {
 		}
 	}
 
+	removedImage := false
+	if req.RemoveImage && !uploadedNewImage && newImagePath != "" {
+		newImagePath = ""
+		removedImage = true
+	}
+
 	var uploadedDocs []string
 
 	err = s.store.ExecTx(ctx, func(q db.Querier) error {
@@ -501,7 +508,7 @@ func (s *service) UpdatePart(ctx context.Context, req UpdatePartRequest) error {
 		return fmt.Errorf("failed to update part: %w", err)
 	}
 
-	if uploadedNewImage && oldPart.ImagePath.Valid {
+	if (uploadedNewImage || removedImage) && oldPart.ImagePath.Valid {
 		images.DeleteByWebPath(oldPart.ImagePath.String)
 	}
 

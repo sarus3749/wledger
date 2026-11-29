@@ -43,6 +43,8 @@ func NewRouter(deps Dependencies) http.Handler {
 		r.With(requireScope(apitoken.ScopeWrite)).Put("/parts/{id}", h.handleUpdatePart)
 		r.With(requireScope(apitoken.ScopeWrite)).Delete("/parts/{id}", h.handleDeletePart)
 		r.With(requireScope(apitoken.ScopeRead)).Post("/parts/{id}/locate", h.handleLocatePart)
+		r.With(requireScope(apitoken.ScopeWrite)).Post("/parts/{id}/image", h.handleSetPartImage)
+		r.With(requireScope(apitoken.ScopeWrite)).Delete("/parts/{id}/image", h.handleDeletePartImage)
 
 		// Inventory alerts & stock operations
 		r.With(requireScope(apitoken.ScopeRead)).Get("/low-stock", h.handleLowStock)
@@ -54,6 +56,10 @@ func NewRouter(deps Dependencies) http.Handler {
 
 		// Hardware & WLED
 		r.With(requireScope(apitoken.ScopeRead)).Get("/containers", h.handleListContainers)
+		r.With(requireScope(apitoken.ScopeWrite)).Post("/containers", h.handleCreateContainer)
+		r.With(requireScope(apitoken.ScopeRead)).Get("/containers/{id}", h.handleGetContainer)
+		r.With(requireScope(apitoken.ScopeWrite)).Delete("/containers/{id}", h.handleDeleteContainer)
+		r.With(requireScope(apitoken.ScopeWrite)).Patch("/bins/{id}", h.handleUpdateBin)
 		r.With(requireScope(apitoken.ScopeRead)).Get("/controllers", h.handleListControllers)
 		r.With(requireScope(apitoken.ScopeRead)).Post("/controllers/{id}/locate", h.handleLocateController)
 		r.With(requireScope(apitoken.ScopeRead)).Post("/hardware/stop-locate", h.handleStopLocate)
