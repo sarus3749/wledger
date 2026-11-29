@@ -1174,5 +1174,98 @@
   },
   "Quantity": {
     "other": "Quantité"
+  },
+  "StockCount": {
+    "other": "Inventaire physique"
+  },
+  "StockCountIntro": {
+    "other": "Parcourez vos tiroirs un par un, comptez ce qu'ils contiennent vraiment, et le stock est corrigé au fur et à mesure."
+  },
+  "StartStockCount": {
+    "other": "Lancer un inventaire"
+  },
+  "StockCountRack": {
+    "other": "Rack"
+  },
+  "AllRacks": {
+    "other": "Tous les racks"
+  },
+  "StartCounting": {
+    "other": "Commencer"
+  },
+  "NoDrawersToCount": {
+    "other": "Il n'y a pas encore de tiroir à compter. Créez d'abord un rack avec des tiroirs."
+  },
+  "RecentStockCounts": {
+    "other": "Inventaires récents"
+  },
+  "Date": {
+    "other": "Date"
+  },
+  "DrawersCounted": {
+    "other": "Tiroirs comptés"
+  },
+  "DifferencesFound": {
+    "other": "Écarts trouvés"
+  },
+  "ViewSummary": {
+    "other": "Voir le résumé"
+  },
+  "ResumeStockCount": {
+    "other": "Reprendre"
+  },
+  "DrawerProgress": {
+    "other": "Tiroir {{.Current}} sur {{.Total}}"
+  },
+  "EmptyDrawerCount": {
+    "other": "Ce tiroir n'a aucun stock enregistré, il n'y a donc rien à compter. Validez pour passer au suivant."
+  },
+  "ExpectedQty": {
+    "other": "Attendu"
+  },
+  "CountedQty": {
+    "other": "Compté"
+  },
+  "ValidateAndNext": {
+    "other": "Valider et suivant"
+  },
+  "ValidateAndFinish": {
+    "other": "Valider et terminer"
+  },
+  "SkipDrawer": {
+    "other": "Passer"
+  },
+  "PreviousDrawer": {
+    "other": "Précédent"
+  },
+  "FinishStockCount": {
+    "other": "Terminer"
+  },
+  "StockCountSummary": {
+    "other": "Résumé de l'inventaire"
+  },
+  "DrawersSkipped": {
+    "other": "Tiroirs passés"
+  },
+  "DrawersNotReached": {
+    "other": "Non atteints"
+  },
+  "DrawersNotCounted": {
+    "other": "Tiroirs non comptés"
+  },
+  "NoDifferences": {
+    "other": "Aucun écart : le stock enregistré était juste."
+  },
+  "Drawer": {
+    "other": "Tiroir"
+  },
+  "PartLabel": {
+    "other": "Pièce"
+  },
+  "Difference": {
+    "other": "Écart"
+  },
+  "BackToStockCounts": {
+    "other": "Retour aux inventaires"
   }
 }

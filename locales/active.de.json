@@ -1174,5 +1174,98 @@
   },
   "Quantity": {
     "other": "Menge"
+  },
+  "StockCount": {
+    "other": "Inventur"
+  },
+  "StockCountIntro": {
+    "other": "Gehen Sie Ihre Fächer nacheinander durch, zählen Sie den echten Inhalt, und der Bestand wird laufend korrigiert."
+  },
+  "StartStockCount": {
+    "other": "Inventur starten"
+  },
+  "StockCountRack": {
+    "other": "Rack"
+  },
+  "AllRacks": {
+    "other": "Alle Racks"
+  },
+  "StartCounting": {
+    "other": "Zählen beginnen"
+  },
+  "NoDrawersToCount": {
+    "other": "Es gibt noch keine Fächer zum Zählen. Legen Sie zuerst ein Rack mit Fächern an."
+  },
+  "RecentStockCounts": {
+    "other": "Letzte Inventuren"
+  },
+  "Date": {
+    "other": "Datum"
+  },
+  "DrawersCounted": {
+    "other": "Gezählte Fächer"
+  },
+  "DifferencesFound": {
+    "other": "Gefundene Abweichungen"
+  },
+  "ViewSummary": {
+    "other": "Zusammenfassung ansehen"
+  },
+  "ResumeStockCount": {
+    "other": "Fortsetzen"
+  },
+  "DrawerProgress": {
+    "other": "Fach {{.Current}} von {{.Total}}"
+  },
+  "EmptyDrawerCount": {
+    "other": "Dieses Fach hat keinen erfassten Bestand, es gibt also nichts zu zählen. Bestätigen Sie, um weiterzugehen."
+  },
+  "ExpectedQty": {
+    "other": "Erwartet"
+  },
+  "CountedQty": {
+    "other": "Gezählt"
+  },
+  "ValidateAndNext": {
+    "other": "Bestätigen und weiter"
+  },
+  "ValidateAndFinish": {
+    "other": "Bestätigen und beenden"
+  },
+  "SkipDrawer": {
+    "other": "Überspringen"
+  },
+  "PreviousDrawer": {
+    "other": "Zurück"
+  },
+  "FinishStockCount": {
+    "other": "Beenden"
+  },
+  "StockCountSummary": {
+    "other": "Inventur-Zusammenfassung"
+  },
+  "DrawersSkipped": {
+    "other": "Übersprungene Fächer"
+  },
+  "DrawersNotReached": {
+    "other": "Nicht erreicht"
+  },
+  "DrawersNotCounted": {
+    "other": "Nicht gezählte Fächer"
+  },
+  "NoDifferences": {
+    "other": "Keine Abweichung: Der erfasste Bestand war richtig."
+  },
+  "Drawer": {
+    "other": "Fach"
+  },
+  "PartLabel": {
+    "other": "Teil"
+  },
+  "Difference": {
+    "other": "Differenz"
+  },
+  "BackToStockCounts": {
+    "other": "Zurück zu den Inventuren"
   }
 }

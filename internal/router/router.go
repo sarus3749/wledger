@@ -181,6 +181,15 @@ func NewWithOptions(ctx context.Context, mw *middleware.Manager, sessionManager 
 				// Parts CRUD
 				r.Get("/parts/new", h.HandlePartsNew)
 				r.Get("/parts/picker", h.HandlePartPicker)
+
+				// Stock counts (inventory by drawer)
+				r.Get("/stock-count", h.HandleStockCountHome)
+				r.Post("/stock-count/start", h.HandleStockCountStart)
+				r.Get("/stock-count/{sid}", h.HandleStockCountStep)
+				r.Post("/stock-count/{sid}/validate", h.HandleStockCountValidate)
+				r.Post("/stock-count/{sid}/skip", h.HandleStockCountSkip)
+				r.Post("/stock-count/{sid}/finish", h.HandleStockCountFinish)
+				r.Get("/stock-count/{sid}/summary", h.HandleStockCountSummary)
 				r.With(middleware.MaxBodyBytes(config.MaxUploadSizeParts)).Post("/parts", h.HandlePartsCreate)
 				r.Post("/parts/parse-barcode", h.HandleParseBarcode)
 				r.Get("/parts/import/template", h.HandlePartsImportTemplate)

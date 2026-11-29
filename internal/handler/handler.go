@@ -12,6 +12,7 @@ import (
 	"github.com/tuxedocurly/wledger/internal/documents"
 	"github.com/tuxedocurly/wledger/internal/hardware"
 	"github.com/tuxedocurly/wledger/internal/inspiration"
+	"github.com/tuxedocurly/wledger/internal/inventory"
 	"github.com/tuxedocurly/wledger/internal/parts"
 	"github.com/tuxedocurly/wledger/internal/projects"
 	"github.com/tuxedocurly/wledger/internal/settings"
@@ -38,6 +39,7 @@ type Handler struct {
 	Audit       audit.Service
 	Dashboard   dashboard.Service
 	Stock       stock.Service
+	Inventory   inventory.Service
 	Documents   documents.Service
 	Projects     projects.Service
 	APITokens    *APITokenHandler
@@ -91,6 +93,12 @@ func New(
 // WithProjects sets the Projects service (for example configured with projects.WithWLEDClient) on the Handler.
 func (h *Handler) WithProjects(s projects.Service) *Handler {
 	h.Projects = s
+	return h
+}
+
+// WithInventory sets the stock count service on the Handler.
+func (h *Handler) WithInventory(s inventory.Service) *Handler {
+	h.Inventory = s
 	return h
 }
 

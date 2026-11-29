@@ -11,6 +11,7 @@ import (
 
 type Querier interface {
 	AddContainerToWall(ctx context.Context, arg AddContainerToWallParams) error
+	AddInventorySessionBin(ctx context.Context, arg AddInventorySessionBinParams) error
 	// BOM Items
 	AddProjectBOMItem(ctx context.Context, arg AddProjectBOMItemParams) (ProjectBomItem, error)
 	AddTagToPart(ctx context.Context, arg AddTagToPartParams) error
@@ -44,6 +45,7 @@ type Querier interface {
 	CreateContainer(ctx context.Context, arg CreateContainerParams) (int64, error)
 	CreateController(ctx context.Context, arg CreateControllerParams) (CreateControllerRow, error)
 	CreateInspirationTemplate(ctx context.Context, arg CreateInspirationTemplateParams) (InspirationTemplate, error)
+	CreateInventorySession(ctx context.Context, arg CreateInventorySessionParams) (int64, error)
 	CreatePart(ctx context.Context, arg CreatePartParams) (int64, error)
 	CreatePartAssignment(ctx context.Context, arg CreatePartAssignmentParams) error
 	// DOCUMENTS
@@ -64,6 +66,7 @@ type Querier interface {
 	DeleteContainer(ctx context.Context, id int64) error
 	DeleteController(ctx context.Context, id int64) error
 	DeleteInspirationTemplate(ctx context.Context, id int64) error
+	DeleteInventoryCountsForBin(ctx context.Context, arg DeleteInventoryCountsForBinParams) error
 	DeletePart(ctx context.Context, id int64) error
 	DeletePartAssignment(ctx context.Context, arg DeletePartAssignmentParams) error
 	DeletePartDoc(ctx context.Context, id int64) error
@@ -75,6 +78,7 @@ type Querier interface {
 	DeleteUser(ctx context.Context, id int64) error
 	DeleteWall(ctx context.Context, id int64) error
 	DeleteWallCardsByWallID(ctx context.Context, wallID int64) error
+	FinishInventorySession(ctx context.Context, id int64) error
 	GetAPIToken(ctx context.Context, id int64) (ApiToken, error)
 	GetAPITokenByHash(ctx context.Context, tokenHash string) (ApiToken, error)
 	GetAPITokenWithUserByHash(ctx context.Context, tokenHash string) (GetAPITokenWithUserByHashRow, error)
@@ -110,8 +114,13 @@ type Querier interface {
 	GetDashboardGrid(ctx context.Context) ([]GetDashboardGridRow, error)
 	GetDashboardGridByController(ctx context.Context, id int64) ([]GetDashboardGridByControllerRow, error)
 	GetDashboardStats(ctx context.Context) (GetDashboardStatsRow, error)
+	GetFirstPendingInventoryBin(ctx context.Context, sessionID int64) (InventorySessionBin, error)
 	GetFlag(ctx context.Context, key string) (string, error)
 	GetInspirationTemplate(ctx context.Context, id int64) (InspirationTemplate, error)
+	GetInventorySession(ctx context.Context, id int64) (InventorySession, error)
+	GetInventorySessionBinAt(ctx context.Context, arg GetInventorySessionBinAtParams) (InventorySessionBin, error)
+	GetInventorySessionBins(ctx context.Context, sessionID int64) ([]InventorySessionBin, error)
+	GetNextPendingInventoryBin(ctx context.Context, arg GetNextPendingInventoryBinParams) (InventorySessionBin, error)
 	GetPart(ctx context.Context, id int64) (Part, error)
 	GetPartAssignments(ctx context.Context, partID int64) ([]GetPartAssignmentsRow, error)
 	GetPartDoc(ctx context.Context, id int64) (PartDoc, error)
@@ -143,12 +152,17 @@ type Querier interface {
 	ListAssignmentsWithBins(ctx context.Context) ([]ListAssignmentsWithBinsRow, error)
 	ListAuditLogs(ctx context.Context, arg ListAuditLogsParams) ([]ListAuditLogsRow, error)
 	ListBinContents(ctx context.Context) ([]ListBinContentsRow, error)
+	ListBinStockLines(ctx context.Context, binID sql.NullInt64) ([]ListBinStockLinesRow, error)
+	ListInventoryBins(ctx context.Context, containerID interface{}) ([]ListInventoryBinsRow, error)
+	ListInventoryCounts(ctx context.Context, sessionID int64) ([]InventoryCount, error)
+	ListInventorySessions(ctx context.Context, limit int64) ([]ListInventorySessionsRow, error)
 	ListParts(ctx context.Context, arg ListPartsParams) ([]ListPartsRow, error)
 	ListProjectBOMItems(ctx context.Context, projectID int64) ([]ListProjectBOMItemsRow, error)
 	ListProjects(ctx context.Context) ([]ListProjectsRow, error)
 	ListUsers(ctx context.Context) ([]ListUsersRow, error)
 	MarkInspirationSeedsApplied(ctx context.Context) error
 	ReassignPartAssignment(ctx context.Context, arg ReassignPartAssignmentParams) error
+	RecordInventoryCount(ctx context.Context, arg RecordInventoryCountParams) error
 	RemoveContainerFromWall(ctx context.Context, arg RemoveContainerFromWallParams) error
 	RemoveTagsFromPart(ctx context.Context, partID int64) error
 	RestoreAPIToken(ctx context.Context, arg RestoreAPITokenParams) error
@@ -174,6 +188,7 @@ type Querier interface {
 	SearchParts(ctx context.Context, arg SearchPartsParams) ([]SearchPartsRow, error)
 	SetBinSpan(ctx context.Context, arg SetBinSpanParams) error
 	SetFlag(ctx context.Context, arg SetFlagParams) error
+	SetInventorySessionBinStatus(ctx context.Context, arg SetInventorySessionBinStatusParams) error
 	SetPasswordResetFlag(ctx context.Context, arg SetPasswordResetFlagParams) error
 	UpdateAPITokenLastUsed(ctx context.Context, id int64) error
 	UpdateBin(ctx context.Context, arg UpdateBinParams) error

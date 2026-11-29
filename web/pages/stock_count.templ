@@ -1,0 +1,273 @@
+package pages
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/tuxedocurly/wledger/internal/auth"
+	"github.com/tuxedocurly/wledger/internal/db"
+	"github.com/tuxedocurly/wledger/internal/i18n"
+	"github.com/tuxedocurly/wledger/internal/images"
+	"github.com/tuxedocurly/wledger/web/components"
+	"github.com/tuxedocurly/wledger/web/layouts"
+)
+
+// StockCountRack is a rack a stock count can be started on.
+type StockCountRack struct {
+	ID   int64
+	Name string
+	Bins int
+}
+
+// StockCountLine is one part to count in a drawer.
+type StockCountLine struct {
+	AssignmentID int64
+	PartID       int64
+	PartName     string
+	PartNumber   string
+	ImagePath    string
+	Expected     int64
+}
+
+// StockCountStepView is everything the counting screen needs for one drawer.
+type StockCountStepView struct {
+	SessionID     int64
+	Position      int
+	Total         int
+	Done          int
+	Skipped       int
+	ContainerName string
+	BinName       string
+	Lines         []StockCountLine
+	PrevPos       *int
+	NextPos       *int
+}
+
+// StockCountDifference is a counted quantity that differs from the recorded stock.
+type StockCountDifference struct {
+	DrawerName string
+	PartName   string
+	Expected   int64
+	Counted    int64
+}
+
+// StockCountSummaryView is the result of a stock count.
+type StockCountSummaryView struct {
+	StartedAt   time.Time
+	BinsDone    int
+	BinsSkipped int
+	BinsPending int
+	Differences []StockCountDifference
+	Uncounted   []string
+}
+
+// StockCountHome lists the racks to count and the earlier sessions.
+templ StockCountHome(user auth.User, racks []StockCountRack, sessions []db.ListInventorySessionsRow) {
+	@layouts.Base(i18n.T(ctx, "StockCount"), user) {
+		<div class="max-w-4xl mx-auto w-full">
+			@components.PageHeader(i18n.T(ctx, "StockCount"), i18n.T(ctx, "StockCountIntro"), nil)
+			<div class="card bg-base-200 border border-base-300 shadow-sm mb-8">
+				<div class="card-body">
+					<h3 class="card-title text-sm uppercase tracking-widest opacity-60">{ i18n.T(ctx, "StartStockCount") }</h3>
+					if len(racks) == 0 {
+						<p class="text-sm opacity-70">{ i18n.T(ctx, "NoDrawersToCount") }</p>
+					} else {
+						<form method="POST" action="/stock-count/start" class="flex flex-col sm:flex-row gap-3 sm:items-end">
+							<div class="form-control flex-1">
+								<label class="label py-1" for="stock-count-rack"><span class="label-text font-medium">{ i18n.T(ctx, "StockCountRack") }</span></label>
+								<select id="stock-count-rack" name="rack_id" class="select select-bordered w-full">
+									<option value="all">{ i18n.T(ctx, "AllRacks") }</option>
+									for _, r := range racks {
+										<option value={ fmt.Sprintf("%d", r.ID) }>{ r.Name } ({ fmt.Sprintf("%d", r.Bins) })</option>
+									}
+								</select>
+							</div>
+							<button type="submit" class="btn btn-primary">{ i18n.T(ctx, "StartCounting") }</button>
+						</form>
+					}
+				</div>
+			</div>
+			if len(sessions) > 0 {
+				<h3 class="font-bold text-sm uppercase tracking-widest opacity-60 mb-3">{ i18n.T(ctx, "RecentStockCounts") }</h3>
+				<div class="overflow-x-auto bg-base-200 rounded-xl border border-base-300">
+					<table class="table">
+						<thead>
+							<tr>
+								<th>{ i18n.T(ctx, "Date") }</th>
+								<th>{ i18n.T(ctx, "StockCountRack") }</th>
+								<th>{ i18n.T(ctx, "DrawersCounted") }</th>
+								<th>{ i18n.T(ctx, "DifferencesFound") }</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody>
+							for _, s := range sessions {
+								<tr data-session={ fmt.Sprintf("%d", s.ID) }>
+									<td class="whitespace-nowrap">{ stockCountDate(s.StartedAt.Time) }</td>
+									<td>
+										if s.ScopeName == "" {
+											{ i18n.T(ctx, "AllRacks") }
+										} else {
+											{ s.ScopeName }
+										}
+									</td>
+									<td>{ fmt.Sprintf("%d / %d", s.DoneBins, s.TotalBins) }</td>
+									<td>{ fmt.Sprintf("%d", s.Discrepancies) }</td>
+									<td class="text-right">
+										if s.FinishedAt.Valid {
+											<a class="btn btn-ghost btn-sm" href={ templ.SafeURL(fmt.Sprintf("/stock-count/%d/summary", s.ID)) }>{ i18n.T(ctx, "ViewSummary") }</a>
+										} else {
+											<a class="btn btn-primary btn-sm" href={ templ.SafeURL(fmt.Sprintf("/stock-count/%d", s.ID)) }>{ i18n.T(ctx, "ResumeStockCount") }</a>
+										}
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
+		</div>
+	}
+}
+
+// StockCountStep is the screen for counting one drawer.
+templ StockCountStep(user auth.User, step StockCountStepView) {
+	@layouts.Base(i18n.T(ctx, "StockCount"), user) {
+		<div class="max-w-3xl mx-auto w-full" data-stock-count-step={ fmt.Sprintf("%d", step.Position) }>
+			<div class="mb-4">
+				<p class="text-xs uppercase tracking-widest opacity-60">
+					{ i18n.TD(ctx, "DrawerProgress", map[string]interface{}{"Current": step.Position, "Total": step.Total}) }
+				</p>
+				<progress class="progress progress-primary w-full mt-1" value={ fmt.Sprintf("%d", step.Done+step.Skipped) } max={ fmt.Sprintf("%d", step.Total) }></progress>
+				<h1 class="text-2xl font-bold mt-3">
+					<span class="opacity-60">{ step.ContainerName } /</span> { step.BinName }
+				</h1>
+			</div>
+			<form id="stock-count-form" method="POST" action={ templ.SafeURL(fmt.Sprintf("/stock-count/%d/validate", step.SessionID)) }>
+				<input type="hidden" name="pos" value={ fmt.Sprintf("%d", step.Position) }/>
+				if len(step.Lines) == 0 {
+					<div class="alert mb-6"><span>{ i18n.T(ctx, "EmptyDrawerCount") }</span></div>
+				} else {
+					<div class="card bg-base-200 border border-base-300 shadow-sm mb-6">
+						<ul class="divide-y divide-base-300">
+							for i, l := range step.Lines {
+								<li class="flex items-center gap-3 p-3" data-line={ fmt.Sprintf("%d", l.AssignmentID) }>
+									if l.ImagePath != "" {
+										<img src={ images.ThumbURL(l.ImagePath) } alt="" class="h-14 w-14 shrink-0 rounded bg-base-300 object-contain"/>
+									} else {
+										<span class="flex h-14 w-14 shrink-0 items-center justify-center rounded bg-base-300 text-2xl opacity-40">📦</span>
+									}
+									<div class="min-w-0 flex-1">
+										<a class="block truncate font-medium hover:underline" href={ templ.SafeURL(fmt.Sprintf("/parts/%d", l.PartID)) } title={ l.PartName }>{ l.PartName }</a>
+										if l.PartNumber != "" {
+											<span class="block truncate text-xs font-mono opacity-60"># { l.PartNumber }</span>
+										}
+										<span class="block text-xs opacity-60">{ i18n.T(ctx, "ExpectedQty") }: <span class="font-mono font-bold">{ fmt.Sprintf("%d", l.Expected) }</span></span>
+									</div>
+									<div class="form-control w-28 shrink-0">
+										<label class="label py-0" for={ fmt.Sprintf("count_%d", l.AssignmentID) }><span class="label-text-alt opacity-60">{ i18n.T(ctx, "CountedQty") }</span></label>
+										<input
+											id={ fmt.Sprintf("count_%d", l.AssignmentID) }
+											type="number"
+											name={ fmt.Sprintf("count_%d", l.AssignmentID) }
+											value={ fmt.Sprintf("%d", l.Expected) }
+											min="0"
+											inputmode="numeric"
+											class="input input-bordered input-lg text-center font-mono"
+											autofocus?={ i == 0 }
+										/>
+									</div>
+								</li>
+							}
+						</ul>
+					</div>
+				}
+				<div class="flex flex-wrap items-center gap-3">
+					if step.PrevPos != nil {
+						<a class="btn btn-ghost" href={ templ.SafeURL(fmt.Sprintf("/stock-count/%d?pos=%d", step.SessionID, *step.PrevPos)) }>{ i18n.T(ctx, "PreviousDrawer") }</a>
+					}
+					<button type="submit" class="btn btn-primary btn-lg flex-1 sm:flex-none">
+						if step.NextPos == nil {
+							{ i18n.T(ctx, "ValidateAndFinish") }
+						} else {
+							{ i18n.T(ctx, "ValidateAndNext") }
+						}
+					</button>
+					<button type="submit" class="btn btn-outline" formaction={ fmt.Sprintf("/stock-count/%d/skip", step.SessionID) } formnovalidate>{ i18n.T(ctx, "SkipDrawer") }</button>
+					<button type="submit" class="btn btn-ghost ml-auto" formaction={ fmt.Sprintf("/stock-count/%d/finish", step.SessionID) } formnovalidate>{ i18n.T(ctx, "FinishStockCount") }</button>
+				</div>
+			</form>
+		</div>
+	}
+}
+
+// StockCountSummary shows what a finished (or closed) count found.
+templ StockCountSummary(user auth.User, sum StockCountSummaryView) {
+	@layouts.Base(i18n.T(ctx, "StockCount"), user) {
+		<div class="max-w-4xl mx-auto w-full" data-stock-count-summary>
+			@components.PageHeader(i18n.T(ctx, "StockCountSummary"), stockCountDate(sum.StartedAt), nil)
+			<div class="stats stats-vertical sm:stats-horizontal shadow border border-base-300 bg-base-200 w-full mb-8">
+				<div class="stat">
+					<div class="stat-title">{ i18n.T(ctx, "DrawersCounted") }</div>
+					<div class="stat-value text-primary" data-stat="done">{ fmt.Sprintf("%d", sum.BinsDone) }</div>
+				</div>
+				<div class="stat">
+					<div class="stat-title">{ i18n.T(ctx, "DrawersSkipped") }</div>
+					<div class="stat-value" data-stat="skipped">{ fmt.Sprintf("%d", sum.BinsSkipped) }</div>
+				</div>
+				<div class="stat">
+					<div class="stat-title">{ i18n.T(ctx, "DrawersNotReached") }</div>
+					<div class="stat-value" data-stat="pending">{ fmt.Sprintf("%d", sum.BinsPending) }</div>
+				</div>
+				<div class="stat">
+					<div class="stat-title">{ i18n.T(ctx, "DifferencesFound") }</div>
+					<div class="stat-value" data-stat="differences">{ fmt.Sprintf("%d", len(sum.Differences)) }</div>
+				</div>
+			</div>
+			if len(sum.Differences) == 0 {
+				<div class="alert alert-success mb-8"><span>{ i18n.T(ctx, "NoDifferences") }</span></div>
+			} else {
+				<div class="overflow-x-auto bg-base-200 rounded-xl border border-base-300 mb-8">
+					<table class="table">
+						<thead>
+							<tr>
+								<th>{ i18n.T(ctx, "Drawer") }</th>
+								<th>{ i18n.T(ctx, "PartLabel") }</th>
+								<th class="text-right">{ i18n.T(ctx, "ExpectedQty") }</th>
+								<th class="text-right">{ i18n.T(ctx, "CountedQty") }</th>
+								<th class="text-right">{ i18n.T(ctx, "Difference") }</th>
+							</tr>
+						</thead>
+						<tbody>
+							for _, d := range sum.Differences {
+								<tr data-difference>
+									<td>{ d.DrawerName }</td>
+									<td>{ d.PartName }</td>
+									<td class="text-right font-mono">{ fmt.Sprintf("%d", d.Expected) }</td>
+									<td class="text-right font-mono">{ fmt.Sprintf("%d", d.Counted) }</td>
+									<td class={ "text-right font-mono font-bold", templ.KV("text-success", d.Counted > d.Expected), templ.KV("text-error", d.Counted < d.Expected) }>{ fmt.Sprintf("%+d", d.Counted-d.Expected) }</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
+			if sum.BinsSkipped+sum.BinsPending > 0 {
+				<h3 class="font-bold text-sm uppercase tracking-widest opacity-60 mb-2">{ i18n.T(ctx, "DrawersNotCounted") }</h3>
+				<ul class="flex flex-wrap gap-2 mb-8">
+					for _, name := range sum.Uncounted {
+						<li class="badge badge-outline" data-uncounted>{ name }</li>
+					}
+				</ul>
+			}
+			<a href="/stock-count" class="btn btn-primary">{ i18n.T(ctx, "BackToStockCounts") }</a>
+		</div>
+	}
+}
+
+func stockCountDate(t time.Time) string {
+	if t.IsZero() {
+		return ""
+	}
+	return t.Local().Format("2006-01-02 15:04")
+}

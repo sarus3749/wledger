@@ -77,6 +77,36 @@ type InspirationTemplate struct {
 	CreatedAt       sql.NullTime `json:"created_at"`
 }
 
+type InventoryCount struct {
+	ID        int64         `json:"id"`
+	SessionID int64         `json:"session_id"`
+	BinID     int64         `json:"bin_id"`
+	PartID    sql.NullInt64 `json:"part_id"`
+	PartName  string        `json:"part_name"`
+	Expected  int64         `json:"expected"`
+	Counted   int64         `json:"counted"`
+	CountedAt sql.NullTime  `json:"counted_at"`
+}
+
+type InventorySession struct {
+	ID               int64         `json:"id"`
+	ScopeContainerID sql.NullInt64 `json:"scope_container_id"`
+	ScopeName        string        `json:"scope_name"`
+	UserID           sql.NullInt64 `json:"user_id"`
+	StartedAt        sql.NullTime  `json:"started_at"`
+	FinishedAt       sql.NullTime  `json:"finished_at"`
+}
+
+type InventorySessionBin struct {
+	ID            int64  `json:"id"`
+	SessionID     int64  `json:"session_id"`
+	Position      int64  `json:"position"`
+	BinID         int64  `json:"bin_id"`
+	BinName       string `json:"bin_name"`
+	ContainerName string `json:"container_name"`
+	Status        string `json:"status"`
+}
+
 type Part struct {
 	ID                int64           `json:"id"`
 	Name              string          `json:"name"`

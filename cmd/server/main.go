@@ -26,6 +26,7 @@ import (
 	"github.com/tuxedocurly/wledger/internal/hardware"
 	"github.com/tuxedocurly/wledger/internal/i18n"
 	"github.com/tuxedocurly/wledger/internal/images"
+	"github.com/tuxedocurly/wledger/internal/inventory"
 	"github.com/tuxedocurly/wledger/internal/inspiration"
 	"github.com/tuxedocurly/wledger/internal/logger"
 	"github.com/tuxedocurly/wledger/internal/middleware"
@@ -201,7 +202,7 @@ func main() {
 		dashboardService,
 		stockService,
 		docsService,
-	).WithProjects(projectsService).WithStatusPoller(statusPoller)
+	).WithProjects(projectsService).WithStatusPoller(statusPoller).WithInventory(inventory.NewService(store, log))
 	tokenHandler := handler.NewAPITokenHandler(store, tokenSvc, uiErrorResponder)
 	h.WithAPITokens(tokenHandler)
 

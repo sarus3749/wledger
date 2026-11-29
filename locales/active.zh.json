@@ -1174,5 +1174,98 @@
   },
   "Quantity": {
     "other": "数量"
+  },
+  "StockCount": {
+    "other": "库存盘点"
+  },
+  "StockCountIntro": {
+    "other": "逐个检查抽屉，清点实际内容，库存会随之更正。"
+  },
+  "StartStockCount": {
+    "other": "开始盘点"
+  },
+  "StockCountRack": {
+    "other": "货架"
+  },
+  "AllRacks": {
+    "other": "所有货架"
+  },
+  "StartCounting": {
+    "other": "开始清点"
+  },
+  "NoDrawersToCount": {
+    "other": "还没有可盘点的抽屉。请先创建带抽屉的货架。"
+  },
+  "RecentStockCounts": {
+    "other": "最近的盘点"
+  },
+  "Date": {
+    "other": "日期"
+  },
+  "DrawersCounted": {
+    "other": "已盘点抽屉"
+  },
+  "DifferencesFound": {
+    "other": "发现的差异"
+  },
+  "ViewSummary": {
+    "other": "查看摘要"
+  },
+  "ResumeStockCount": {
+    "other": "继续"
+  },
+  "DrawerProgress": {
+    "other": "第 {{.Current}} 个抽屉，共 {{.Total}} 个"
+  },
+  "EmptyDrawerCount": {
+    "other": "此抽屉没有库存记录，无需清点。确认以继续。"
+  },
+  "ExpectedQty": {
+    "other": "应有"
+  },
+  "CountedQty": {
+    "other": "实际"
+  },
+  "ValidateAndNext": {
+    "other": "确认并继续"
+  },
+  "ValidateAndFinish": {
+    "other": "确认并完成"
+  },
+  "SkipDrawer": {
+    "other": "跳过"
+  },
+  "PreviousDrawer": {
+    "other": "上一个"
+  },
+  "FinishStockCount": {
+    "other": "结束"
+  },
+  "StockCountSummary": {
+    "other": "盘点摘要"
+  },
+  "DrawersSkipped": {
+    "other": "已跳过抽屉"
+  },
+  "DrawersNotReached": {
+    "other": "未到达"
+  },
+  "DrawersNotCounted": {
+    "other": "未盘点的抽屉"
+  },
+  "NoDifferences": {
+    "other": "没有差异：记录的库存是正确的。"
+  },
+  "Drawer": {
+    "other": "抽屉"
+  },
+  "PartLabel": {
+    "other": "零件"
+  },
+  "Difference": {
+    "other": "差异"
+  },
+  "BackToStockCounts": {
+    "other": "返回盘点列表"
   }
 }
