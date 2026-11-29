@@ -1135,5 +1135,44 @@
   },
   "CameraUnavailable": {
     "other": "La caméra n'est pas disponible. Vérifiez l'autorisation du navigateur et que la page est en HTTPS."
+  },
+  "DashboardRacks": {
+    "other": "Racks du tableau de bord"
+  },
+  "DashboardBinHover": {
+    "other": "Afficher les racks avec leur schéma de tiroirs"
+  },
+  "DashboardBinHoverHelp": {
+    "other": "Dessine les tiroirs de chaque rack sur le tableau de bord, à leur taille réelle. Au survol d'un tiroir, ses pièces s'affichent avec leurs images et leurs quantités."
+  },
+  "EmptyDrawer": {
+    "other": "Ce tiroir est vide."
+  },
+  "BinColumnSpan": {
+    "other": "Largeur (colonnes)"
+  },
+  "BinRowSpan": {
+    "other": "Hauteur (lignes)"
+  },
+  "BinSpanBlocked": {
+    "other": "Cette taille recouvrirait un autre tiroir. Supprimez d'abord ce tiroir."
+  },
+  "BinSpanLimit": {
+    "other": "Un tiroir ne peut pas dépasser le bord de la grille."
+  },
+  "AddExistingPart": {
+    "other": "Ajouter une pièce existante"
+  },
+  "AddExistingPartHint": {
+    "other": "Cherchez dans votre inventaire, choisissez une quantité et ajoutez-la à ce tiroir."
+  },
+  "AlreadyInThisBin": {
+    "other": "Déjà dans ce tiroir"
+  },
+  "Add": {
+    "other": "Ajouter"
+  },
+  "Quantity": {
+    "other": "Quantité"
   }
 }

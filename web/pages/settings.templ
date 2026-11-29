@@ -206,6 +206,26 @@ templ Settings(user auth.User, s db.Setting, users []db.ListUsersRow, apiTokens 
 								</div>
 								<div>
 									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2 border-t border-base-content/5 pt-6">
+										{ i18n.T(ctx, "DashboardRacks") }
+									</h3>
+									<div class="form-control bg-base-100 p-4 rounded-lg border border-base-300">
+										<input type="hidden" name="dashboard_bin_hover_present" value="1"/>
+										<label class="label cursor-pointer justify-start gap-4">
+											<input
+												type="checkbox"
+												name="dashboard_bin_hover"
+												class="toggle toggle-primary"
+												if s.DashboardBinHover {
+													checked
+												}
+											/>
+											<span class="label-text font-medium">{ i18n.T(ctx, "DashboardBinHover") }</span>
+										</label>
+										<span class="text-xs opacity-60 mt-1 pl-14">{ i18n.T(ctx, "DashboardBinHoverHelp") }</span>
+									</div>
+								</div>
+								<div>
+									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2 border-t border-base-content/5 pt-6">
 										{ i18n.T(ctx, "Currency") }
 									</h3>
 									<div class="form-control bg-base-100 p-4 rounded-lg border border-base-300">

@@ -582,6 +582,9 @@ type binInJSON struct {
 	LedIndex       *int   `json:"led_index"`
 	Width          int    `json:"width"`
 	Name           string `json:"name"`
+	// ColSpan/RowSpan are the bin's visual size in grid cells (1 = a single cell).
+	ColSpan int `json:"col_span"`
+	RowSpan int `json:"row_span"`
 }
 
 func (s *service) SaveGrid(ctx context.Context, controllerID int64, gridDataJSON string, configJSON string) (int64, error) {
@@ -655,7 +658,11 @@ func (s *service) SaveGrid(ctx context.Context, controllerID int64, gridDataJSON
 
 		for i, c := range inputContainers {
 			isXY := c.Config.Type == "xy"
-			containerLEDMax, err := syncContainerBins(ctx, q, containerIDMap[i], sanitizeContainerBins(binsForContainer(inputBins, i), isXY))
+			containerBins := sanitizeContainerBins(binsForContainer(inputBins, i), isXY)
+			if err := validateBinSpans(containerBins); err != nil {
+				return err
+			}
+			containerLEDMax, err := syncContainerBins(ctx, q, containerIDMap[i], containerBins)
 			if err != nil {
 				return err
 			}
@@ -719,7 +726,11 @@ func (s *service) SaveStandaloneGrid(ctx context.Context, containerID int64, gri
 			return fmt.Errorf("failed to update standalone container %d: %w", containerID, err)
 		}
 
-		maxLED, err := syncContainerBins(ctx, q, containerID, sanitizeContainerBins(binsForContainer(inputBins, 0), c.Config.Type == "xy"))
+		containerBins := sanitizeContainerBins(binsForContainer(inputBins, 0), c.Config.Type == "xy")
+		if err := validateBinSpans(containerBins); err != nil {
+			return err
+		}
+		maxLED, err := syncContainerBins(ctx, q, containerID, containerBins)
 		if err != nil {
 			return err
 		}
@@ -759,17 +770,61 @@ func binsForContainer(inputBins []binInJSON, containerIdx int) []binInJSON {
 	return out
 }
 
+// maxBinSpan bounds a bin's visual size, matching the editor's largest grid.
+const maxBinSpan = 64
+
+// ErrBinOverlap is returned when two bins of a container cover the same grid cell.
+var ErrBinOverlap = errors.New("bins overlap")
+
 func sanitizeContainerBins(bins []binInJSON, isXY bool) []binInJSON {
-	if !isXY {
-		return bins
-	}
 	out := make([]binInJSON, len(bins))
 	for i, b := range bins {
-		b.LedIndex = nil
-		b.Width = 1
+		if isXY {
+			b.LedIndex = nil
+			b.Width = 1
+			b.ColSpan, b.RowSpan = 1, 1
+		}
+		if b.ColSpan < 1 {
+			b.ColSpan = 1
+		}
+		if b.RowSpan < 1 {
+			b.RowSpan = 1
+		}
+		if b.ColSpan > maxBinSpan {
+			b.ColSpan = maxBinSpan
+		}
+		if b.RowSpan > maxBinSpan {
+			b.RowSpan = maxBinSpan
+		}
 		out[i] = b
 	}
 	return out
+}
+
+// validateBinSpans rejects layouts where a bin's span covers another bin's cell, so a
+// resized drawer can never hide (and silently orphan the stock of) a neighbour.
+func validateBinSpans(bins []binInJSON) error {
+	type cell struct{ x, y int }
+	owner := make(map[cell]string, len(bins))
+	for _, b := range bins {
+		cs, rs := b.ColSpan, b.RowSpan
+		if cs < 1 {
+			cs = 1
+		}
+		if rs < 1 {
+			rs = 1
+		}
+		for dy := 0; dy < rs; dy++ {
+			for dx := 0; dx < cs; dx++ {
+				c := cell{b.X + dx, b.Y + dy}
+				if other, taken := owner[c]; taken {
+					return fmt.Errorf("%w: %q and %q both cover column %d, row %d", ErrBinOverlap, other, b.Name, c.x+1, c.y+1)
+				}
+				owner[c] = b.Name
+			}
+		}
+	}
+	return nil
 }
 
 func syncContainerBins(ctx context.Context, q db.Querier, containerDBID int64, containerInputBins []binInJSON) (int64, error) {
@@ -823,9 +878,12 @@ func syncContainerBins(ctx context.Context, q db.Querier, containerDBID int64, c
 			if err != nil {
 				return 0, err
 			}
+			if err := q.SetBinSpan(ctx, db.SetBinSpanParams{ColSpan: int64(b.ColSpan), RowSpan: int64(b.RowSpan), ID: existing.ID}); err != nil {
+				return 0, err
+			}
 			processedBinIDs[existing.ID] = true
 		} else {
-			_, err := q.CreateBin(ctx, db.CreateBinParams{
+			newID, err := q.CreateBin(ctx, db.CreateBinParams{
 				Name:        b.Name,
 				ContainerID: containerDBID,
 				LedIndex:    ledNull,
@@ -834,6 +892,9 @@ func syncContainerBins(ctx context.Context, q db.Querier, containerDBID int64, c
 				GridY:       sql.NullInt64{Int64: int64(b.Y), Valid: true},
 			})
 			if err != nil {
+				return 0, err
+			}
+			if err := q.SetBinSpan(ctx, db.SetBinSpanParams{ColSpan: int64(b.ColSpan), RowSpan: int64(b.RowSpan), ID: newID}); err != nil {
 				return 0, err
 			}
 		}

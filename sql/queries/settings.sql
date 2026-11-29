@@ -3,12 +3,12 @@ INSERT OR REPLACE INTO settings (
     id, require_auth_for_read, locate_timeout_seconds, enable_locate_timeout,
     enable_debug_logs, color_locate, color_stock_ok, color_stock_low, color_stock_critical,
     created_at, updated_at, inspiration_seeds_applied, locate_color_by_stock,
-    enable_controller_ping, controller_ping_interval_seconds, currency
+    enable_controller_ping, controller_ping_interval_seconds, currency, dashboard_bin_hover
 ) VALUES (
     1, ?, ?, ?,
     ?, ?, ?, ?, ?,
     ?, ?, ?, ?,
-    ?, ?, ?
+    ?, ?, ?, ?
 );
 
 -- name: GetSettings :one
@@ -34,6 +34,7 @@ SET
     enable_controller_ping = COALESCE(sqlc.narg('enable_controller_ping'), enable_controller_ping),
     controller_ping_interval_seconds = COALESCE(sqlc.narg('controller_ping_interval_seconds'), controller_ping_interval_seconds),
     currency = COALESCE(sqlc.narg('currency'), currency),
+    dashboard_bin_hover = COALESCE(sqlc.narg('dashboard_bin_hover'), dashboard_bin_hover),
     updated_at = CURRENT_TIMESTAMP
 WHERE id = 1;
 

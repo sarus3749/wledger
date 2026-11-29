@@ -1153,5 +1153,44 @@
   },
   "CameraUnavailable": {
     "other": "The camera is not available. Check the browser permission and that the page uses HTTPS."
+  },
+  "DashboardRacks": {
+    "other": "Dashboard racks"
+  },
+  "DashboardBinHover": {
+    "other": "Show racks with their drawer layout"
+  },
+  "DashboardBinHoverHelp": {
+    "other": "Draws each rack's drawers on the dashboard, at their real size. Hovering a drawer lists its parts with pictures and quantities."
+  },
+  "EmptyDrawer": {
+    "other": "This drawer is empty."
+  },
+  "BinColumnSpan": {
+    "other": "Width (columns)"
+  },
+  "BinRowSpan": {
+    "other": "Height (rows)"
+  },
+  "BinSpanBlocked": {
+    "other": "That size would cover another drawer. Remove that drawer first."
+  },
+  "BinSpanLimit": {
+    "other": "A drawer cannot extend past the edge of the grid."
+  },
+  "AddExistingPart": {
+    "other": "Add existing part"
+  },
+  "AddExistingPartHint": {
+    "other": "Search your inventory, choose a quantity and add it to this drawer."
+  },
+  "AlreadyInThisBin": {
+    "other": "Already in this drawer"
+  },
+  "Add": {
+    "other": "Add"
+  },
+  "Quantity": {
+    "other": "Quantity"
   }
 }

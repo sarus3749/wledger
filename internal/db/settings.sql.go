@@ -137,7 +137,7 @@ func (q *Queries) ClearWalls(ctx context.Context) error {
 }
 
 const getSettings = `-- name: GetSettings :one
-SELECT id, require_auth_for_read, locate_timeout_seconds, enable_locate_timeout, enable_debug_logs, color_locate, color_stock_ok, color_stock_low, color_stock_critical, created_at, updated_at, inspiration_seeds_applied, locate_color_by_stock, enable_controller_ping, controller_ping_interval_seconds, currency FROM settings WHERE id = 1
+SELECT id, require_auth_for_read, locate_timeout_seconds, enable_locate_timeout, enable_debug_logs, color_locate, color_stock_ok, color_stock_low, color_stock_critical, created_at, updated_at, inspiration_seeds_applied, locate_color_by_stock, enable_controller_ping, controller_ping_interval_seconds, currency, dashboard_bin_hover FROM settings WHERE id = 1
 `
 
 func (q *Queries) GetSettings(ctx context.Context) (Setting, error) {
@@ -160,6 +160,7 @@ func (q *Queries) GetSettings(ctx context.Context) (Setting, error) {
 		&i.EnableControllerPing,
 		&i.ControllerPingIntervalSeconds,
 		&i.Currency,
+		&i.DashboardBinHover,
 	)
 	return i, err
 }
@@ -195,12 +196,12 @@ INSERT OR REPLACE INTO settings (
     id, require_auth_for_read, locate_timeout_seconds, enable_locate_timeout,
     enable_debug_logs, color_locate, color_stock_ok, color_stock_low, color_stock_critical,
     created_at, updated_at, inspiration_seeds_applied, locate_color_by_stock,
-    enable_controller_ping, controller_ping_interval_seconds, currency
+    enable_controller_ping, controller_ping_interval_seconds, currency, dashboard_bin_hover
 ) VALUES (
     1, ?, ?, ?,
     ?, ?, ?, ?, ?,
     ?, ?, ?, ?,
-    ?, ?, ?
+    ?, ?, ?, ?
 )
 `
 
@@ -220,6 +221,7 @@ type RestoreSettingsParams struct {
 	EnableControllerPing          sql.NullBool   `json:"enable_controller_ping"`
 	ControllerPingIntervalSeconds sql.NullInt64  `json:"controller_ping_interval_seconds"`
 	Currency                      string         `json:"currency"`
+	DashboardBinHover             bool           `json:"dashboard_bin_hover"`
 }
 
 func (q *Queries) RestoreSettings(ctx context.Context, arg RestoreSettingsParams) error {
@@ -239,6 +241,7 @@ func (q *Queries) RestoreSettings(ctx context.Context, arg RestoreSettingsParams
 		arg.EnableControllerPing,
 		arg.ControllerPingIntervalSeconds,
 		arg.Currency,
+		arg.DashboardBinHover,
 	)
 	return err
 }
@@ -282,6 +285,7 @@ SET
     enable_controller_ping = COALESCE(?6, enable_controller_ping),
     controller_ping_interval_seconds = COALESCE(?7, controller_ping_interval_seconds),
     currency = COALESCE(?8, currency),
+    dashboard_bin_hover = COALESCE(?9, dashboard_bin_hover),
     updated_at = CURRENT_TIMESTAMP
 WHERE id = 1
 `
@@ -295,6 +299,7 @@ type UpdateGeneralSettingsParams struct {
 	EnableControllerPing          sql.NullBool   `json:"enable_controller_ping"`
 	ControllerPingIntervalSeconds sql.NullInt64  `json:"controller_ping_interval_seconds"`
 	Currency                      sql.NullString `json:"currency"`
+	DashboardBinHover             sql.NullBool   `json:"dashboard_bin_hover"`
 }
 
 func (q *Queries) UpdateGeneralSettings(ctx context.Context, arg UpdateGeneralSettingsParams) error {
@@ -307,6 +312,7 @@ func (q *Queries) UpdateGeneralSettings(ctx context.Context, arg UpdateGeneralSe
 		arg.EnableControllerPing,
 		arg.ControllerPingIntervalSeconds,
 		arg.Currency,
+		arg.DashboardBinHover,
 	)
 	return err
 }

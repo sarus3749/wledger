@@ -684,3 +684,69 @@ func TestMigration009_CurrencySetting(t *testing.T) {
 		t.Fatalf("currency lost on unrelated update: %q", sett.Currency)
 	}
 }
+
+func TestMigration010_BinSpansAndHoverOption(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "mig010.db")
+	conn, err := db.Open(dbPath)
+	if err != nil {
+		t.Fatalf("Open failed: %v", err)
+	}
+	defer conn.Close()
+
+	goose.SetBaseFS(schema.Migrations)
+	if err := goose.SetDialect("sqlite3"); err != nil {
+		t.Fatalf("SetDialect failed: %v", err)
+	}
+	if err := goose.UpTo(conn, ".", 9); err != nil {
+		t.Fatalf("UpTo 9 failed: %v", err)
+	}
+	// Rows that exist before the migration must keep working.
+	for _, q := range []string{
+		`INSERT INTO settings (id, require_auth_for_read) VALUES (1, 1)`,
+		`INSERT INTO containers (id, name) VALUES (1, 'Rack')`,
+		`INSERT INTO bins (id, name, container_id, grid_x, grid_y) VALUES (1, 'A1', 1, 0, 0)`,
+	} {
+		if _, err := conn.Exec(q); err != nil {
+			t.Fatalf("seed %q: %v", q, err)
+		}
+	}
+	if err := goose.Up(conn, "."); err != nil {
+		t.Fatalf("Up to 010 failed: %v", err)
+	}
+
+	store := db.NewStore(conn)
+	ctx := context.Background()
+	bin, err := store.GetBin(ctx, 1)
+	if err != nil {
+		t.Fatalf("GetBin: %v", err)
+	}
+	if bin.ColSpan != 1 || bin.RowSpan != 1 {
+		t.Fatalf("existing bins must be one cell, got %dx%d", bin.ColSpan, bin.RowSpan)
+	}
+	if err := store.SetBinSpan(ctx, db.SetBinSpanParams{ColSpan: 3, RowSpan: 2, ID: 1}); err != nil {
+		t.Fatalf("SetBinSpan: %v", err)
+	}
+	if bin, _ = store.GetBin(ctx, 1); bin.ColSpan != 3 || bin.RowSpan != 2 {
+		t.Fatalf("spans not stored, got %dx%d", bin.ColSpan, bin.RowSpan)
+	}
+	sett, err := store.GetSettings(ctx)
+	if err != nil {
+		t.Fatalf("GetSettings: %v", err)
+	}
+	if sett.DashboardBinHover {
+		t.Fatal("the hover option is off by default")
+	}
+	if err := store.UpdateGeneralSettings(ctx, db.UpdateGeneralSettingsParams{DashboardBinHover: sql.NullBool{Bool: true, Valid: true}}); err != nil {
+		t.Fatalf("UpdateGeneralSettings: %v", err)
+	}
+	if sett, _ = store.GetSettings(ctx); !sett.DashboardBinHover {
+		t.Fatal("the hover option was not saved")
+	}
+	// Unrelated updates (NULL parameter) leave it alone.
+	if err := store.UpdateGeneralSettings(ctx, db.UpdateGeneralSettingsParams{}); err != nil {
+		t.Fatalf("UpdateGeneralSettings (empty): %v", err)
+	}
+	if sett, _ = store.GetSettings(ctx); !sett.DashboardBinHover {
+		t.Fatal("the hover option was reset by an unrelated update")
+	}
+}

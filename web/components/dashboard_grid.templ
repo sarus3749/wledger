@@ -3,6 +3,8 @@ package components
 import (
 	"fmt"
 	"sort"
+
+	"github.com/tuxedocurly/wledger/internal/i18n"
 )
 
 // DashboardBin represents a single cell on the dashboard
@@ -12,6 +14,19 @@ type DashboardBin struct {
 	GridX    int      `json:"grid_x"`
 	GridY    int      `json:"grid_y"`
 	Statuses []string `json:"statuses"` // "critical", "low", "ok", or empty
+	// ColSpan/RowSpan are the bin's visual size in grid cells (0 or 1 = one cell).
+	ColSpan int `json:"col_span"`
+	RowSpan int `json:"row_span"`
+	// Contents is what the bin holds, filled only when the hover option is enabled.
+	Contents []DashboardBinContent `json:"-"`
+}
+
+// DashboardBinContent is one part stored in a bin, shown in the hover popup.
+type DashboardBinContent struct {
+	PartID    int64
+	Name      string
+	ImagePath string
+	Quantity  int64
 }
 
 // DashboardController represents a controller and its grid of bins
@@ -30,6 +45,8 @@ type DashboardContainer struct {
 	ControllerOnline bool           `json:"controller_online"`
 	IsStandalone     bool           `json:"is_standalone"`
 	Bins             []DashboardBin `json:"bins"`
+	// ShowLayout draws the rack's drawer layout on the dashboard card (settings option).
+	ShowLayout bool `json:"-"`
 }
 
 type DashboardWall struct {
@@ -61,6 +78,18 @@ func (b DashboardBin) GetStatusKeys() []string {
 	return keys
 }
 
+// Spans returns the bin's column and row span, never below 1.
+func (b DashboardBin) Spans() (int, int) {
+	cs, rs := b.ColSpan, b.RowSpan
+	if cs < 1 {
+		cs = 1
+	}
+	if rs < 1 {
+		rs = 1
+	}
+	return cs, rs
+}
+
 // GetClass returns base utility classes for bins (colors are applied dynamically via GetStyle CSS variables).
 func (b DashboardBin) GetClass() string {
 	keys := b.GetStatusKeys()
@@ -75,7 +104,11 @@ func (b DashboardBin) GetClass() string {
 // GetStyle returns positioning plus custom-property stock health colors/gradients so Settings pickers take effect live.
 func (b DashboardBin) GetStyle() string {
 	keys := b.GetStatusKeys()
-	pos := fmt.Sprintf("grid-column: %d; grid-row: %d;", b.GridX+1, b.GridY+1)
+	cs, rs := b.Spans()
+	pos := fmt.Sprintf("grid-column: %d / span %d; grid-row: %d / span %d;", b.GridX+1, cs, b.GridY+1, rs)
+	// A cell is --bin-size (3rem unless a parent overrides it) and the grid gap 0.375rem; a
+	// spanning bin covers its cells and the gaps between them.
+	pos += fmt.Sprintf(" width: calc(var(--bin-size, 3rem) * %d + 0.375rem * %d); height: calc(var(--bin-size, 3rem) * %d + 0.375rem * %d);", cs, cs-1, rs, rs-1)
 
 	if len(keys) == 0 {
 		return pos
@@ -139,18 +172,7 @@ templ DashboardGrid(ctrl DashboardController) {
 									style="width: fit-content; min-width: 100%;"
 								>
 									for _, bin := range container.Bins {
-										<a
-											href={ templ.SafeURL(fmt.Sprintf("/parts?bin=%d", bin.ID)) }
-											class={ "w-12 h-12 rounded-md border flex items-center justify-center text-xs font-bold shadow-sm hover:scale-110 hover:shadow-md hover:z-10 hover:border-base-content/60 transition-all duration-200 cursor-pointer " + bin.GetClass() }
-											style={ bin.GetStyle() }
-											title={ bin.Name }
-										>
-											if len(bin.GetStatusKeys()) > 0 {
-												<span class="px-1.5 py-0.5 rounded bg-neutral/75 text-white text-[11px] font-bold leading-none shadow-sm">{ bin.Name }</span>
-											} else {
-												<span>{ bin.Name }</span>
-											}
-										</a>
+										@DashboardBinLink(bin, false)
 									}
 								</div>
 							</div>
@@ -168,4 +190,47 @@ templ DashboardGrid(ctrl DashboardController) {
 			</div>
 		</div>
 	}
+}
+
+
+// DashboardBinLink renders one drawer of a rack as a link to the bin's parts. When the
+// bin carries contents (hover option enabled) they are embedded for the hover popup.
+templ DashboardBinLink(bin DashboardBin, withContents bool) {
+	<a
+		href={ templ.SafeURL(fmt.Sprintf("/parts?bin=%d", bin.ID)) }
+		class={ "rounded-md border flex items-center justify-center text-xs font-bold shadow-sm hover:shadow-md hover:z-10 hover:border-base-content/60 transition-all duration-200 cursor-pointer " + bin.GetClass() }
+		style={ bin.GetStyle() }
+		title={ bin.Name }
+		if withContents {
+			data-bin-hover
+		}
+	>
+		if len(bin.GetStatusKeys()) > 0 {
+			<span class="px-1.5 py-0.5 rounded bg-neutral/75 text-white text-[11px] font-bold leading-none shadow-sm">{ bin.Name }</span>
+		} else {
+			<span>{ bin.Name }</span>
+		}
+		if withContents {
+			<template data-bin-contents>
+				<p class="mb-1 text-xs font-bold uppercase tracking-wider opacity-60">{ bin.Name }</p>
+				if len(bin.Contents) == 0 {
+					<p class="text-sm opacity-60">{ i18n.T(ctx, "EmptyDrawer") }</p>
+				} else {
+					<ul class="space-y-1">
+						for _, c := range bin.Contents {
+							<li class="flex items-center gap-2">
+								if c.ImagePath != "" {
+									<img src={ c.ImagePath } alt="" class="h-10 w-10 shrink-0 rounded bg-base-300 object-contain"/>
+								} else {
+									<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-base-300 text-lg opacity-40">📦</span>
+								}
+								<span class="min-w-0 flex-1 truncate text-sm" title={ c.Name }>{ c.Name }</span>
+								<span class="shrink-0 font-mono text-sm font-bold">×{ fmt.Sprintf("%d", c.Quantity) }</span>
+							</li>
+						}
+					</ul>
+				}
+			</template>
+		}
+	</a>
 }

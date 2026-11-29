@@ -35,6 +35,15 @@ templ DashboardContainerCard(container DashboardContainer) {
 					<span class="text-xs opacity-50 uppercase font-bold tracking-tighter">{ i18n.T(ctx, "TotalBins") }</span>
 				</div>
 			</div>
+			if container.ShowLayout && len(container.Bins) > 0 {
+				<div class="mt-3 overflow-x-auto rounded-lg border border-base-300 bg-base-200/50 p-3" @click.stop>
+					<div class="grid gap-1.5 mx-auto" style="width: fit-content; --bin-size: 2rem;" data-rack-layout>
+						for _, bin := range container.Bins {
+							@DashboardBinLink(bin, true)
+						}
+					</div>
+				</div>
+			}
 		</div>
 		<!-- Grid Preview Modal -->
 		<dialog id={ fmt.Sprintf("container_modal_%d", container.ID) } class="modal modal-bottom sm:modal-middle" @click.stop>
@@ -66,18 +75,7 @@ templ DashboardContainerCard(container DashboardContainer) {
 					<div class="overflow-auto flex-1 min-h-0 bg-base-200/50 rounded-xl border border-base-300 p-4 shadow-inner" tabindex="0">
 						<div class="grid gap-1.5 p-1 mx-auto" style="width: fit-content; min-width: 100%;">
 							for _, bin := range container.Bins {
-								<a
-									href={ templ.SafeURL(fmt.Sprintf("/parts?bin=%d", bin.ID)) }
-									class={ "w-12 h-12 rounded-md border flex items-center justify-center text-xs font-bold shadow-sm hover:scale-110 hover:shadow-md hover:z-10 hover:border-base-content/60 transition-all duration-200 cursor-pointer " + bin.GetClass() }
-									style={ bin.GetStyle() }
-									title={ bin.Name }
-								>
-									if len(bin.GetStatusKeys()) > 0 {
-										<span class="px-1.5 py-0.5 rounded bg-neutral/75 text-white text-[11px] font-bold leading-none shadow-sm">{ bin.Name }</span>
-									} else {
-										<span>{ bin.Name }</span>
-									}
-								</a>
+								@DashboardBinLink(bin, container.ShowLayout)
 							}
 						</div>
 					</div>

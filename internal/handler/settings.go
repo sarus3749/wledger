@@ -89,6 +89,14 @@ func (h *Handler) HandleSettingsUpdate(w http.ResponseWriter, r *http.Request) {
 		currencyCode = &c
 	}
 
+	// The settings page sends a marker with the checkbox so that other forms posting here
+	// (which have no such field) never switch the option off by omission.
+	var dashboardBinHover *bool
+	if r.Form.Has("dashboard_bin_hover_present") {
+		on := r.FormValue("dashboard_bin_hover") == "on"
+		dashboardBinHover = &on
+	}
+
 	colorLocate := r.FormValue("color_locate")
 	colorOk := r.FormValue("color_ok")
 	colorLow := r.FormValue("color_low")
@@ -108,6 +116,7 @@ func (h *Handler) HandleSettingsUpdate(w http.ResponseWriter, r *http.Request) {
 		EnableControllerPing:   enablePing,
 		ControllerPingInterval: pingInterval,
 		Currency:               currencyCode,
+		DashboardBinHover:      dashboardBinHover,
 	})
 
 	if errors.Is(err, settings.ErrInvalidCurrency) {

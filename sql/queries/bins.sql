@@ -2,8 +2,8 @@
 SELECT * FROM bins ORDER BY id;
 
 -- name: RestoreBin :exec
-INSERT INTO bins (id, name, container_id, led_index, width, grid_x, grid_y)
-VALUES (?, ?, ?, ?, ?, ?, ?);
+INSERT INTO bins (id, name, container_id, led_index, width, grid_x, grid_y, col_span, row_span)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 -- name: CreateBin :one
 INSERT INTO bins (name, container_id, led_index, width, grid_x, grid_y)
@@ -58,3 +58,20 @@ WHERE ct.ip_address = ? AND c.segment_id = ? AND b.led_index = ?;
 UPDATE bins
 SET led_index = NULL
 WHERE container_id = ?;
+
+-- name: SetBinSpan :exec
+UPDATE bins
+SET col_span = ?, row_span = ?
+WHERE id = ?;
+
+-- name: ListBinContents :many
+SELECT
+    pa.bin_id,
+    p.id AS part_id,
+    p.name AS part_name,
+    p.image_path,
+    pa.quantity
+FROM part_assignments pa
+JOIN parts p ON pa.part_id = p.id
+WHERE pa.bin_id IS NOT NULL AND pa.quantity > 0
+ORDER BY pa.bin_id, p.name;

@@ -84,7 +84,7 @@ func (q *Queries) DeleteBinsByContainer(ctx context.Context, containerID int64) 
 }
 
 const getAllBins = `-- name: GetAllBins :many
-SELECT id, name, container_id, led_index, width, grid_x, grid_y FROM bins ORDER BY id
+SELECT id, name, container_id, led_index, width, grid_x, grid_y, col_span, row_span FROM bins ORDER BY id
 `
 
 func (q *Queries) GetAllBins(ctx context.Context) ([]Bin, error) {
@@ -104,6 +104,8 @@ func (q *Queries) GetAllBins(ctx context.Context) ([]Bin, error) {
 			&i.Width,
 			&i.GridX,
 			&i.GridY,
+			&i.ColSpan,
+			&i.RowSpan,
 		); err != nil {
 			return nil, err
 		}
@@ -119,7 +121,7 @@ func (q *Queries) GetAllBins(ctx context.Context) ([]Bin, error) {
 }
 
 const getBin = `-- name: GetBin :one
-SELECT id, name, container_id, led_index, width, grid_x, grid_y FROM bins WHERE id = ?
+SELECT id, name, container_id, led_index, width, grid_x, grid_y, col_span, row_span FROM bins WHERE id = ?
 `
 
 func (q *Queries) GetBin(ctx context.Context, id int64) (Bin, error) {
@@ -133,6 +135,8 @@ func (q *Queries) GetBin(ctx context.Context, id int64) (Bin, error) {
 		&i.Width,
 		&i.GridX,
 		&i.GridY,
+		&i.ColSpan,
+		&i.RowSpan,
 	)
 	return i, err
 }
@@ -159,7 +163,7 @@ func (q *Queries) GetBinByLocation(ctx context.Context, arg GetBinByLocationPara
 }
 
 const getBinsByContainer = `-- name: GetBinsByContainer :many
-SELECT id, name, container_id, led_index, width, grid_x, grid_y FROM bins 
+SELECT id, name, container_id, led_index, width, grid_x, grid_y, col_span, row_span FROM bins 
 WHERE container_id = ? 
 ORDER BY led_index ASC
 `
@@ -181,6 +185,58 @@ func (q *Queries) GetBinsByContainer(ctx context.Context, containerID int64) ([]
 			&i.Width,
 			&i.GridX,
 			&i.GridY,
+			&i.ColSpan,
+			&i.RowSpan,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listBinContents = `-- name: ListBinContents :many
+SELECT
+    pa.bin_id,
+    p.id AS part_id,
+    p.name AS part_name,
+    p.image_path,
+    pa.quantity
+FROM part_assignments pa
+JOIN parts p ON pa.part_id = p.id
+WHERE pa.bin_id IS NOT NULL AND pa.quantity > 0
+ORDER BY pa.bin_id, p.name
+`
+
+type ListBinContentsRow struct {
+	BinID     sql.NullInt64  `json:"bin_id"`
+	PartID    int64          `json:"part_id"`
+	PartName  string         `json:"part_name"`
+	ImagePath sql.NullString `json:"image_path"`
+	Quantity  int64          `json:"quantity"`
+}
+
+func (q *Queries) ListBinContents(ctx context.Context) ([]ListBinContentsRow, error) {
+	rows, err := q.db.QueryContext(ctx, listBinContents)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListBinContentsRow
+	for rows.Next() {
+		var i ListBinContentsRow
+		if err := rows.Scan(
+			&i.BinID,
+			&i.PartID,
+			&i.PartName,
+			&i.ImagePath,
+			&i.Quantity,
 		); err != nil {
 			return nil, err
 		}
@@ -196,8 +252,8 @@ func (q *Queries) GetBinsByContainer(ctx context.Context, containerID int64) ([]
 }
 
 const restoreBin = `-- name: RestoreBin :exec
-INSERT INTO bins (id, name, container_id, led_index, width, grid_x, grid_y)
-VALUES (?, ?, ?, ?, ?, ?, ?)
+INSERT INTO bins (id, name, container_id, led_index, width, grid_x, grid_y, col_span, row_span)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 `
 
 type RestoreBinParams struct {
@@ -208,6 +264,8 @@ type RestoreBinParams struct {
 	Width       sql.NullInt64 `json:"width"`
 	GridX       sql.NullInt64 `json:"grid_x"`
 	GridY       sql.NullInt64 `json:"grid_y"`
+	ColSpan     int64         `json:"col_span"`
+	RowSpan     int64         `json:"row_span"`
 }
 
 func (q *Queries) RestoreBin(ctx context.Context, arg RestoreBinParams) error {
@@ -219,7 +277,26 @@ func (q *Queries) RestoreBin(ctx context.Context, arg RestoreBinParams) error {
 		arg.Width,
 		arg.GridX,
 		arg.GridY,
+		arg.ColSpan,
+		arg.RowSpan,
 	)
+	return err
+}
+
+const setBinSpan = `-- name: SetBinSpan :exec
+UPDATE bins
+SET col_span = ?, row_span = ?
+WHERE id = ?
+`
+
+type SetBinSpanParams struct {
+	ColSpan int64 `json:"col_span"`
+	RowSpan int64 `json:"row_span"`
+	ID      int64 `json:"id"`
+}
+
+func (q *Queries) SetBinSpan(ctx context.Context, arg SetBinSpanParams) error {
+	_, err := q.db.ExecContext(ctx, setBinSpan, arg.ColSpan, arg.RowSpan, arg.ID)
 	return err
 }
 

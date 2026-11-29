@@ -54,6 +54,8 @@ type UpdateSettingsParams struct {
 	ControllerPingInterval *int
 	// Currency is an ISO 4217 code from the currency package; nil leaves it unchanged.
 	Currency *string
+	// DashboardBinHover turns the contents popup on dashboard drawers on or off; nil leaves it unchanged.
+	DashboardBinHover *bool
 	ColorLocate            string
 	ColorOk                string
 	ColorLow               string
@@ -83,6 +85,11 @@ func (s *service) UpdateSettings(ctx context.Context, params UpdateSettingsParam
 		currencyParam = sql.NullString{String: code, Valid: true}
 	}
 
+	var hoverParam sql.NullBool
+	if params.DashboardBinHover != nil {
+		hoverParam = sql.NullBool{Bool: *params.DashboardBinHover, Valid: true}
+	}
+
 	// Fetch current for diffing
 	current, _ := s.store.GetSettings(ctx)
 
@@ -104,6 +111,7 @@ func (s *service) UpdateSettings(ctx context.Context, params UpdateSettingsParam
 			EnableControllerPing:          enablePingParam,
 			ControllerPingIntervalSeconds: pingIntervalParam,
 			Currency:                      currencyParam,
+			DashboardBinHover:             hoverParam,
 		})
 		if err != nil {
 			return err
@@ -147,6 +155,10 @@ func (s *service) UpdateSettings(ctx context.Context, params UpdateSettingsParam
 		if params.ControllerPingInterval != nil && int(current.ControllerPingIntervalSeconds.Int64) != *params.ControllerPingInterval {
 			oldDiff["controller_ping_interval"] = current.ControllerPingIntervalSeconds.Int64
 			newDiff["controller_ping_interval"] = *params.ControllerPingInterval
+		}
+		if hoverParam.Valid && current.DashboardBinHover != hoverParam.Bool {
+			oldDiff["dashboard_bin_hover"] = current.DashboardBinHover
+			newDiff["dashboard_bin_hover"] = hoverParam.Bool
 		}
 		if currencyParam.Valid && current.Currency != currencyParam.String {
 			oldDiff["currency"] = current.Currency

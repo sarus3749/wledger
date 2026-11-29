@@ -1439,6 +1439,8 @@ func binToResponse(b db.Bin) BinResponse {
 		ID:          b.ID,
 		Name:        b.Name,
 		ContainerID: b.ContainerID,
+		ColSpan:     maxInt64(b.ColSpan, 1),
+		RowSpan:     maxInt64(b.RowSpan, 1),
 	}
 	if b.LedIndex.Valid {
 		v := b.LedIndex.Int64
@@ -1589,4 +1591,11 @@ func validateLinkURL(raw string) (string, error) {
 		return "", errors.New("link url must use http or https with a valid host")
 	}
 	return raw, nil
+}
+
+func maxInt64(a, b int64) int64 {
+	if a > b {
+		return a
+	}
+	return b
 }

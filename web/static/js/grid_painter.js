@@ -51,6 +51,8 @@ document.addEventListener('alpine:init', () => {
                 this.cells[key] = {
                     led_index: led,
                     width: width,
+                    col_span: Math.max(1, Number(b.col_span) || 1),
+                    row_span: Math.max(1, Number(b.row_span) || 1),
                     name: b.name || this.generateName(cIdx, pos.secIdx, pos.x, pos.y)
                 };
             });
@@ -313,6 +315,74 @@ document.addEventListener('alpine:init', () => {
             return this.cells[key] ? this.cells[key].name : '';
         },
 
+        // ---- visual size (colspan / rowspan) ---------------------------------
+        getCellSpan(cIdx, secIdx, x, y) {
+            const cell = this.cells[this.cellKey(cIdx, secIdx, x, y)];
+            return {
+                cs: Math.max(1, Number(cell && cell.col_span) || 1),
+                rs: Math.max(1, Number(cell && cell.row_span) || 1)
+            };
+        },
+
+        // A cell is covered when another bin of the same section spans over it.
+        isCovered(cIdx, secIdx, x, y) {
+            for (const key of Object.keys(this.cells)) {
+                const p = this.parseCellKey(key);
+                if (!p || p.cIdx !== cIdx || p.secIdx !== secIdx || (p.x === x && p.y === y)) continue;
+                const cell = this.cells[key];
+                const cs = Math.max(1, Number(cell.col_span) || 1);
+                const rs = Math.max(1, Number(cell.row_span) || 1);
+                if (cs === 1 && rs === 1) continue;
+                if (x >= p.x && x < p.x + cs && y >= p.y && y < p.y + rs) return true;
+            }
+            return false;
+        },
+
+        cellStyle(cIdx, secIdx, x, y) {
+            const { cs, rs } = this.getCellSpan(cIdx, secIdx, x, y);
+            // 2.5rem cells with a 0.375rem gap: a spanning bin also covers the gaps it crosses.
+            return `grid-column: ${x + 1} / span ${cs}; grid-row: ${y + 1} / span ${rs}; height: calc(2.5rem * ${rs} + 0.375rem * ${rs - 1});`;
+        },
+
+        // Sets the selected bin's column or row span, refusing sizes that leave the grid
+        // or would cover another bin (the covered bin would otherwise disappear with its stock).
+        setSpan(dimension, rawValue) {
+            const cell = this.selectedCell;
+            if (!cell || !this.selectedCellKey) return;
+            const key = this.parseCellKey(this.selectedCellKey);
+            const section = this.getRenderSections(key.cIdx)[key.secIdx];
+            if (!section) return;
+            const horizontal = dimension === 'col';
+            const requested = Math.max(1, Math.floor(Number(rawValue) || 1));
+            const limit = horizontal ? section.cols - key.x : section.rows - key.y;
+            const next = Math.min(requested, limit);
+            const cs = horizontal ? next : Math.max(1, Number(cell.col_span) || 1);
+            const rs = horizontal ? Math.max(1, Number(cell.row_span) || 1) : next;
+
+            for (let dy = 0; dy < rs; dy++) {
+                for (let dx = 0; dx < cs; dx++) {
+                    if (dx === 0 && dy === 0) continue;
+                    const tx = key.x + dx;
+                    const ty = key.y + dy;
+                    const blocked = this.cells[this.cellKey(key.cIdx, key.secIdx, tx, ty)] || this.isCovered(key.cIdx, key.secIdx, tx, ty);
+                    if (blocked) {
+                        if (window.showToast) window.showToast(this.spanBlockedMessage(), 'alert-warning');
+                        return;
+                    }
+                }
+            }
+            if (next !== requested && window.showToast) window.showToast(this.spanLimitMessage(), 'alert-info');
+            if (horizontal) cell.col_span = next; else cell.row_span = next;
+        },
+
+        spanBlockedMessage() {
+            return (document.getElementById('grid-painter-messages') || { dataset: {} }).dataset.spanBlocked || 'That size would cover another bin. Remove that bin first.';
+        },
+
+        spanLimitMessage() {
+            return (document.getElementById('grid-painter-messages') || { dataset: {} }).dataset.spanLimit || 'A bin cannot extend past the edge of the grid.';
+        },
+
         clickCell(cIdx, secIdx, x, y) {
             if (!this.canEdit) return;
             this.selectedContainerIndex = cIdx;
@@ -338,6 +408,8 @@ document.addEventListener('alpine:init', () => {
             this.cells[key] = {
                 led_index: nextIndex,
                 width: width,
+                col_span: 1,
+                row_span: 1,
                 name: name
             };
             this.selectedCellKey = key;
@@ -460,6 +532,8 @@ document.addEventListener('alpine:init', () => {
                             this.cells[key] = {
                                 led_index: null,
                                 width: 1,
+                                col_span: 1,
+                                row_span: 1,
                                 name: this.generateName(cIdx, secIdx, x, y)
                             };
                         }
@@ -488,6 +562,8 @@ document.addEventListener('alpine:init', () => {
                         this.cells[key] = {
                             led_index: mode === 'standalone' ? null : ledCounter,
                             width: binWidth,
+                            col_span: 1,
+                            row_span: 1,
                             name: this.generateName(cIdx, secIdx, visualX, visualY)
                         };
                         ledCounter += binWidth;
@@ -558,6 +634,8 @@ document.addEventListener('alpine:init', () => {
                                 y: y + globalYOffset,
                                 led_index: ledIndex,
                                 width: isXY ? 1 : Math.max(1, Number(cell.width) || 1),
+                                col_span: isXY ? 1 : Math.max(1, Number(cell.col_span) || 1),
+                                row_span: isXY ? 1 : Math.max(1, Number(cell.row_span) || 1),
                                 name: cell.name
                             });
                         }

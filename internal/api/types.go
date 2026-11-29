@@ -245,6 +245,9 @@ type BinResponse struct {
 	Width       *int64 `json:"width,omitempty"`
 	GridX       *int64 `json:"grid_x,omitempty"`
 	GridY       *int64 `json:"grid_y,omitempty"`
+	// ColSpan/RowSpan are the bin's visual size in grid cells (1 = one cell).
+	ColSpan int64 `json:"col_span"`
+	RowSpan int64 `json:"row_span"`
 }
 
 // ContainerSectionPayload describes one rectangular section of a compound container.

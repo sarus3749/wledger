@@ -1135,5 +1135,44 @@
   },
   "CameraUnavailable": {
     "other": "La fotocamera non è disponibile. Controlla il permesso del browser e che la pagina usi HTTPS."
+  },
+  "DashboardRacks": {
+    "other": "Rack della dashboard"
+  },
+  "DashboardBinHover": {
+    "other": "Mostra i rack con lo schema dei cassetti"
+  },
+  "DashboardBinHoverHelp": {
+    "other": "Disegna i cassetti di ogni rack nella dashboard, nelle loro dimensioni reali. Passando sopra un cassetto si elencano i suoi articoli con immagini e quantità."
+  },
+  "EmptyDrawer": {
+    "other": "Questo cassetto è vuoto."
+  },
+  "BinColumnSpan": {
+    "other": "Larghezza (colonne)"
+  },
+  "BinRowSpan": {
+    "other": "Altezza (righe)"
+  },
+  "BinSpanBlocked": {
+    "other": "Questa dimensione coprirebbe un altro cassetto. Rimuovi prima quel cassetto."
+  },
+  "BinSpanLimit": {
+    "other": "Un cassetto non può superare il bordo della griglia."
+  },
+  "AddExistingPart": {
+    "other": "Aggiungi articolo esistente"
+  },
+  "AddExistingPartHint": {
+    "other": "Cerca nel tuo inventario, scegli una quantità e aggiungila a questo cassetto."
+  },
+  "AlreadyInThisBin": {
+    "other": "Già in questo cassetto"
+  },
+  "Add": {
+    "other": "Aggiungi"
+  },
+  "Quantity": {
+    "other": "Quantità"
   }
 }

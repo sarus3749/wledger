@@ -142,6 +142,7 @@ type Querier interface {
 	ListAllTags(ctx context.Context) ([]Tag, error)
 	ListAssignmentsWithBins(ctx context.Context) ([]ListAssignmentsWithBinsRow, error)
 	ListAuditLogs(ctx context.Context, arg ListAuditLogsParams) ([]ListAuditLogsRow, error)
+	ListBinContents(ctx context.Context) ([]ListBinContentsRow, error)
 	ListParts(ctx context.Context, arg ListPartsParams) ([]ListPartsRow, error)
 	ListProjectBOMItems(ctx context.Context, projectID int64) ([]ListProjectBOMItemsRow, error)
 	ListProjects(ctx context.Context) ([]ListProjectsRow, error)
@@ -171,6 +172,7 @@ type Querier interface {
 	RestoreWall(ctx context.Context, arg RestoreWallParams) error
 	RestoreWallCard(ctx context.Context, arg RestoreWallCardParams) error
 	SearchParts(ctx context.Context, arg SearchPartsParams) ([]SearchPartsRow, error)
+	SetBinSpan(ctx context.Context, arg SetBinSpanParams) error
 	SetFlag(ctx context.Context, arg SetFlagParams) error
 	SetPasswordResetFlag(ctx context.Context, arg SetPasswordResetFlagParams) error
 	UpdateAPITokenLastUsed(ctx context.Context, id int64) error
