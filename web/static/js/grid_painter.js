@@ -330,8 +330,10 @@ document.addEventListener('alpine:init', () => {
         },
 
         // A cell is covered when another bin of the same section spans over it.
-        isCovered(cIdx, secIdx, x, y) {
+        // `ignoreKey` excludes one bin (the one being resized) from the check.
+        isCovered(cIdx, secIdx, x, y, ignoreKey) {
             for (const key of Object.keys(this.cells)) {
+                if (key === ignoreKey) continue;
                 const p = this.parseCellKey(key);
                 if (!p || p.cIdx !== cIdx || p.secIdx !== secIdx || (p.x === x && p.y === y)) continue;
                 const cell = this.cells[key];
@@ -370,7 +372,7 @@ document.addEventListener('alpine:init', () => {
                     if (dx === 0 && dy === 0) continue;
                     const tx = key.x + dx;
                     const ty = key.y + dy;
-                    const blocked = this.cells[this.cellKey(key.cIdx, key.secIdx, tx, ty)] || this.isCovered(key.cIdx, key.secIdx, tx, ty);
+                    const blocked = this.cells[this.cellKey(key.cIdx, key.secIdx, tx, ty)] || this.isCovered(key.cIdx, key.secIdx, tx, ty, this.selectedCellKey);
                     if (blocked) {
                         if (window.showToast) window.showToast(this.spanBlockedMessage(), 'alert-warning');
                         return;

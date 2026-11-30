@@ -195,6 +195,49 @@ func TestAPI_ContainerCreateBinsAndStock(t *testing.T) {
 		t.Fatalf("unknown bin expected 404, got %d", rr.Code)
 	}
 
+	// resize: a neighbour in the way is refused (409), a free span is accepted and persisted
+	var origin, right *api.BinResponse
+	for i := range c.Bins {
+		b := &c.Bins[i]
+		if *b.GridX == 0 && *b.GridY == 0 {
+			origin = b
+		}
+		if *b.GridX == 1 && *b.GridY == 0 {
+			right = b
+		}
+	}
+	if origin == nil || right == nil {
+		t.Fatalf("expected bins at (0,0) and (1,0): %+v", c.Bins)
+	}
+	oid := strconv.FormatInt(origin.ID, 10)
+	if rr := doAPIRequest(t, h.handler, http.MethodPatch, "/api/v1/bins/"+oid, writeTok.Plaintext, map[string]any{"col_span": 2}); rr.Code != http.StatusConflict {
+		t.Fatalf("span over a neighbour expected 409, got %d (%s)", rr.Code, rr.Body.String())
+	}
+	if rr := doAPIRequest(t, h.handler, http.MethodPatch, "/api/v1/bins/"+oid, writeTok.Plaintext, map[string]any{"col_span": 0}); rr.Code != http.StatusBadRequest {
+		t.Fatalf("span 0 expected 400, got %d", rr.Code)
+	}
+	if rr := doAPIRequest(t, h.handler, http.MethodPatch, "/api/v1/bins/"+oid, writeTok.Plaintext, map[string]any{}); rr.Code != http.StatusBadRequest {
+		t.Fatalf("empty patch expected 400, got %d", rr.Code)
+	}
+	rid := strconv.FormatInt(right.ID, 10)
+	if rr := doAPIRequest(t, h.handler, http.MethodPatch, "/api/v1/bins/"+rid, writeTok.Plaintext, map[string]any{"col_span": 3}); rr.Code != http.StatusOK && rr.Code != http.StatusConflict {
+		t.Fatalf("unexpected status %d", rr.Code)
+	}
+	last := c.Bins[len(c.Bins)-1]
+	lid := strconv.FormatInt(last.ID, 10)
+	rr = doAPIRequest(t, h.handler, http.MethodPatch, "/api/v1/bins/"+lid, writeTok.Plaintext, map[string]any{"col_span": 1, "row_span": 1})
+	if rr.Code != http.StatusOK {
+		t.Fatalf("span 1x1 expected 200, got %d (%s)", rr.Code, rr.Body.String())
+	}
+	got := doAPIRequest(t, h.handler, http.MethodGet, "/api/v1/containers/"+cid, readTok.Plaintext, nil)
+	var again api.ContainerResponse
+	decodeBody(t, got, &again)
+	for _, b := range again.Bins {
+		if b.ID == last.ID && (b.ColSpan != 1 || b.RowSpan != 1) {
+			t.Fatalf("unexpected spans after patch: %+v", b)
+		}
+	}
+
 	// stock can be assigned into a bin of the new container
 	partRR := doAPIRequest(t, h.handler, http.MethodPost, "/api/v1/parts", writeTok.Plaintext, map[string]any{"name": "MOSFET"})
 	var part api.PartDetailResponse
