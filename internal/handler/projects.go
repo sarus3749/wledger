@@ -2,7 +2,6 @@ package handler
 
 import (
 	"bytes"
-	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -12,7 +11,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/tuxedocurly/wledger/internal/auth"
-	"github.com/tuxedocurly/wledger/internal/db"
+	"github.com/tuxedocurly/wledger/internal/images"
+	"github.com/tuxedocurly/wledger/internal/parts"
 	"github.com/tuxedocurly/wledger/internal/projects"
 	"github.com/tuxedocurly/wledger/web/components"
 	"github.com/tuxedocurly/wledger/web/pages"
@@ -71,20 +71,6 @@ func parseOptionalInt64(raw string) (*int64, error) {
 		return nil, fmt.Errorf("invalid integer ID %q", raw)
 	}
 	return &val, nil
-}
-
-func (h *Handler) loadPartsForSelect(ctx context.Context, user auth.User) []db.Part {
-	if !user.CanWrite() || h.Queries == nil {
-		return nil
-	}
-	allParts, err := h.Queries.GetAllParts(ctx)
-	if err != nil {
-		if h.Logger != nil {
-			h.Logger.Warn("failed to fetch parts for BOM dropdown", "err", err)
-		}
-		return nil
-	}
-	return allParts
 }
 
 func toProjectDetailView(d projects.ProjectDetail) pages.ProjectDetailView {
@@ -239,11 +225,10 @@ func (h *Handler) HandleProjectDetail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	view := toProjectDetailView(detail)
-	allParts := h.loadPartsForSelect(r.Context(), user)
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if isHTMXRequest(r) && r.Header.Get("HX-Target") == "project-detail-shell" {
-		if err := pages.ProjectDetailContent(user, view, allParts, builtBoards).Render(r.Context(), w); err != nil {
+		if err := pages.ProjectDetailContent(user, view, builtBoards).Render(r.Context(), w); err != nil {
 			if h.Logger != nil {
 				h.Logger.Error("failed to render project detail partial", "err", err)
 			}
@@ -251,7 +236,7 @@ func (h *Handler) HandleProjectDetail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := pages.ProjectDetail(user, view, allParts, builtBoards).Render(r.Context(), w); err != nil {
+	if err := pages.ProjectDetail(user, view, builtBoards).Render(r.Context(), w); err != nil {
 		if h.Logger != nil {
 			h.Logger.Error("failed to render project detail page", "err", err)
 		}
@@ -652,9 +637,8 @@ func (h *Handler) HandleProjectBuild(w http.ResponseWriter, r *http.Request) {
 			h.respondProjectError(w, r, err, "Build completed, but failed to refresh view", http.StatusInternalServerError)
 			return
 		}
-		allParts := h.loadPartsForSelect(r.Context(), user)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_ = pages.ProjectDetailContent(user, toProjectDetailView(detail), allParts, boardCount).Render(r.Context(), w)
+		_ = pages.ProjectDetailContent(user, toProjectDetailView(detail), boardCount).Render(r.Context(), w)
 		_ = components.Toast(components.ToastProps{
 			Message: fmt.Sprintf("Built %d board(s) and deducted inventory stock.", boardCount),
 			Type:    components.ToastSuccess,
@@ -663,4 +647,33 @@ func (h *Handler) HandleProjectBuild(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.Redirect(w, r, fmt.Sprintf("/projects/%d?boards=%d&built=%d", projectID, boardCount, boardCount), http.StatusSeeOther)
+}
+
+// GET /projects/part-picker?q=&page=
+// Searchable, paged list of inventory parts for linking a BOM line (all parts, including
+// those out of stock: a BOM may need what is not on the shelf yet).
+func (h *Handler) HandleBOMPartPicker(w http.ResponseWriter, r *http.Request) {
+	q := strings.TrimSpace(r.URL.Query().Get("q"))
+	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+	if page < 1 {
+		page = 1
+	}
+	views, err := h.Parts.ListPartsFiltered(r.Context(), parts.ListPartsFilter{Search: q, Page: page})
+	if err != nil {
+		h.UIError.Respond(w, r, err, "Failed to search parts", http.StatusInternalServerError)
+		return
+	}
+	items := make([]components.BOMPartPickerItem, 0, len(views))
+	for _, v := range views {
+		item := components.BOMPartPickerItem{ID: v.ID, Name: v.Name, TotalStock: v.TotalStock}
+		if v.PartNumber.Valid {
+			item.PartNumber = v.PartNumber.String
+		}
+		if v.ImagePath.Valid {
+			item.ImagePath = images.ThumbURL(v.ImagePath.String)
+		}
+		items = append(items, item)
+	}
+	// A full page means there may be more.
+	components.BOMPartPickerResults(items, q, page, len(views) >= parts.PageSize).Render(r.Context(), w)
 }

@@ -231,6 +231,7 @@ func NewWithOptions(ctx context.Context, mw *middleware.Manager, sessionManager 
 				r.Post("/projects", h.HandleProjectCreate)
 				r.Post("/projects/{id}/update", h.HandleProjectUpdate)
 				r.Post("/projects/{id}/delete", h.HandleProjectDelete)
+				r.Get("/projects/part-picker", h.HandleBOMPartPicker)
 				r.Post("/projects/{id}/bom", h.HandleProjectBOMAdd)
 				r.With(middleware.MaxBodyBytes(config.MaxUploadSizeImport)).Post("/projects/{id}/bom/import", h.HandleProjectBOMImport)
 				r.Post("/projects/{id}/bom/{itemID}/link", h.HandleProjectBOMLink)

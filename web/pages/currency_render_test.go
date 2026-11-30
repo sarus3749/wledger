@@ -96,3 +96,26 @@ func TestSettingsPage_TabsPerRole(t *testing.T) {
 		t.Error("a non-admin still gets the account panel")
 	}
 }
+
+func TestProjectDetail_BOMUsesPartChooserInsteadOfSelect(t *testing.T) {
+	admin := auth.User{ID: 1, Email: "a@test.com", Role: "admin"}
+	pid := int64(7)
+	view := ProjectDetailView{
+		Project: db.Project{ID: 3, Name: "Board"},
+		Items:   []ProjectBOMItemView{{ID: 5, Designator: "R1", PartID: &pid, PartName: "Resistor 10k", IsLinked: true}},
+	}
+	var buf bytes.Buffer
+	if err := ProjectDetail(admin, view, 0).Render(renderCtx(t, "USD"), &buf); err != nil {
+		t.Fatalf("render project detail: %v", err)
+	}
+	html := buf.String()
+	if strings.Contains(html, `<select name="part_id"`) {
+		t.Error("the BOM part must no longer be picked from one giant <select>")
+	}
+	if strings.Count(html, "data-bom-part-chooser") != 2 {
+		t.Errorf("both the add modal and the link modal use the chooser, got %d", strings.Count(html, "data-bom-part-chooser"))
+	}
+	if !strings.Contains(html, `hx-get="/projects/part-picker"`) || !strings.Contains(html, "Resistor 10k") {
+		t.Error("the chooser must search through /projects/part-picker and show the linked part")
+	}
+}

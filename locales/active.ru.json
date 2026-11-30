@@ -1351,5 +1351,14 @@
   },
   "SettingsTabBackup": {
     "other": "Резервная копия"
+  },
+  "BrowseInventory": {
+    "other": "Просмотреть склад"
+  },
+  "UnlinkedMatchLater": {
+    "other": "Не связано (сопоставить позже)"
+  },
+  "LoadMore": {
+    "other": "Загрузить ещё"
   }
 }

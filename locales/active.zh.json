@@ -1351,5 +1351,14 @@
   },
   "SettingsTabBackup": {
     "other": "备份"
+  },
+  "BrowseInventory": {
+    "other": "浏览库存"
+  },
+  "UnlinkedMatchLater": {
+    "other": "未关联（稍后匹配）"
+  },
+  "LoadMore": {
+    "other": "加载更多"
   }
 }

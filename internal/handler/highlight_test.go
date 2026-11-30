@@ -191,3 +191,48 @@ func TestSettingsUpdate_RedirectReopensTheSavedTab(t *testing.T) {
 		}
 	}
 }
+
+func TestBOMPartPicker_SearchPagingAndStock(t *testing.T) {
+	f := setupStockCount(t)
+	ctx := context.Background()
+	for i := 0; i < 25; i++ {
+		if _, err := f.h.Queries.CreatePart(ctx, db.CreatePartParams{Name: fmt.Sprintf("Widget %02d", i)}); err != nil {
+			t.Fatalf("create part: %v", err)
+		}
+	}
+	get := func(target string) string {
+		rr := httptest.NewRecorder()
+		f.h.HandleBOMPartPicker(rr, httptest.NewRequest(http.MethodGet, target, nil))
+		if rr.Code != http.StatusOK {
+			t.Fatalf("%s: %d %s", target, rr.Code, rr.Body.String())
+		}
+		return rr.Body.String()
+	}
+
+	page1 := get("/projects/part-picker?page=1")
+	if strings.Count(page1, "data-bom-part=") != 20 || !strings.Contains(page1, "data-bom-more") || !strings.Contains(page1, "page=2") {
+		t.Errorf("page 1 must list 20 parts and offer the next page (rows=%d)", strings.Count(page1, "data-bom-part="))
+	}
+	page2 := get("/projects/part-picker?page=2")
+	if strings.Contains(page2, "data-bom-more") {
+		t.Error("the last page must not offer more")
+	}
+	if rows := strings.Count(page2, "data-bom-part="); rows == 0 || rows >= 20 {
+		t.Errorf("page 2 must hold the remaining parts, got %d", rows)
+	}
+	// Parts with no stock stay selectable (a BOM can need what is not on the shelf), and the
+	// fixture's stocked parts show their quantity.
+	if !strings.Contains(page1+page2, "Widget 00") || !strings.Contains(page1+page2, "Resistor") {
+		t.Error("out-of-stock and stocked parts must both be offered")
+	}
+	// Selecting a row fills the hidden part_id of the chooser.
+	if !strings.Contains(page1, `data-part-name="Widget 00"`) || !strings.Contains(page1, "dataset.partId") {
+		t.Error("each row must carry its id and name for the chooser")
+	}
+	if got := get("/projects/part-picker?q=Capacitor"); strings.Count(got, "data-bom-part=") != 1 || !strings.Contains(got, "Capacitor") {
+		t.Errorf("search must narrow the list to the matching part")
+	}
+	if got := get("/projects/part-picker?q=zzzznomatch"); !strings.Contains(got, "No") && strings.Count(got, "data-bom-part=") != 0 {
+		t.Errorf("an empty search must show the empty message")
+	}
+}

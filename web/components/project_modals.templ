@@ -93,7 +93,7 @@ templ EditProjectModal(project db.Project) {
 	}
 }
 
-templ AddBOMItemModal(projectID int64, allParts []db.Part) {
+templ AddBOMItemModal(projectID int64) {
 	@Modal(ModalProps{ID: "add-bom-item-modal", Title: "Add BOM Line Item"}) {
 		<form action={ templ.SafeURL(fmt.Sprintf("/projects/%d/bom", projectID)) } method="POST" class="space-y-4">
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -114,17 +114,7 @@ templ AddBOMItemModal(projectID int64, allParts []db.Part) {
 				<label class="label">
 					<span class="label-text font-semibold">Link Inventory Part (Optional)</span>
 				</label>
-				<select name="part_id" class="select select-bordered w-full">
-					<option value="">-- Unlinked / Match Later --</option>
-					for _, p := range allParts {
-						<option value={ fmt.Sprintf("%d", p.ID) }>
-							{ p.Name }
-							if p.PartNumber.Valid && p.PartNumber.String != "" {
-								({ p.PartNumber.String })
-							}
-						</option>
-					}
-				</select>
+				@BOMPartChooser(0, "")
 			</div>
 			<div class="form-control">
 				<label class="label">
@@ -230,7 +220,7 @@ templ ProjectBOMImportResult(projectID int64, importedCount, matchedCount, unmat
 	}
 }
 
-templ LinkBOMPartModal(projectID, itemID int64, currentPartID *int64, designator, mpn, description string, allParts []db.Part) {
+templ LinkBOMPartModal(projectID, itemID int64, currentPartID *int64, currentPartName, designator, mpn, description string) {
 	@Modal(ModalProps{ID: fmt.Sprintf("link-bom-modal-%d", itemID), Title: "Link BOM Item to Inventory Part"}) {
 		<form action={ templ.SafeURL(fmt.Sprintf("/projects/%d/bom/%d/link", projectID, itemID)) } method="POST" class="space-y-4">
 			<div class="text-sm bg-base-200 p-3 rounded-lg space-y-1">
@@ -246,17 +236,7 @@ templ LinkBOMPartModal(projectID, itemID int64, currentPartID *int64, designator
 				<label class="label">
 					<span class="label-text font-semibold">Inventory Part</span>
 				</label>
-				<select name="part_id" class="select select-bordered w-full">
-					<option value="">-- Unlinked --</option>
-					for _, p := range allParts {
-						<option value={ fmt.Sprintf("%d", p.ID) } selected?={ currentPartID != nil && *currentPartID == p.ID }>
-							{ p.Name }
-							if p.PartNumber.Valid && p.PartNumber.String != "" {
-								({ p.PartNumber.String })
-							}
-						</option>
-					}
-				</select>
+				@BOMPartChooser(partIDOrZero(currentPartID), currentPartName)
 			</div>
 			<div class="modal-action">
 				<button type="button" class="btn" onclick={ templ.ComponentScript{Call: fmt.Sprintf("document.getElementById('link-bom-modal-%d').close()", itemID)} }>{ i18n.T(ctx, "Cancel") }</button>
@@ -264,4 +244,11 @@ templ LinkBOMPartModal(projectID, itemID int64, currentPartID *int64, designator
 			</div>
 		</form>
 	}
+}
+
+func partIDOrZero(id *int64) int64 {
+	if id == nil {
+		return 0
+	}
+	return *id
 }

@@ -1351,5 +1351,14 @@
   },
   "SettingsTabBackup": {
     "other": "Sicherung"
+  },
+  "BrowseInventory": {
+    "other": "Inventar durchsuchen"
+  },
+  "UnlinkedMatchLater": {
+    "other": "Nicht verknüpft (später zuordnen)"
+  },
+  "LoadMore": {
+    "other": "Mehr laden"
   }
 }

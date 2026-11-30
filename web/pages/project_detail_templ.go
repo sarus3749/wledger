@@ -81,7 +81,7 @@ type ProjectDetailView struct {
 	LocatableBinCount int
 }
 
-func ProjectDetail(user auth.User, detail ProjectDetailView, allParts []db.Part, builtBoards int64) templ.Component {
+func ProjectDetail(user auth.User, detail ProjectDetailView, builtBoards int64) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -114,7 +114,7 @@ func ProjectDetail(user auth.User, detail ProjectDetailView, allParts []db.Part,
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = ProjectDetailContent(user, detail, allParts, builtBoards).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = ProjectDetailContent(user, detail, builtBoards).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -128,7 +128,7 @@ func ProjectDetail(user auth.User, detail ProjectDetailView, allParts []db.Part,
 	})
 }
 
-func ProjectDetailContent(user auth.User, detail ProjectDetailView, allParts []db.Part, builtBoards int64) templ.Component {
+func ProjectDetailContent(user auth.User, detail ProjectDetailView, builtBoards int64) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -1383,7 +1383,7 @@ func ProjectDetailContent(user auth.User, detail ProjectDetailView, allParts []d
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = components.AddBOMItemModal(detail.Project.ID, allParts).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = components.AddBOMItemModal(detail.Project.ID).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -1396,7 +1396,7 @@ func ProjectDetailContent(user auth.User, detail ProjectDetailView, allParts []d
 				return templ_7745c5c3_Err
 			}
 			for _, item := range detail.Items {
-				templ_7745c5c3_Err = components.LinkBOMPartModal(detail.Project.ID, item.ID, item.PartID, item.Designator, item.MPN, item.Description, allParts).Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = components.LinkBOMPartModal(detail.Project.ID, item.ID, item.PartID, item.PartName, item.Designator, item.MPN, item.Description).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

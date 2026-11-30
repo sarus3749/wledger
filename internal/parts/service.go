@@ -40,6 +40,9 @@ type Service interface {
 }
 
 // ListPartsFilter specifies pagination, search, and hardware filters for listing parts.
+// PageSize is how many parts a list page holds.
+const PageSize = 20
+
 type ListPartsFilter struct {
 	Search       string
 	Page         int
@@ -163,7 +166,7 @@ func (s *service) ListPartsFiltered(ctx context.Context, filter ListPartsFilter)
 	if page < 1 {
 		page = 1
 	}
-	limit := 20
+	limit := PageSize
 	offset := (page - 1) * limit
 
 	var binIDParam interface{}
