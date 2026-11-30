@@ -1360,5 +1360,11 @@
   },
   "LoadMore": {
     "other": "加载更多"
+  },
+  "SourcingInfo": {
+    "other": "采购信息"
+  },
+  "SourcingInfoPlaceholder": {
+    "other": "订单号、卖家、日期、支付价格……"
   }
 }

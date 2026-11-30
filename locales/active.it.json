@@ -1360,5 +1360,11 @@
   },
   "LoadMore": {
     "other": "Carica altri"
+  },
+  "SourcingInfo": {
+    "other": "Informazioni di approvvigionamento"
+  },
+  "SourcingInfoPlaceholder": {
+    "other": "N. ordine, venditore, data, prezzo pagato…"
   }
 }

@@ -3,6 +3,7 @@ package components
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"strings"
 	"testing"
 
@@ -105,5 +106,15 @@ func TestGridPainter_WarnsBeforeLeavingWithUnsavedChanges(t *testing.T) {
 	}
 	if !strings.Contains(buf.String(), `x-ref="gridForm" data-warn-unsaved`) {
 		t.Error("the rack editor form must opt in to the unsaved-changes warning")
+	}
+}
+
+func TestPartForm_HasSourcingTextarea(t *testing.T) {
+	html := renderPartForm(t, true, db.Part{ID: 3, Name: "R", Sourcing: sql.NullString{String: "Amazon 405-1", Valid: true}})
+	if !strings.Contains(html, `<textarea id="sourcing" name="sourcing"`) || !strings.Contains(html, ">Amazon 405-1</textarea>") {
+		t.Error("the edit form must offer the sourcing field, prefilled")
+	}
+	if !strings.Contains(renderPartForm(t, false, db.Part{}), `name="sourcing"`) {
+		t.Error("the create form must offer the sourcing field too")
 	}
 }

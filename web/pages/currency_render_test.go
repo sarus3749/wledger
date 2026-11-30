@@ -125,3 +125,21 @@ func TestProjectDetail_BOMUsesPartChooserInsteadOfSelect(t *testing.T) {
 		t.Error("the chooser must search through /projects/part-picker and show the linked part")
 	}
 }
+
+func TestPartDetail_ShowsSourcingOnlyWhenSet(t *testing.T) {
+	admin := auth.User{ID: 1, Email: "a@test.com", Role: "admin"}
+	render := func(p db.Part) string {
+		var buf bytes.Buffer
+		if err := PartDetail(admin, p, nil, nil, nil, nil).Render(renderCtx(t, "EUR"), &buf); err != nil {
+			t.Fatalf("render part detail: %v", err)
+		}
+		return buf.String()
+	}
+	with := render(db.Part{ID: 1, Name: "R", Sourcing: sql.NullString{String: "Amazon 405-1 · 10/06/2025\n12,99 €", Valid: true}})
+	if !strings.Contains(with, "data-part-sourcing") || !strings.Contains(with, "Amazon 405-1") || !strings.Contains(with, "whitespace-pre-line") {
+		t.Error("the sourcing information must be shown, keeping its line breaks")
+	}
+	if strings.Contains(render(db.Part{ID: 1, Name: "R"}), "data-part-sourcing") {
+		t.Error("no sourcing block when the field is empty")
+	}
+}

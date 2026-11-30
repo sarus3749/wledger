@@ -817,6 +817,7 @@ func (s *service) restoreEntities(ctx context.Context, qtx db.Querier, manifest 
 			PartNumber:        p.PartNumber,
 			Manufacturer:      p.Manufacturer,
 			Supplier:          p.Supplier,
+			Sourcing:          p.Sourcing,
 			UnitCost:          p.UnitCost,
 			ReorderLevel:      p.ReorderLevel,
 			MinStockThreshold: p.MinStockThreshold,
