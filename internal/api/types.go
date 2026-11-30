@@ -189,6 +189,12 @@ type CreatePartPayload struct {
 	Links             []LinkPayload `json:"links"`
 }
 
+// SetPartImagePayload is the JSON alternative to uploading a file to POST /api/v1/parts/{id}/image:
+// copy the image of another part.
+type SetPartImagePayload struct {
+	CopyFromPartID int64 `json:"copy_from_part_id"`
+}
+
 // UpdatePartPayload is the JSON request body for PUT /api/v1/parts/{id}.
 // Pointer fields allow both full replacement and partial updates without zeroing omitted fields.
 type UpdatePartPayload struct {

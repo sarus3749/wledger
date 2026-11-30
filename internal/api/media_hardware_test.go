@@ -317,3 +317,78 @@ func TestAPI_CompoundContainerWithWideDrawer(t *testing.T) {
 		}
 	}
 }
+
+func TestAPI_PartImageCopyFromAnotherPart(t *testing.T) {
+	dir := t.TempDir()
+	prev := config.DirUploadsImages
+	config.DirUploadsImages = dir
+	t.Cleanup(func() { config.DirUploadsImages = prev })
+
+	h := newHarness(t, false, false)
+	_, writeTok := seedUserAndToken(t, h.tokenSvc, h.store, "copy@example.com", "editor", "read,write", nil)
+	_, readTok := seedUserAndToken(t, h.tokenSvc, h.store, "copyro@example.com", "viewer", "read", nil)
+
+	mk := func(name string) api.PartDetailResponse {
+		rr := doAPIRequest(t, h.handler, http.MethodPost, "/api/v1/parts", writeTok.Plaintext, map[string]any{"name": name, "tags": []string{"t"}})
+		if rr.Code != http.StatusCreated {
+			t.Fatalf("create %s: %d %s", name, rr.Code, rr.Body.String())
+		}
+		var p api.PartDetailResponse
+		decodeBody(t, rr, &p)
+		return p
+	}
+	src, dst, bare := mk("source"), mk("target"), mk("no image")
+	url := func(id int64) string { return "/api/v1/parts/" + strconv.FormatInt(id, 10) + "/image" }
+	if rr := doMultipart(t, h.handler, url(src.ID), writeTok.Plaintext, "image", "edited.png", pngBytes(t)); rr.Code != http.StatusOK {
+		t.Fatalf("seed source image: %d %s", rr.Code, rr.Body.String())
+	}
+	// the target already has another image, which must be replaced and its file removed
+	rr := doMultipart(t, h.handler, url(dst.ID), writeTok.Plaintext, "image", "old.png", pngBytes(t))
+	var old api.PartDetailResponse
+	decodeBody(t, rr, &old)
+
+	copyBody := func(id int64) map[string]any { return map[string]any{"copy_from_part_id": id} }
+	if rr := doAPIRequest(t, h.handler, http.MethodPost, url(dst.ID), readTok.Plaintext, copyBody(src.ID)); rr.Code != http.StatusForbidden {
+		t.Fatalf("read token expected 403, got %d", rr.Code)
+	}
+	if rr := doAPIRequest(t, h.handler, http.MethodPost, url(dst.ID), writeTok.Plaintext, copyBody(dst.ID)); rr.Code != http.StatusBadRequest {
+		t.Fatalf("copy from itself expected 400, got %d", rr.Code)
+	}
+	if rr := doAPIRequest(t, h.handler, http.MethodPost, url(dst.ID), writeTok.Plaintext, copyBody(0)); rr.Code != http.StatusBadRequest {
+		t.Fatalf("missing source expected 400, got %d", rr.Code)
+	}
+	if rr := doAPIRequest(t, h.handler, http.MethodPost, url(dst.ID), writeTok.Plaintext, copyBody(9999)); rr.Code != http.StatusNotFound {
+		t.Fatalf("unknown source expected 404, got %d (%s)", rr.Code, rr.Body.String())
+	}
+	if rr := doAPIRequest(t, h.handler, http.MethodPost, url(dst.ID), writeTok.Plaintext, copyBody(bare.ID)); rr.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("source without image expected 422, got %d (%s)", rr.Code, rr.Body.String())
+	}
+	if rr := doAPIRequest(t, h.handler, http.MethodPost, "/api/v1/parts/9999/image", writeTok.Plaintext, copyBody(src.ID)); rr.Code != http.StatusNotFound {
+		t.Fatalf("unknown target expected 404, got %d (%s)", rr.Code, rr.Body.String())
+	}
+
+	rr = doAPIRequest(t, h.handler, http.MethodPost, url(dst.ID), writeTok.Plaintext, copyBody(src.ID))
+	if rr.Code != http.StatusOK {
+		t.Fatalf("copy expected 200, got %d (%s)", rr.Code, rr.Body.String())
+	}
+	var got api.PartDetailResponse
+	decodeBody(t, rr, &got)
+	srcNow := doAPIRequest(t, h.handler, http.MethodGet, "/api/v1/parts/"+strconv.FormatInt(src.ID, 10), writeTok.Plaintext, nil)
+	var srcPart api.PartDetailResponse
+	decodeBody(t, srcNow, &srcPart)
+	if got.ImagePath == "" || got.ImagePath == srcPart.ImagePath || got.ImagePath == old.ImagePath {
+		t.Fatalf("the target needs its own copy of the image, got %q (source %q, old %q)", got.ImagePath, srcPart.ImagePath, old.ImagePath)
+	}
+	if _, err := os.Stat(filepath.Join(dir, filepath.Base(got.ImagePath))); err != nil {
+		t.Fatalf("copied image file missing: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, filepath.Base(srcPart.ImagePath))); err != nil {
+		t.Fatalf("the source image must stay in place: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, filepath.Base(old.ImagePath))); !os.IsNotExist(err) {
+		t.Fatalf("the replaced image file should be removed, stat err=%v", err)
+	}
+	if got.Name != "target" || len(got.Tags) != 1 {
+		t.Fatalf("copying an image clobbered the part: %+v", got)
+	}
+}

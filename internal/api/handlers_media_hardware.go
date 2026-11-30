@@ -63,9 +63,61 @@ func (h *apiHandler) handleSetPartImage(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	// JSON body {"copy_from_part_id": N}: give the part a copy of another part's image
+	// (e.g. one that was cropped or rotated in the editor), without uploading anything.
+	if strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+		var payload SetPartImagePayload
+		if err := decodeJSON(r, &payload, false); err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		if payload.CopyFromPartID <= 0 || payload.CopyFromPartID == id {
+			writeError(w, http.StatusBadRequest, "copy_from_part_id must be another part's id")
+			return
+		}
+		src, err := h.loadPartDetail(r.Context(), payload.CopyFromPartID)
+		if err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				writeError(w, http.StatusNotFound, "source part not found")
+				return
+			}
+			writeError(w, http.StatusInternalServerError, "failed to load source part")
+			return
+		}
+		if src.ImagePath == "" {
+			writeError(w, http.StatusUnprocessableEntity, "the source part has no image")
+			return
+		}
+		req, existing, err := h.baseUpdateRequest(r, id)
+		if err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				writeError(w, http.StatusNotFound, "part not found")
+				return
+			}
+			writeError(w, http.StatusInternalServerError, "failed to load part")
+			return
+		}
+		req.CopyImageFromPart = payload.CopyFromPartID
+		if err := h.deps.Parts.UpdatePart(r.Context(), req); err != nil {
+			h.writePartServiceError(w, err, "failed to copy the part image")
+			return
+		}
+		updated, err := h.loadPartDetail(r.Context(), id)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "failed to load updated part")
+			return
+		}
+		if updated.ImagePath == existing.Part.ImagePath.String {
+			writeError(w, http.StatusUnprocessableEntity, "the image could not be copied")
+			return
+		}
+		writeJSON(w, http.StatusOK, updated)
+		return
+	}
+
 	r.Body = http.MaxBytesReader(w, r.Body, config.MaxUploadSizeParts)
 	if err := r.ParseMultipartForm(32 << 20); err != nil {
-		writeError(w, http.StatusBadRequest, "expected multipart/form-data with an \"image\" file")
+		writeError(w, http.StatusBadRequest, "expected multipart/form-data with an \"image\" file, or JSON {\"copy_from_part_id\": N}")
 		return
 	}
 	if r.MultipartForm != nil {
