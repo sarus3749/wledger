@@ -1325,9 +1325,6 @@
   "LocateColorByStockHelp": {
     "other": "Off: a located drawer always uses the locate colour. You can also switch each stock level off below."
   },
-  "HighlightLocate": {
-    "other": "Locate (colour: Interface colours)"
-  },
   "HighlightCountCurrent": {
     "other": "Stock count: drawer being counted"
   },

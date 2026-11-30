@@ -20,9 +20,22 @@ func patternLabelKey(p highlight.Pattern) string {
 	}
 }
 
+// HighlightColors are the four colours stored as plain settings columns (locate and the
+// three stock levels); the lighting rows edit them next to their pattern.
+type HighlightColors struct {
+	Locate, StockOK, StockLow, StockCritical string
+}
+
+func colorOr(v, def string) string {
+	if v == "" {
+		return def
+	}
+	return v
+}
+
 // HighlightSettings is the "drawer lighting" block of the settings page: for each way a
 // drawer can be lit, whether it is on, its colour (where it has its own) and its pattern.
-templ HighlightSettings(cfg highlight.Config, colorByStock bool) {
+templ HighlightSettings(cfg highlight.Config, colorByStock bool, colors HighlightColors) {
 	<input type="hidden" name="highlight_present" value="1"/>
 	<div class="flex flex-col bg-base-100 p-4 rounded-lg border border-base-300" data-highlight-settings>
 		<label class="label cursor-pointer justify-start gap-4">
@@ -31,19 +44,19 @@ templ HighlightSettings(cfg highlight.Config, colorByStock bool) {
 		</label>
 		<span class="block text-xs opacity-60 pl-14 pb-2">{ i18n.T(ctx, "LocateColorByStockHelp") }</span>
 		<div class="divide-y divide-base-300">
-			@highlightRow("locate", i18n.T(ctx, "HighlightLocate"), cfg.Locate, false, false)
-			@highlightRow("stock_ok", i18n.T(ctx, "StockLevelOK"), cfg.StockOK, false, true)
-			@highlightRow("stock_low", i18n.T(ctx, "StockLevelLow"), cfg.StockLow, false, true)
-			@highlightRow("stock_critical", i18n.T(ctx, "StockLevelCritical"), cfg.StockCritical, false, true)
-			@highlightRow("count_current", i18n.T(ctx, "HighlightCountCurrent"), cfg.CountCurrent, true, true)
-			@highlightRow("count_other", i18n.T(ctx, "HighlightCountOther"), cfg.CountOther, true, true)
-			@highlightRow("empty", i18n.T(ctx, "HighlightEmpty"), cfg.Empty, true, true)
+			@highlightRow("locate", i18n.T(ctx, "LocateAction"), cfg.Locate, "color_locate", colorOr(colors.Locate, "#0000FF"), false)
+			@highlightRow("stock_ok", i18n.T(ctx, "StockLevelOK"), cfg.StockOK, "color_ok", colorOr(colors.StockOK, "#00FF00"), true)
+			@highlightRow("stock_low", i18n.T(ctx, "StockLevelLow"), cfg.StockLow, "color_low", colorOr(colors.StockLow, "#FFFF00"), true)
+			@highlightRow("stock_critical", i18n.T(ctx, "StockLevelCritical"), cfg.StockCritical, "color_critical", colorOr(colors.StockCritical, "#FF0000"), true)
+			@highlightRow("count_current", i18n.T(ctx, "HighlightCountCurrent"), cfg.CountCurrent, "hl_count_current_color", cfg.CountCurrent.Color, true)
+			@highlightRow("count_other", i18n.T(ctx, "HighlightCountOther"), cfg.CountOther, "hl_count_other_color", cfg.CountOther.Color, true)
+			@highlightRow("empty", i18n.T(ctx, "HighlightEmpty"), cfg.Empty, "hl_empty_color", cfg.Empty.Color, true)
 		</div>
 		<span class="text-xs opacity-60 mt-3">{ i18n.T(ctx, "HighlightHelp") }</span>
 	</div>
 }
 
-templ highlightRow(key, label string, st highlight.State, withColor, canDisable bool) {
+templ highlightRow(key, label string, st highlight.State, colorName, color string, canDisable bool) {
 	<div class="flex flex-wrap items-center gap-3 py-3" data-highlight-row={ key }>
 		<label class="flex min-w-48 flex-1 items-center gap-3">
 			if canDisable {
@@ -53,9 +66,7 @@ templ highlightRow(key, label string, st highlight.State, withColor, canDisable 
 			}
 			<span class="text-sm font-medium">{ label }</span>
 		</label>
-		if withColor {
-			<input type="color" name={ fmt.Sprintf("hl_%s_color", key) } value={ st.Color } class="h-9 w-12 cursor-pointer rounded border border-base-300 bg-base-100 p-0.5" aria-label={ label }/>
-		}
+		<input type="color" name={ colorName } value={ color } class="h-9 w-12 cursor-pointer rounded border border-base-300 bg-base-100 p-0.5" aria-label={ label }/>
 		<select name={ fmt.Sprintf("hl_%s_pattern", key) } class="select select-sm select-bordered w-40" aria-label={ label }>
 			for _, p := range highlight.Patterns() {
 				<option value={ string(p) } selected?={ p == st.Pattern }>{ i18n.T(ctx, patternLabelKey(p)) }</option>

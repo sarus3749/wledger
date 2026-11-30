@@ -1307,9 +1307,6 @@
   "LocateColorByStockHelp": {
     "other": "Aus: Eine gefundene Schublade nutzt immer die Suchfarbe. Jede Bestandsstufe lässt sich unten auch einzeln abschalten."
   },
-  "HighlightLocate": {
-    "other": "Suchen (Farbe: Oberflächenfarben)"
-  },
   "HighlightCountCurrent": {
     "other": "Inventur: aktuelle Schublade"
   },

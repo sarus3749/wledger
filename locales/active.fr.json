@@ -1307,9 +1307,6 @@
   "LocateColorByStockHelp": {
     "other": "Désactivé : un tiroir localisé utilise toujours la couleur de localisation. Vous pouvez aussi désactiver chaque niveau de stock ci-dessous."
   },
-  "HighlightLocate": {
-    "other": "Localisation (couleur : couleurs de l'interface)"
-  },
   "HighlightCountCurrent": {
     "other": "Inventaire : tiroir en cours"
   },
