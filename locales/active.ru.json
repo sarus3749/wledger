@@ -1276,5 +1276,20 @@
   },
   "OpenOnGitHub": {
     "other": "Открыть на GitHub"
+  },
+  "LocateDrawer": {
+    "other": "Подсветить ящик"
+  },
+  "AlsoStoredIn": {
+    "other": "Также хранится в"
+  },
+  "RackLayout": {
+    "other": "Схема стеллажа"
+  },
+  "LegendThisDrawer": {
+    "other": "Этот ящик"
+  },
+  "LegendSamePart": {
+    "other": "Та же деталь в другом месте стеллажа"
   }
 }

@@ -1276,5 +1276,20 @@
   },
   "OpenOnGitHub": {
     "other": "Abrir no GitHub"
+  },
+  "LocateDrawer": {
+    "other": "Acender a gaveta"
+  },
+  "AlsoStoredIn": {
+    "other": "Também guardado em"
+  },
+  "RackLayout": {
+    "other": "Esquema do rack"
+  },
+  "LegendThisDrawer": {
+    "other": "Esta gaveta"
+  },
+  "LegendSamePart": {
+    "other": "Mesmo item em outro lugar deste rack"
   }
 }

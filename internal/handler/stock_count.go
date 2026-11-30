@@ -123,10 +123,26 @@ func (h *Handler) HandleStockCountStep(w http.ResponseWriter, r *http.Request) {
 		SessionID: sid, Position: step.Position, Total: step.Total, Done: step.Done, Skipped: step.Skipped,
 		ContainerName: step.Bin.ContainerName, BinName: step.Bin.BinName, PrevPos: step.PrevPos, NextPos: step.NextPos,
 	}
+	view.BinID = step.Bin.BinID
+	view.ControllerID = step.Rack.ControllerID
+	withPart := map[int64]bool{} // drawers of this rack holding one of the parts being counted
 	for _, l := range step.Lines {
-		view.Lines = append(view.Lines, pages.StockCountLine{
+		line := pages.StockCountLine{
 			AssignmentID: l.AssignmentID, PartID: l.PartID, PartName: l.PartName,
 			PartNumber: l.PartNumber, ImagePath: l.ImagePath, Expected: l.Expected,
+		}
+		for _, o := range l.Others {
+			line.Others = append(line.Others, pages.StockCountOtherBin{BinName: o.BinName, ContainerName: o.ContainerName, Quantity: o.Quantity})
+			if o.ContainerID == step.Rack.ContainerID {
+				withPart[o.BinID] = true
+			}
+		}
+		view.Lines = append(view.Lines, line)
+	}
+	for _, b := range step.Rack.Bins {
+		view.Rack = append(view.Rack, pages.StockCountRackBin{
+			Name: b.Name, X: b.X, Y: b.Y, ColSpan: b.ColSpan, RowSpan: b.RowSpan,
+			Current: b.ID == step.Bin.BinID, HasPart: withPart[b.ID],
 		})
 	}
 	user, _ := auth.LookupUser(ctx)

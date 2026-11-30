@@ -85,3 +85,16 @@ FROM bins b
 JOIN containers c ON b.container_id = c.id
 WHERE (sqlc.narg('container_id') IS NULL OR b.container_id = sqlc.narg('container_id'))
 ORDER BY c.name, b.grid_y, b.grid_x, b.name, b.id;
+
+-- name: ListOtherBinsForPart :many
+SELECT
+    pa.quantity,
+    b.id AS bin_id,
+    b.name AS bin_name,
+    b.container_id,
+    CAST(COALESCE(c.name, '') AS TEXT) AS container_name
+FROM part_assignments pa
+JOIN bins b ON pa.bin_id = b.id
+LEFT JOIN containers c ON b.container_id = c.id
+WHERE pa.part_id = ? AND pa.bin_id <> ?
+ORDER BY c.name, b.name;

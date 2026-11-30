@@ -1276,5 +1276,20 @@
   },
   "OpenOnGitHub": {
     "other": "Apri su GitHub"
+  },
+  "LocateDrawer": {
+    "other": "Illumina il cassetto"
+  },
+  "AlsoStoredIn": {
+    "other": "Presente anche in"
+  },
+  "RackLayout": {
+    "other": "Schema del rack"
+  },
+  "LegendThisDrawer": {
+    "other": "Questo cassetto"
+  },
+  "LegendSamePart": {
+    "other": "Stesso articolo altrove in questo rack"
   }
 }

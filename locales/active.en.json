@@ -1294,5 +1294,20 @@
   },
   "OpenOnGitHub": {
     "other": "Open on GitHub"
+  },
+  "LocateDrawer": {
+    "other": "Light up the drawer"
+  },
+  "AlsoStoredIn": {
+    "other": "Also stored in"
+  },
+  "RackLayout": {
+    "other": "Rack layout"
+  },
+  "LegendThisDrawer": {
+    "other": "This drawer"
+  },
+  "LegendSamePart": {
+    "other": "Same part elsewhere in this rack"
   }
 }

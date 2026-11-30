@@ -9,6 +9,7 @@ import (
 	"github.com/tuxedocurly/wledger/internal/i18n"
 	"github.com/tuxedocurly/wledger/internal/images"
 	"github.com/tuxedocurly/wledger/web/components"
+	"github.com/tuxedocurly/wledger/web/icons"
 	"github.com/tuxedocurly/wledger/web/layouts"
 )
 
@@ -27,6 +28,24 @@ type StockCountLine struct {
 	PartNumber   string
 	ImagePath    string
 	Expected     int64
+	// Others are the other drawers holding this part.
+	Others []StockCountOtherBin
+}
+
+// StockCountOtherBin is another drawer that also holds a part.
+type StockCountOtherBin struct {
+	BinName       string
+	ContainerName string
+	Quantity      int64
+}
+
+// StockCountRackBin is a drawer drawn on the rack map.
+type StockCountRackBin struct {
+	Name             string
+	X, Y             int
+	ColSpan, RowSpan int
+	Current          bool // the drawer being counted
+	HasPart          bool // another drawer holding one of the parts being counted
 }
 
 // StockCountStepView is everything the counting screen needs for one drawer.
@@ -39,6 +58,9 @@ type StockCountStepView struct {
 	ContainerName string
 	BinName       string
 	Lines         []StockCountLine
+	BinID         int64
+	ControllerID  int64 // 0 = no LED controller
+	Rack          []StockCountRackBin
 	PrevPos       *int
 	NextPos       *int
 }
@@ -142,6 +164,13 @@ templ StockCountStep(user auth.User, step StockCountStepView) {
 				<h1 class="text-2xl font-bold mt-3">
 					<span class="opacity-60">{ step.ContainerName } /</span> { step.BinName }
 				</h1>
+				if step.ControllerID > 0 {
+					<div class="mt-2" hx-post={ fmt.Sprintf("/hardware/%d/locate?bin_id=%d", step.ControllerID, step.BinID) } hx-trigger="load, click from:#locate-drawer" hx-swap="none"></div>
+					<button type="button" id="locate-drawer" class="btn btn-sm btn-outline gap-2">
+						@icons.Eye(templ.Attributes{"class": "w-4 h-4"})
+						{ i18n.T(ctx, "LocateDrawer") }
+					</button>
+				}
 			</div>
 			<form id="stock-count-form" method="POST" action={ templ.SafeURL(fmt.Sprintf("/stock-count/%d/validate", step.SessionID)) }>
 				<input type="hidden" name="pos" value={ fmt.Sprintf("%d", step.Position) }/>
@@ -163,6 +192,19 @@ templ StockCountStep(user auth.User, step StockCountStepView) {
 											<span class="block truncate text-xs font-mono opacity-60"># { l.PartNumber }</span>
 										}
 										<span class="block text-xs opacity-60">{ i18n.T(ctx, "ExpectedQty") }: <span class="font-mono font-bold">{ fmt.Sprintf("%d", l.Expected) }</span></span>
+										if len(l.Others) > 0 {
+											<span class="mt-1 flex flex-wrap items-center gap-1 text-xs" data-other-bins>
+												<span class="opacity-60">{ i18n.T(ctx, "AlsoStoredIn") }:</span>
+												for _, o := range l.Others {
+													<span class="badge badge-secondary badge-outline gap-1">
+														if o.ContainerName != "" {
+															<span class="opacity-70">{ o.ContainerName } /</span>
+														}
+														{ o.BinName } <span class="font-mono font-bold">× { fmt.Sprintf("%d", o.Quantity) }</span>
+													</span>
+												}
+											</span>
+										}
 									</div>
 									<div class="form-control w-28 shrink-0">
 										<label class="label py-0" for={ fmt.Sprintf("count_%d", l.AssignmentID) }><span class="label-text-alt opacity-60">{ i18n.T(ctx, "CountedQty") }</span></label>
@@ -182,6 +224,9 @@ templ StockCountStep(user auth.User, step StockCountStepView) {
 						</ul>
 					</div>
 				}
+				if len(step.Rack) > 0 {
+					@stockCountRackMap(step.Rack)
+				}
 				<div class="flex flex-wrap items-center gap-3">
 					if step.PrevPos != nil {
 						<a class="btn btn-ghost" href={ templ.SafeURL(fmt.Sprintf("/stock-count/%d?pos=%d", step.SessionID, *step.PrevPos)) }>{ i18n.T(ctx, "PreviousDrawer") }</a>
@@ -199,6 +244,56 @@ templ StockCountStep(user auth.User, step StockCountStepView) {
 			</form>
 		</div>
 	}
+}
+
+func rackMapDims(bins []StockCountRackBin) (int, int) {
+	cols, rows := 1, 1
+	for _, b := range bins {
+		cols = max(cols, b.X+max(b.ColSpan, 1))
+		rows = max(rows, b.Y+max(b.RowSpan, 1))
+	}
+	return cols, rows
+}
+
+func rackBinStyle(b StockCountRackBin) string {
+	cs, rs := max(b.ColSpan, 1), max(b.RowSpan, 1)
+	return fmt.Sprintf("grid-column: %d / span %d; grid-row: %d / span %d;", b.X+1, cs, b.Y+1, rs)
+}
+
+func rackBinClass(b StockCountRackBin) string {
+	base := "flex items-center justify-center rounded-md px-0.5 text-center text-xs font-bold leading-tight overflow-hidden "
+	switch {
+	case b.Current:
+		return base + "bg-primary text-primary-content ring-4 ring-accent animate-pulse z-10"
+	case b.HasPart:
+		return base + "bg-secondary text-secondary-content"
+	default:
+		return base + "bg-base-200 border border-base-300 opacity-60"
+	}
+}
+
+// stockCountRackMap draws the rack with the drawer being counted highlighted, plus the
+// other drawers holding the same parts.
+templ stockCountRackMap(bins []StockCountRackBin) {
+	{{ cols, rows := rackMapDims(bins) }}
+	<div class="card bg-base-200 border border-base-300 shadow-sm mb-6" data-rack-map>
+		<div class="card-body p-4">
+			<h2 class="text-xs font-bold uppercase tracking-widest opacity-60">{ i18n.T(ctx, "RackLayout") }</h2>
+			<div class="max-h-[28rem] overflow-auto rounded-lg bg-base-100 p-3" x-data x-init="$el.querySelector('[data-current-bin]')?.scrollIntoView({block: 'center', inline: 'center'})">
+				<div class="mx-auto grid gap-1.5" style={ fmt.Sprintf("width: fit-content; grid-template-columns: repeat(%d, 3.75rem); grid-template-rows: repeat(%d, 3.75rem);", cols, rows) }>
+					for _, b := range bins {
+						<div class={ rackBinClass(b) } style={ rackBinStyle(b) } title={ b.Name } data-current-bin?={ b.Current } data-has-part?={ b.HasPart }>
+							<span class="truncate">{ b.Name }</span>
+						</div>
+					}
+				</div>
+			</div>
+			<div class="flex flex-wrap gap-4 text-xs">
+				<span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded bg-primary ring-2 ring-accent"></span>{ i18n.T(ctx, "LegendThisDrawer") }</span>
+				<span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded bg-secondary"></span>{ i18n.T(ctx, "LegendSamePart") }</span>
+			</div>
+		</div>
+	</div>
 }
 
 // StockCountSummary shows what a finished (or closed) count found.

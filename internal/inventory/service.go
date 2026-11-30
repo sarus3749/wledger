@@ -52,6 +52,32 @@ type Line struct {
 	PartNumber   string
 	ImagePath    string
 	Expected     int64
+	// Others are the other drawers that also hold this part (to group references).
+	Others []OtherBin
+}
+
+// OtherBin is another drawer holding the same part.
+type OtherBin struct {
+	BinID         int64
+	BinName       string
+	ContainerID   int64
+	ContainerName string
+	Quantity      int64
+}
+
+// RackBin is a drawer of the rack on screen, positioned on the rack grid.
+type RackBin struct {
+	ID               int64
+	Name             string
+	X, Y             int
+	ColSpan, RowSpan int
+}
+
+// Rack is the drawer layout of the container holding the drawer being counted.
+type Rack struct {
+	ContainerID  int64
+	ControllerID int64 // 0 when the rack has no LED controller
+	Bins         []RackBin
 }
 
 // Step is what the counting screen shows for one bin.
@@ -59,6 +85,7 @@ type Step struct {
 	Session  db.InventorySession
 	Bin      db.InventorySessionBin
 	Lines    []Line
+	Rack     Rack
 	Position int
 	Total    int
 	Done     int
@@ -211,6 +238,19 @@ func (s *service) Step(ctx context.Context, sessionID int64, pos *int) (Step, er
 			PartNumber: l.PartNumber.String, ImagePath: l.ImagePath.String, Expected: l.Quantity,
 		})
 	}
+	for i := range st.Lines {
+		others, err := s.store.ListOtherBinsForPart(ctx, db.ListOtherBinsForPartParams{PartID: st.Lines[i].PartID, BinID: sql.NullInt64{Int64: bin.BinID, Valid: true}})
+		if err != nil {
+			return Step{}, err
+		}
+		for _, o := range others {
+			st.Lines[i].Others = append(st.Lines[i].Others, OtherBin{
+				BinID: o.BinID, BinName: o.BinName, ContainerID: o.ContainerID,
+				ContainerName: o.ContainerName, Quantity: o.Quantity,
+			})
+		}
+	}
+	st.Rack = s.rackLayout(ctx, bin.BinID)
 	return st, nil
 }
 
@@ -367,4 +407,29 @@ func (s *service) Summary(ctx context.Context, sessionID int64) (Summary, error)
 		}
 	}
 	return sum, nil
+}
+
+// rackLayout loads the drawer layout of the container holding binID. Failures only
+// cost the map (the count itself still works), so they yield an empty Rack.
+func (s *service) rackLayout(ctx context.Context, binID int64) Rack {
+	b, err := s.store.GetBin(ctx, binID)
+	if err != nil {
+		return Rack{}
+	}
+	rack := Rack{ContainerID: b.ContainerID}
+	if c, err := s.store.GetContainer(ctx, b.ContainerID); err == nil && c.ControllerID.Valid {
+		rack.ControllerID = c.ControllerID.Int64
+	}
+	bins, err := s.store.GetBinsByContainer(ctx, b.ContainerID)
+	if err != nil {
+		return rack
+	}
+	for i, o := range bins {
+		rb := RackBin{ID: o.ID, Name: o.Name, X: i, Y: 0, ColSpan: int(max(o.ColSpan, 1)), RowSpan: int(max(o.RowSpan, 1))}
+		if o.GridX.Valid && o.GridY.Valid {
+			rb.X, rb.Y = int(o.GridX.Int64), int(o.GridY.Int64)
+		}
+		rack.Bins = append(rack.Bins, rb)
+	}
+	return rack
 }
