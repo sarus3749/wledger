@@ -349,7 +349,7 @@ templ gridPainterView(controllerID int64, formAction string, isStandalone bool, 
 								<div class="overflow-x-auto bg-base-100 rounded-xl border border-base-300 p-6 shadow-inner">
 									<div
 										class="grid gap-1.5 select-none mx-auto"
-										:style="`grid-template-columns: repeat(${section.cols}, 2.5rem); width: fit-content;`"
+										:style="`grid-template-columns: repeat(${getRackCols(cIdx)}, 2.5rem); width: fit-content;`"
 									>
 										<template x-for="i in (section.rows * section.cols)" :key="`${secIdx}-${i}`">
 											<div

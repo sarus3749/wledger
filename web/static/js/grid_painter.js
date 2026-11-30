@@ -315,6 +315,11 @@ document.addEventListener('alpine:init', () => {
             return this.cells[key] ? this.cells[key].name : '';
         },
 
+        // Width in cells of the widest section of a container.
+        getRackCols(cIdx) {
+            return this.getRenderSections(cIdx).reduce((m, sec) => Math.max(m, sec.cols), 1);
+        },
+
         // ---- visual size (colspan / rowspan) ---------------------------------
         getCellSpan(cIdx, secIdx, x, y) {
             const cell = this.cells[this.cellKey(cIdx, secIdx, x, y)];
@@ -354,7 +359,8 @@ document.addEventListener('alpine:init', () => {
             if (!section) return;
             const horizontal = dimension === 'col';
             const requested = Math.max(1, Math.floor(Number(rawValue) || 1));
-            const limit = horizontal ? section.cols - key.x : section.rows - key.y;
+            // A drawer may be as wide as the widest section of the rack, not just its own section.
+            const limit = horizontal ? this.getRackCols(key.cIdx) - key.x : section.rows - key.y;
             const next = Math.min(requested, limit);
             const cs = horizontal ? next : Math.max(1, Number(cell.col_span) || 1);
             const rs = horizontal ? Math.max(1, Number(cell.row_span) || 1) : next;
