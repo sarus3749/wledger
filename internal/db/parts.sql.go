@@ -626,13 +626,15 @@ AND (
         WHERE pa.part_id = p.id AND cont.controller_id = ?2
     )
 )
+AND (?3 = 0 OR COALESCE(st.total_stock, 0) > 0)
 ORDER BY p.name
-LIMIT ?4 OFFSET ?3
+LIMIT ?5 OFFSET ?4
 `
 
 type ListPartsParams struct {
 	BinID        interface{} `json:"bin_id"`
 	ControllerID interface{} `json:"controller_id"`
+	HideZero     interface{} `json:"hide_zero"`
 	Offset       int64       `json:"offset"`
 	Limit        int64       `json:"limit"`
 }
@@ -662,6 +664,7 @@ func (q *Queries) ListParts(ctx context.Context, arg ListPartsParams) ([]ListPar
 	rows, err := q.db.QueryContext(ctx, listParts,
 		arg.BinID,
 		arg.ControllerID,
+		arg.HideZero,
 		arg.Offset,
 		arg.Limit,
 	)
@@ -894,14 +897,16 @@ WHERE parts_fts MATCH ?1
           WHERE pa.part_id = p.id AND cont.controller_id = ?3
       )
   )
+  AND (?4 = 0 OR COALESCE(st.total_stock, 0) > 0)
 ORDER BY fts.rank
-LIMIT ?5 OFFSET ?4
+LIMIT ?6 OFFSET ?5
 `
 
 type SearchPartsParams struct {
 	Query        sql.NullString `json:"query"`
 	BinID        interface{}    `json:"bin_id"`
 	ControllerID interface{}    `json:"controller_id"`
+	HideZero     interface{}    `json:"hide_zero"`
 	Offset       int64          `json:"offset"`
 	Limit        int64          `json:"limit"`
 }
@@ -932,6 +937,7 @@ func (q *Queries) SearchParts(ctx context.Context, arg SearchPartsParams) ([]Sea
 		arg.Query,
 		arg.BinID,
 		arg.ControllerID,
+		arg.HideZero,
 		arg.Offset,
 		arg.Limit,
 	)

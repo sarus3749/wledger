@@ -1291,5 +1291,11 @@
   },
   "LegendSamePart": {
     "other": "本货架中的同一零件"
+  },
+  "ShowOutOfStock": {
+    "other": "显示零库存"
+  },
+  "ShowOutOfStockHelp": {
+    "other": "同时列出库存为 0 的零件"
   }
 }

@@ -1291,5 +1291,11 @@
   },
   "LegendSamePart": {
     "other": "Gleiches Teil anderswo in diesem Regal"
+  },
+  "ShowOutOfStock": {
+    "other": "Ohne Bestand anzeigen"
+  },
+  "ShowOutOfStockHelp": {
+    "other": "Auch Teile mit Bestand 0 auflisten"
   }
 }

@@ -57,3 +57,53 @@ func TestHandlePartsList_BinFilter(t *testing.T) {
 		t.Error("Part B should not be in response")
 	}
 }
+
+func TestHandlePartsList_HidesZeroStockUnlessToggled(t *testing.T) {
+	h, dbConn := setupPartTest(t)
+	defer dbConn.Close()
+	defer cleanupPartTest()
+	ctx := context.Background()
+
+	cont, _ := h.Queries.CreateContainer(ctx, db.CreateContainerParams{Name: "Cont"})
+	bin, _ := h.Queries.CreateBin(ctx, db.CreateBinParams{Name: "Bin", ContainerID: cont})
+	inStock, _ := h.Queries.CreatePart(ctx, db.CreatePartParams{Name: "Zebra Stocked"})
+	_, _ = h.Queries.CreatePart(ctx, db.CreatePartParams{Name: "Zebra Empty"})
+	emptied, _ := h.Queries.CreatePart(ctx, db.CreatePartParams{Name: "Zebra Emptied"})
+	_ = h.Queries.CreatePartAssignment(ctx, db.CreatePartAssignmentParams{PartID: inStock, BinID: sql.NullInt64{Int64: bin, Valid: true}, Quantity: 3})
+	_ = h.Queries.CreatePartAssignment(ctx, db.CreatePartAssignmentParams{PartID: emptied, BinID: sql.NullInt64{Int64: bin, Valid: true}, Quantity: 0})
+
+	get := func(target string) string {
+		req := httptest.NewRequest("GET", target, nil)
+		req = req.WithContext(auth.WithUser(req.Context(), auth.User{ID: 1, Email: "a@test.com", Role: "admin"}))
+		rr := httptest.NewRecorder()
+		h.HandlePartsList(rr, req)
+		if rr.Code != http.StatusOK {
+			t.Fatalf("%s: expected 200, got %d", target, rr.Code)
+		}
+		return rr.Body.String()
+	}
+
+	for _, target := range []string{"/parts", "/parts?q=Zebra"} {
+		body := get(target)
+		if !strings.Contains(body, "Zebra Stocked") {
+			t.Errorf("%s: the part in stock must be listed", target)
+		}
+		if strings.Contains(body, "Zebra Empty") || strings.Contains(body, "Zebra Emptied") {
+			t.Errorf("%s: parts at zero stock must be hidden by default", target)
+		}
+		if strings.Contains(body, "data-show-zero checked") || strings.Contains(body, `checked data-show-zero`) {
+			t.Errorf("%s: the toggle must be off by default", target)
+		}
+	}
+	for _, target := range []string{"/parts?zero=1", "/parts?q=Zebra&zero=1"} {
+		body := get(target)
+		for _, want := range []string{"Zebra Stocked", "Zebra Empty", "Zebra Emptied"} {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s: %q must be listed when out-of-stock parts are shown", target, want)
+			}
+		}
+		if !strings.Contains(body, "checked") {
+			t.Errorf("%s: the toggle must be on", target)
+		}
+	}
+}

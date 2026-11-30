@@ -255,6 +255,12 @@ func rackMapDims(bins []StockCountRackBin) (int, int) {
 	return cols, rows
 }
 
+// rackMapStyle sizes the whole rack to the page (no scrolling): columns share the width up
+// to a comfortable cell size, rows keep a fixed height.
+func rackMapStyle(cols, rows int) string {
+	return fmt.Sprintf("max-width: calc(%d * 3.75rem + %d * 0.375rem); grid-template-columns: repeat(%d, minmax(0, 1fr)); grid-template-rows: repeat(%d, 3.75rem);", cols, cols-1, cols, rows)
+}
+
 func rackBinStyle(b StockCountRackBin) string {
 	cs, rs := max(b.ColSpan, 1), max(b.RowSpan, 1)
 	return fmt.Sprintf("grid-column: %d / span %d; grid-row: %d / span %d;", b.X+1, cs, b.Y+1, rs)
@@ -279,8 +285,8 @@ templ stockCountRackMap(bins []StockCountRackBin) {
 	<div class="card bg-base-200 border border-base-300 shadow-sm mb-6" data-rack-map>
 		<div class="card-body p-4">
 			<h2 class="text-xs font-bold uppercase tracking-widest opacity-60">{ i18n.T(ctx, "RackLayout") }</h2>
-			<div class="max-h-[28rem] overflow-auto rounded-lg bg-base-100 p-3" x-data x-init="$el.querySelector('[data-current-bin]')?.scrollIntoView({block: 'center', inline: 'center'})">
-				<div class="mx-auto grid gap-1.5" style={ fmt.Sprintf("width: fit-content; grid-template-columns: repeat(%d, 3.75rem); grid-template-rows: repeat(%d, 3.75rem);", cols, rows) }>
+			<div class="rounded-lg bg-base-100 p-3">
+				<div class="mx-auto grid w-full gap-1.5" style={ rackMapStyle(cols, rows) }>
 					for _, b := range bins {
 						<div class={ rackBinClass(b) } style={ rackBinStyle(b) } title={ b.Name } data-current-bin?={ b.Current } data-has-part?={ b.HasPart }>
 							<span class="truncate">{ b.Name }</span>

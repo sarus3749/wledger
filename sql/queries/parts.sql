@@ -33,6 +33,7 @@ AND (
         WHERE pa.part_id = p.id AND cont.controller_id = sqlc.narg('controller_id')
     )
 )
+AND (sqlc.arg('hide_zero') = 0 OR COALESCE(st.total_stock, 0) > 0)
 ORDER BY p.name
 LIMIT sqlc.arg('limit') OFFSET sqlc.arg('offset');
 
@@ -70,6 +71,7 @@ WHERE parts_fts MATCH sqlc.arg('query')
           WHERE pa.part_id = p.id AND cont.controller_id = sqlc.narg('controller_id')
       )
   )
+  AND (sqlc.arg('hide_zero') = 0 OR COALESCE(st.total_stock, 0) > 0)
 ORDER BY fts.rank
 LIMIT sqlc.arg('limit') OFFSET sqlc.arg('offset');
 

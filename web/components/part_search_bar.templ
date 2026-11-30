@@ -11,6 +11,8 @@ type PartSearchFilters struct {
 	ControllerID string
 	Stock        string
 	Sort         string
+	// ShowZero also lists parts whose stock is 0 (hidden by default).
+	ShowZero bool
 }
 
 func firstSearchFilters(filters ...PartSearchFilters) PartSearchFilters {
@@ -60,6 +62,25 @@ templ PartSearchBar(search string, canWrite bool, filters ...PartSearchFilters) 
 				hx-push-url="true"
 			/>
 		</form>
+		<label class="label cursor-pointer gap-2 py-0 self-center" title={ i18n.T(ctx, "ShowOutOfStockHelp") }>
+			<input
+				type="checkbox"
+				name="zero"
+				value="1"
+				form="part-search-form"
+				class="toggle toggle-sm toggle-primary"
+				checked?={ f.ShowZero }
+				data-show-zero
+				hx-get="/parts"
+				hx-trigger="change"
+				hx-include="#part-search-form"
+				hx-target="#parts-grid"
+				hx-select="#parts-grid"
+				hx-swap="outerHTML"
+				hx-push-url="true"
+			/>
+			<span class="label-text text-sm whitespace-nowrap">{ i18n.T(ctx, "ShowOutOfStock") }</span>
+		</label>
 		if canWrite {
 			if binID := BinIDFromFilters(f); binID > 0 {
 				@AddExistingPartModal(binID)
