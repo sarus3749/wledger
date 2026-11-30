@@ -73,13 +73,13 @@ type ProjectDetailView struct {
 	LocatableBinCount int
 }
 
-templ ProjectDetail(user auth.User, detail ProjectDetailView, allParts []db.Part, builtBoards int64) {
+templ ProjectDetail(user auth.User, detail ProjectDetailView, builtBoards int64) {
 	@layouts.Base(detail.Project.Name, user) {
-		@ProjectDetailContent(user, detail, allParts, builtBoards)
+		@ProjectDetailContent(user, detail, builtBoards)
 	}
 }
 
-templ ProjectDetailContent(user auth.User, detail ProjectDetailView, allParts []db.Part, builtBoards int64) {
+templ ProjectDetailContent(user auth.User, detail ProjectDetailView, builtBoards int64) {
 	<div id="project-detail-shell" class="space-y-6">
 		@components.PageHeader(
 			detail.Project.Name,
@@ -425,10 +425,10 @@ templ ProjectDetailContent(user auth.User, detail ProjectDetailView, allParts []
 
 		if user.CanWrite() {
 			@components.EditProjectModal(detail.Project)
-			@components.AddBOMItemModal(detail.Project.ID, allParts)
+			@components.AddBOMItemModal(detail.Project.ID)
 			@components.ImportBOMModal(detail.Project.ID)
 			for _, item := range detail.Items {
-				@components.LinkBOMPartModal(detail.Project.ID, item.ID, item.PartID, item.Designator, item.MPN, item.Description, allParts)
+				@components.LinkBOMPartModal(detail.Project.ID, item.ID, item.PartID, item.PartName, item.Designator, item.MPN, item.Description)
 			}
 		}
 	</div>

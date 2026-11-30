@@ -1,0 +1,100 @@
+package components
+
+import (
+	"fmt"
+	"net/url"
+
+	"github.com/tuxedocurly/wledger/internal/i18n"
+)
+
+// BOMPartPickerItem is one inventory part offered when linking a BOM line.
+type BOMPartPickerItem struct {
+	ID         int64
+	Name       string
+	PartNumber string
+	ImagePath  string
+	TotalStock int64
+}
+
+func bomPickerURL(q string, page int) string {
+	v := url.Values{}
+	if q != "" {
+		v.Set("q", q)
+	}
+	v.Set("page", fmt.Sprintf("%d", page))
+	return "/projects/part-picker?" + v.Encode()
+}
+
+// BOMPartChooser replaces a giant <select>: it shows the chosen inventory part and opens a
+// searchable, scrollable list with pictures and stock. The choice ends up in the hidden
+// part_id field of the surrounding form (empty = not linked).
+templ BOMPartChooser(selectedID int64, selectedName string) {
+	{{ idStr := "" }}
+	if selectedID > 0 {
+		{{ idStr = fmt.Sprintf("%d", selectedID) }}
+	}
+	<div x-data={ fmt.Sprintf("{ id: '%s', name: %s, open: false }", idStr, bomJSString(selectedName)) } class="space-y-2" data-bom-part-chooser>
+		<input type="hidden" name="part_id" :value="id"/>
+		<div class="flex items-center gap-2">
+			<div class="flex-1 min-w-0 truncate rounded-lg border border-base-300 bg-base-100 px-3 py-2 text-sm" x-text="name || id || $el.dataset.empty" data-empty={ i18n.T(ctx, "UnlinkedMatchLater") } data-bom-selected></div>
+			<button type="button" class="btn btn-sm btn-outline shrink-0" @click="open = !open" data-bom-browse>{ i18n.T(ctx, "BrowseInventory") }</button>
+			<button type="button" class="btn btn-sm btn-ghost shrink-0" x-show="id" x-cloak @click="id = ''; name = ''" aria-label={ i18n.T(ctx, "Remove") }>✕</button>
+		</div>
+		<div x-show="open" x-cloak class="rounded-lg border border-base-300 bg-base-200/50 p-3">
+			<input
+				type="search"
+				name="q"
+				class="input input-bordered input-sm w-full mb-2"
+				placeholder={ i18n.T(ctx, "SearchPartsPlaceholder") }
+				autocomplete="off"
+				hx-get="/projects/part-picker"
+				hx-trigger="input changed delay:250ms, search, intersect once"
+				hx-target="next [data-bom-results]"
+				hx-swap="innerHTML"
+				hx-params="q"
+			/>
+			<div data-bom-results class="max-h-72 overflow-y-auto"></div>
+		</div>
+	</div>
+}
+
+// BOMPartPickerResults lists matching parts; clicking one selects it in the chooser. A
+// "load more" button appends the next page.
+templ BOMPartPickerResults(items []BOMPartPickerItem, q string, page int, hasMore bool) {
+	if len(items) == 0 && page == 1 {
+		<p class="py-6 text-center text-sm opacity-60">{ i18n.T(ctx, "NoPartsFound") }</p>
+	} else {
+		<ul class="divide-y divide-base-300">
+			for _, it := range items {
+				<li data-bom-part={ fmt.Sprintf("%d", it.ID) }>
+					<button
+						type="button"
+						class="flex w-full items-center gap-3 px-1 py-2 text-left hover:bg-base-300/50"
+						data-part-id={ fmt.Sprintf("%d", it.ID) }
+						data-part-name={ it.Name }
+						@click="id = $el.dataset.partId; name = $el.dataset.partName; open = false"
+					>
+						if it.ImagePath != "" {
+							<img src={ it.ImagePath } alt="" class="h-12 w-12 shrink-0 rounded bg-base-300 object-contain"/>
+						} else {
+							<span class="flex h-12 w-12 shrink-0 items-center justify-center rounded bg-base-300 text-xl opacity-40">📦</span>
+						}
+						<span class="min-w-0 flex-1">
+							<span class="block truncate font-medium" title={ it.Name }>{ it.Name }</span>
+							<span class="block truncate text-xs opacity-60">
+								if it.PartNumber != "" {
+									<span class="font-mono"># { it.PartNumber }</span>
+									<span> · </span>
+								}
+								{ i18n.T(ctx, "Stock") }: { fmt.Sprintf("%d", it.TotalStock) }
+							</span>
+						</span>
+					</button>
+				</li>
+			}
+		</ul>
+		if hasMore {
+			<button type="button" class="btn btn-ghost btn-sm w-full mt-2" hx-get={ bomPickerURL(q, page+1) } hx-target="this" hx-swap="outerHTML" data-bom-more>{ i18n.T(ctx, "LoadMore") }</button>
+		}
+	}
+}
