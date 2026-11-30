@@ -78,6 +78,12 @@ func TestSettingsPage_TabsPerRole(t *testing.T) {
 	}
 	// One form saves the General and LED panels, so those two panels sit inside it.
 	form := admin[strings.Index(admin, `action="/settings" method="POST"`):]
+	if !strings.Contains(form[:200], "data-warn-unsaved") {
+		t.Error("the settings form must warn before leaving with unsaved changes")
+	}
+	if !strings.Contains(form, `name="tab" :value="tab" data-unsaved-ignore`) {
+		t.Error("switching tabs is not an edit: the tab field must be ignored by the warning")
+	}
 	form = form[:strings.Index(form, "</form>")]
 	for _, want := range []string{`id="settings-tab-general"`, `id="settings-tab-led"`, `name="currency"`, `name="hl_count_other_pattern"`, `name="color_locate"`, `name="tab"`} {
 		if !strings.Contains(form, want) {

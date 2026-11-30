@@ -614,6 +614,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         submitGrid() {
+            if (window.WLEDgerUnsaved) window.WLEDgerUnsaved.markSaved();
             this.$refs.gridForm.submit();
         },
 

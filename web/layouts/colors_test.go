@@ -69,6 +69,7 @@ func TestBase_OfflineAssetsHTMXConfigAndDynamicColors(t *testing.T) {
 		`<script src="/static/vendor/alpine.min.js?v=` + web.AssetVersion() + `" defer></script>`,
 		`<script src="/static/vendor/Sortable.min.js?v=` + web.AssetVersion() + `"></script>`,
 		`<script src="/static/vendor/html5-qrcode.min.js?v=` + web.AssetVersion() + `"></script>`,
+		`<script src="/static/js/unsaved_changes.js?v=` + web.AssetVersion() + `"></script>`,
 		`name="htmx-config"`,
 		`&#34;[45]..&#34;`,
 		`&#34;swap&#34;:true`,

@@ -209,7 +209,7 @@ func Settings(user auth.User, s db.Setting, users []db.ListUsersRow, apiTokens .
 				}
 			}
 			if user.IsAdmin() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<form action=\"/settings\" method=\"POST\" class=\"space-y-8\"><input type=\"hidden\" name=\"tab\" :value=\"tab\"><section id=\"settings-tab-general\" role=\"tabpanel\" x-show=\"tab === 'general'\" x-cloak class=\"space-y-8\"><div class=\"card bg-base-200 shadow-xl border border-base-300\"><div class=\"card-body space-y-8\"><div><h3 class=\"font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<form action=\"/settings\" method=\"POST\" class=\"space-y-8\" data-warn-unsaved><input type=\"hidden\" name=\"tab\" :value=\"tab\" data-unsaved-ignore><section id=\"settings-tab-general\" role=\"tabpanel\" x-show=\"tab === 'general'\" x-cloak class=\"space-y-8\"><div class=\"card bg-base-200 shadow-xl border border-base-300\"><div class=\"card-body space-y-8\"><div><h3 class=\"font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
