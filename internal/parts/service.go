@@ -73,11 +73,13 @@ type DocUpload struct {
 }
 
 type CreatePartRequest struct {
-	Name              string
-	Description       string
-	PartNumber        string
-	Manufacturer      string
-	Supplier          string
+	Name         string
+	Description  string
+	PartNumber   string
+	Manufacturer string
+	Supplier     string
+	// Sourcing is free text about where the part comes from (order, seller, price paid...).
+	Sourcing          string
 	BarcodeData       string
 	UnitCost          float64
 	ReorderLevel      int
@@ -89,12 +91,14 @@ type CreatePartRequest struct {
 }
 
 type UpdatePartRequest struct {
-	ID                int64
-	Name              string
-	Description       string
-	PartNumber        string
-	Manufacturer      string
-	Supplier          string
+	ID           int64
+	Name         string
+	Description  string
+	PartNumber   string
+	Manufacturer string
+	Supplier     string
+	// Sourcing is free text about where the part comes from (order, seller, price paid...).
+	Sourcing          string
 	BarcodeData       string
 	UnitCost          float64
 	ReorderLevel      int
@@ -328,6 +332,7 @@ func (s *service) CreatePart(ctx context.Context, req CreatePartRequest) (int64,
 			PartNumber:        sql.NullString{String: req.PartNumber, Valid: req.PartNumber != ""},
 			Manufacturer:      sql.NullString{String: req.Manufacturer, Valid: req.Manufacturer != ""},
 			Supplier:          sql.NullString{String: req.Supplier, Valid: req.Supplier != ""},
+			Sourcing:          sql.NullString{String: req.Sourcing, Valid: req.Sourcing != ""},
 			BarcodeData:       sql.NullString{String: req.BarcodeData, Valid: req.BarcodeData != ""},
 			UnitCost:          sql.NullFloat64{Float64: req.UnitCost, Valid: true},
 			ReorderLevel:      sql.NullInt64{Int64: int64(req.ReorderLevel), Valid: true},
@@ -437,6 +442,7 @@ func (s *service) UpdatePart(ctx context.Context, req UpdatePartRequest) error {
 			PartNumber:        sql.NullString{String: req.PartNumber, Valid: req.PartNumber != ""},
 			Manufacturer:      sql.NullString{String: req.Manufacturer, Valid: req.Manufacturer != ""},
 			Supplier:          sql.NullString{String: req.Supplier, Valid: req.Supplier != ""},
+			Sourcing:          sql.NullString{String: req.Sourcing, Valid: req.Sourcing != ""},
 			BarcodeData:       sql.NullString{String: req.BarcodeData, Valid: req.BarcodeData != ""},
 			UnitCost:          sql.NullFloat64{Float64: req.UnitCost, Valid: true},
 			ReorderLevel:      sql.NullInt64{Int64: int64(req.ReorderLevel), Valid: true},
@@ -540,6 +546,10 @@ func (s *service) UpdatePart(ctx context.Context, req UpdatePartRequest) error {
 		if oldPart.Supplier.String != req.Supplier {
 			oldDiff["supplier"] = oldPart.Supplier.String
 			newDiff["supplier"] = req.Supplier
+		}
+		if oldPart.Sourcing.String != req.Sourcing {
+			oldDiff["sourcing"] = oldPart.Sourcing.String
+			newDiff["sourcing"] = req.Sourcing
 		}
 		if oldPart.BarcodeData.String != req.BarcodeData {
 			oldDiff["barcode_data"] = oldPart.BarcodeData.String
@@ -686,6 +696,7 @@ func (s *service) DuplicatePart(ctx context.Context, id int64, nameSuffix string
 			PartNumber:        src.PartNumber,
 			Manufacturer:      src.Manufacturer,
 			Supplier:          src.Supplier,
+			Sourcing:          src.Sourcing,
 			UnitCost:          src.UnitCost,
 			ReorderLevel:      src.ReorderLevel,
 			MinStockThreshold: src.MinStockThreshold,

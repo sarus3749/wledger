@@ -101,12 +101,14 @@ type HealthResponse struct {
 
 // PartResponse serializes an inventory part and its stock aggregates.
 type PartResponse struct {
-	ID                int64      `json:"id"`
-	Name              string     `json:"name"`
-	Description       string     `json:"description,omitempty"`
-	PartNumber        string     `json:"part_number,omitempty"`
-	Manufacturer      string     `json:"manufacturer,omitempty"`
-	Supplier          string     `json:"supplier,omitempty"`
+	ID           int64  `json:"id"`
+	Name         string `json:"name"`
+	Description  string `json:"description,omitempty"`
+	PartNumber   string `json:"part_number,omitempty"`
+	Manufacturer string `json:"manufacturer,omitempty"`
+	Supplier     string `json:"supplier,omitempty"`
+	// Sourcing is free text about where the part comes from (order, seller, price paid...).
+	Sourcing          string     `json:"sourcing,omitempty"`
 	BarcodeData       string     `json:"barcode_data,omitempty"`
 	UnitCost          float64    `json:"unit_cost"`
 	ReorderLevel      int64      `json:"reorder_level"`
@@ -181,6 +183,7 @@ type CreatePartPayload struct {
 	PartNumber        string        `json:"part_number"`
 	Manufacturer      string        `json:"manufacturer"`
 	Supplier          string        `json:"supplier"`
+	Sourcing          string        `json:"sourcing"`
 	BarcodeData       string        `json:"barcode_data"`
 	UnitCost          float64       `json:"unit_cost"`
 	ReorderLevel      int           `json:"reorder_level"`
@@ -203,6 +206,7 @@ type UpdatePartPayload struct {
 	PartNumber        *string        `json:"part_number"`
 	Manufacturer      *string        `json:"manufacturer"`
 	Supplier          *string        `json:"supplier"`
+	Sourcing          *string        `json:"sourcing"`
 	BarcodeData       *string        `json:"barcode_data"`
 	UnitCost          *float64       `json:"unit_cost"`
 	ReorderLevel      *int           `json:"reorder_level"`

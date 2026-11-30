@@ -1360,5 +1360,11 @@
   },
   "LoadMore": {
     "other": "Загрузить ещё"
+  },
+  "SourcingInfo": {
+    "other": "Сведения о закупке"
+  },
+  "SourcingInfoPlaceholder": {
+    "other": "Номер заказа, продавец, дата, цена…"
   }
 }

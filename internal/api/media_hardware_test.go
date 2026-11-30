@@ -392,3 +392,54 @@ func TestAPI_PartImageCopyFromAnotherPart(t *testing.T) {
 		t.Fatalf("copying an image clobbered the part: %+v", got)
 	}
 }
+
+func TestAPI_PartSourcingRoundTrip(t *testing.T) {
+	dir := t.TempDir()
+	prev := config.DirUploadsImages
+	config.DirUploadsImages = dir
+	t.Cleanup(func() { config.DirUploadsImages = prev })
+
+	h := newHarness(t, false, false)
+	_, tok := seedUserAndToken(t, h.tokenSvc, h.store, "src@example.com", "editor", "read,write", nil)
+
+	rr := doAPIRequest(t, h.handler, http.MethodPost, "/api/v1/parts", tok.Plaintext, map[string]any{"name": "Résistance 10 kΩ", "sourcing": "  Amazon 405-9684736-2057160 · 10/06/2025 "})
+	if rr.Code != http.StatusCreated {
+		t.Fatalf("create: %d %s", rr.Code, rr.Body.String())
+	}
+	var created api.PartDetailResponse
+	decodeBody(t, rr, &created)
+	if created.Sourcing != "Amazon 405-9684736-2057160 · 10/06/2025" {
+		t.Fatalf("sourcing must be returned trimmed on create, got %q", created.Sourcing)
+	}
+	url := "/api/v1/parts/" + strconv.FormatInt(created.ID, 10)
+
+	// A partial update of another field and an image upload both keep the sourcing.
+	if rr := doAPIRequest(t, h.handler, http.MethodPut, url, tok.Plaintext, map[string]any{"description": "film carbone"}); rr.Code != http.StatusOK {
+		t.Fatalf("update: %d %s", rr.Code, rr.Body.String())
+	}
+	if rr := doMultipart(t, h.handler, url+"/image", tok.Plaintext, "image", "p.png", pngBytes(t)); rr.Code != http.StatusOK {
+		t.Fatalf("image: %d %s", rr.Code, rr.Body.String())
+	}
+	get := func() api.PartDetailResponse {
+		var p api.PartDetailResponse
+		decodeBody(t, doAPIRequest(t, h.handler, http.MethodGet, url, tok.Plaintext, nil), &p)
+		return p
+	}
+	if got := get(); got.Sourcing != created.Sourcing || got.Description != "film carbone" {
+		t.Fatalf("a partial update or an image upload must not touch the sourcing: %+v", got)
+	}
+
+	// It can be replaced and cleared.
+	if rr := doAPIRequest(t, h.handler, http.MethodPut, url, tok.Plaintext, map[string]any{"sourcing": "AliExpress 8013"}); rr.Code != http.StatusOK {
+		t.Fatalf("replace: %d", rr.Code)
+	}
+	if got := get(); got.Sourcing != "AliExpress 8013" {
+		t.Fatalf("sourcing not replaced: %q", got.Sourcing)
+	}
+	if rr := doAPIRequest(t, h.handler, http.MethodPut, url, tok.Plaintext, map[string]any{"sourcing": ""}); rr.Code != http.StatusOK {
+		t.Fatalf("clear: %d", rr.Code)
+	}
+	if got := get(); got.Sourcing != "" {
+		t.Fatalf("sourcing not cleared: %q", got.Sourcing)
+	}
+}

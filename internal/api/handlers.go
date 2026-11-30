@@ -349,6 +349,7 @@ func (h *apiHandler) handleCreatePart(w http.ResponseWriter, r *http.Request) {
 		PartNumber:        strings.TrimSpace(payload.PartNumber),
 		Manufacturer:      strings.TrimSpace(payload.Manufacturer),
 		Supplier:          strings.TrimSpace(payload.Supplier),
+		Sourcing:          strings.TrimSpace(payload.Sourcing),
 		BarcodeData:       strings.TrimSpace(payload.BarcodeData),
 		UnitCost:          payload.UnitCost,
 		ReorderLevel:      payload.ReorderLevel,
@@ -371,6 +372,7 @@ func (h *apiHandler) handleCreatePart(w http.ResponseWriter, r *http.Request) {
 				PartNumber:        strings.TrimSpace(payload.PartNumber),
 				Manufacturer:      strings.TrimSpace(payload.Manufacturer),
 				Supplier:          strings.TrimSpace(payload.Supplier),
+				Sourcing:          strings.TrimSpace(payload.Sourcing),
 				BarcodeData:       strings.TrimSpace(payload.BarcodeData),
 				UnitCost:          payload.UnitCost,
 				ReorderLevel:      int64(payload.ReorderLevel),
@@ -445,6 +447,7 @@ func (h *apiHandler) handleUpdatePart(w http.ResponseWriter, r *http.Request) {
 		PartNumber:        existing.Part.PartNumber.String,
 		Manufacturer:      existing.Part.Manufacturer.String,
 		Supplier:          existing.Part.Supplier.String,
+		Sourcing:          existing.Part.Sourcing.String,
 		BarcodeData:       existing.Part.BarcodeData.String,
 		UnitCost:          existing.Part.UnitCost.Float64,
 		ReorderLevel:      int(existing.Part.ReorderLevel.Int64),
@@ -470,6 +473,9 @@ func (h *apiHandler) handleUpdatePart(w http.ResponseWriter, r *http.Request) {
 	}
 	if payload.Supplier != nil {
 		req.Supplier = strings.TrimSpace(*payload.Supplier)
+	}
+	if payload.Sourcing != nil {
+		req.Sourcing = strings.TrimSpace(*payload.Sourcing)
 	}
 	if payload.BarcodeData != nil {
 		req.BarcodeData = strings.TrimSpace(*payload.BarcodeData)
@@ -1284,6 +1290,7 @@ func listPartRowToResponse(row db.ListPartsRow) PartResponse {
 		PartNumber:        row.PartNumber.String,
 		Manufacturer:      row.Manufacturer.String,
 		Supplier:          row.Supplier.String,
+		Sourcing:          row.Sourcing.String,
 		BarcodeData:       row.BarcodeData.String,
 		UnitCost:          row.UnitCost.Float64,
 		ReorderLevel:      row.ReorderLevel.Int64,
@@ -1309,6 +1316,7 @@ func searchPartRowToResponse(row db.SearchPartsRow) PartResponse {
 		PartNumber:        row.PartNumber.String,
 		Manufacturer:      row.Manufacturer.String,
 		Supplier:          row.Supplier.String,
+		Sourcing:          row.Sourcing.String,
 		BarcodeData:       row.BarcodeData.String,
 		UnitCost:          row.UnitCost.Float64,
 		ReorderLevel:      row.ReorderLevel.Int64,
@@ -1415,6 +1423,7 @@ func partDetailToResponse(detail parts.PartDetail, tags []string) PartDetailResp
 			PartNumber:        p.PartNumber.String,
 			Manufacturer:      p.Manufacturer.String,
 			Supplier:          p.Supplier.String,
+			Sourcing:          p.Sourcing.String,
 			BarcodeData:       p.BarcodeData.String,
 			UnitCost:          p.UnitCost.Float64,
 			ReorderLevel:      p.ReorderLevel.Int64,

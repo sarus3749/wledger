@@ -38,6 +38,7 @@ func (h *apiHandler) baseUpdateRequest(r *http.Request, id int64) (parts.UpdateP
 		PartNumber:        existing.Part.PartNumber.String,
 		Manufacturer:      existing.Part.Manufacturer.String,
 		Supplier:          existing.Part.Supplier.String,
+		Sourcing:          existing.Part.Sourcing.String,
 		BarcodeData:       existing.Part.BarcodeData.String,
 		UnitCost:          existing.Part.UnitCost.Float64,
 		ReorderLevel:      int(existing.Part.ReorderLevel.Int64),
