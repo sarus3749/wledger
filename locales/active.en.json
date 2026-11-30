@@ -1309,5 +1309,11 @@
   },
   "LegendSamePart": {
     "other": "Same part elsewhere in this rack"
+  },
+  "ShowOutOfStock": {
+    "other": "Show out of stock"
+  },
+  "ShowOutOfStockHelp": {
+    "other": "Also list parts whose stock is 0"
   }
 }

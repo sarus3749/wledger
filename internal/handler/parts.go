@@ -66,6 +66,7 @@ func (h *Handler) HandlePartsList(w http.ResponseWriter, r *http.Request) {
 		ControllerID: controllerIDStr,
 		Stock:        q.Get("stock"),
 		Sort:         q.Get("sort"),
+		ShowZero:     q.Get("zero") == "1",
 	}
 
 	viewParts, err := h.Parts.ListPartsFiltered(r.Context(), parts.ListPartsFilter{
@@ -73,6 +74,8 @@ func (h *Handler) HandlePartsList(w http.ResponseWriter, r *http.Request) {
 		Page:         page,
 		BinID:        binID,
 		ControllerID: controllerID,
+		// Parts out of stock are hidden unless the "show out of stock" toggle is on.
+		HideZeroStock: !filters.ShowZero,
 	})
 	if err != nil {
 		h.UIError.Respond(w, r, err, "Failed to fetch parts", http.StatusInternalServerError)

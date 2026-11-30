@@ -689,7 +689,7 @@ func TestImageThumbURL_AndCardVsDetailRendering(t *testing.T) {
 	}
 
 	// List cards should use thumbnail URL
-	listReq := httptest.NewRequest("GET", "/parts", nil).WithContext(auth.WithUser(ctx, auth.User{Role: "admin"}))
+	listReq := httptest.NewRequest("GET", "/parts?zero=1", nil).WithContext(auth.WithUser(ctx, auth.User{Role: "admin"}))
 	listRR := httptest.NewRecorder()
 	h.HandlePartsList(listRR, listReq)
 	if !strings.Contains(listRR.Body.String(), "/uploads/images/part_hasthumb_thumb.jpg") {

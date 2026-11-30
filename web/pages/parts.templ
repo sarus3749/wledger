@@ -340,6 +340,9 @@ func partsScrollURL(page int, search string, binID *int64, filters ...components
 	if f.Sort != "" {
 		vals.Set("sort", f.Sort)
 	}
+	if f.ShowZero {
+		vals.Set("zero", "1")
+	}
 	return "/parts?" + vals.Encode()
 }
 

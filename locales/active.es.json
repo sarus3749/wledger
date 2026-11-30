@@ -1309,5 +1309,11 @@
   },
   "LegendSamePart": {
     "other": "Mismo artículo en otro lugar de este rack"
+  },
+  "ShowOutOfStock": {
+    "other": "Mostrar sin stock"
+  },
+  "ShowOutOfStockHelp": {
+    "other": "Incluir también los artículos con stock 0"
   }
 }

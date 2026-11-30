@@ -45,6 +45,8 @@ type ListPartsFilter struct {
 	Page         int
 	BinID        *int64
 	ControllerID *int64
+	// HideZeroStock leaves out parts whose total stock is 0.
+	HideZeroStock bool
 }
 
 type PartDetail struct {
@@ -174,6 +176,11 @@ func (s *service) ListPartsFiltered(ctx context.Context, filter ListPartsFilter)
 		controllerIDParam = sql.NullInt64{Int64: *filter.ControllerID, Valid: true}
 	}
 
+	hideZero := int64(0)
+	if filter.HideZeroStock {
+		hideZero = 1
+	}
+
 	var viewParts []pages.PartView
 	if strings.TrimSpace(filter.Search) != "" {
 		// FTS5 Search
@@ -185,6 +192,7 @@ func (s *service) ListPartsFiltered(ctx context.Context, filter ListPartsFilter)
 			Query:        sql.NullString{String: query, Valid: true},
 			BinID:        binIDParam,
 			ControllerID: controllerIDParam,
+			HideZero:     hideZero,
 			Limit:        int64(limit),
 			Offset:       int64(offset),
 		})
@@ -213,6 +221,7 @@ func (s *service) ListPartsFiltered(ctx context.Context, filter ListPartsFilter)
 		rows, err := s.store.ListParts(ctx, db.ListPartsParams{
 			BinID:        binIDParam,
 			ControllerID: controllerIDParam,
+			HideZero:     hideZero,
 			Limit:        int64(limit),
 			Offset:       int64(offset),
 		})
