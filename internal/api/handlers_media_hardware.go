@@ -336,7 +336,7 @@ func (h *apiHandler) handleDeleteContainer(w http.ResponseWriter, r *http.Reques
 	writeJSON(w, http.StatusOK, map[string]any{"deleted": true, "id": id})
 }
 
-// handleUpdateBin renames a bin. Position and LED mapping are preserved.
+// handleUpdateBin renames and/or resizes (col_span/row_span) a bin. Position and LED mapping are preserved.
 func (h *apiHandler) handleUpdateBin(w http.ResponseWriter, r *http.Request) {
 	if h.deps.Store == nil {
 		writeError(w, http.StatusNotImplemented, "store not configured")
@@ -352,9 +352,19 @@ func (h *apiHandler) handleUpdateBin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if payload.Name == nil || strings.TrimSpace(*payload.Name) == "" {
-		writeError(w, http.StatusBadRequest, "bin name is required")
+	if payload.Name == nil && payload.ColSpan == nil && payload.RowSpan == nil {
+		writeError(w, http.StatusBadRequest, "provide name, col_span or row_span")
 		return
+	}
+	if payload.Name != nil && strings.TrimSpace(*payload.Name) == "" {
+		writeError(w, http.StatusBadRequest, "bin name must not be empty")
+		return
+	}
+	for _, sp := range []*int64{payload.ColSpan, payload.RowSpan} {
+		if sp != nil && (*sp < 1 || *sp > 64) {
+			writeError(w, http.StatusBadRequest, "col_span and row_span must be between 1 and 64")
+			return
+		}
 	}
 	bin, err := h.deps.Store.GetBin(r.Context(), id)
 	if err != nil {
@@ -365,17 +375,53 @@ func (h *apiHandler) handleUpdateBin(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "failed to load bin")
 		return
 	}
-	if err := h.deps.Store.UpdateBin(r.Context(), db.UpdateBinParams{
-		ID:       id,
-		Name:     strings.TrimSpace(*payload.Name),
-		LedIndex: bin.LedIndex,
-		Width:    bin.Width,
-		GridX:    bin.GridX,
-		GridY:    bin.GridY,
-	}); err != nil {
-		writeMappedError(w, err, "failed to update bin")
-		return
+	if payload.Name != nil {
+		name := strings.TrimSpace(*payload.Name)
+		if err := h.deps.Store.UpdateBin(r.Context(), db.UpdateBinParams{
+			ID:       id,
+			Name:     name,
+			LedIndex: bin.LedIndex,
+			Width:    bin.Width,
+			GridX:    bin.GridX,
+			GridY:    bin.GridY,
+		}); err != nil {
+			writeMappedError(w, err, "failed to update bin")
+			return
+		}
+		bin.Name = name
 	}
-	bin.Name = strings.TrimSpace(*payload.Name)
+	if payload.ColSpan != nil || payload.RowSpan != nil {
+		cs, rs := maxInt64(bin.ColSpan, 1), maxInt64(bin.RowSpan, 1)
+		if payload.ColSpan != nil {
+			cs = *payload.ColSpan
+		}
+		if payload.RowSpan != nil {
+			rs = *payload.RowSpan
+		}
+		siblings, err := h.deps.Store.GetBinsByContainer(r.Context(), bin.ContainerID)
+		if err != nil {
+			writeError(w, http.StatusInternalServerError, "failed to load container bins")
+			return
+		}
+		for _, o := range siblings {
+			if o.ID == bin.ID {
+				continue
+			}
+			ocs, ors := maxInt64(o.ColSpan, 1), maxInt64(o.RowSpan, 1)
+			if !bin.GridX.Valid || !bin.GridY.Valid || !o.GridX.Valid || !o.GridY.Valid {
+				continue
+			}
+			bx, by, ox, oy := bin.GridX.Int64, bin.GridY.Int64, o.GridX.Int64, o.GridY.Int64
+			if bx < ox+ocs && ox < bx+cs && by < oy+ors && oy < by+rs {
+				writeError(w, http.StatusConflict, fmt.Sprintf("that size would cover bin %q", o.Name))
+				return
+			}
+		}
+		if err := h.deps.Store.SetBinSpan(r.Context(), db.SetBinSpanParams{ColSpan: cs, RowSpan: rs, ID: bin.ID}); err != nil {
+			writeMappedError(w, err, "failed to resize bin")
+			return
+		}
+		bin.ColSpan, bin.RowSpan = cs, rs
+	}
 	writeJSON(w, http.StatusOK, binToResponse(bin))
 }

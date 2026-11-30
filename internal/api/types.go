@@ -278,6 +278,10 @@ type CreateContainerPayload struct {
 // UpdateBinPayload is the JSON request body for PATCH /api/v1/bins/{id}.
 type UpdateBinPayload struct {
 	Name *string `json:"name"`
+	// ColSpan/RowSpan resize the drawer in grid cells (1-64). Sizes that would cover
+	// another bin of the container are rejected with 409.
+	ColSpan *int64 `json:"col_span"`
+	RowSpan *int64 `json:"row_span"`
 }
 
 // ContainerResponse serializes a container with optional WLED controller binding and bins.

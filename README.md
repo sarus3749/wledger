@@ -50,7 +50,7 @@ This fork layers on features that were missing for day-to-day use. Everything be
 - **Attach a project to a GitHub repository** (`owner/repo` or any github.com URL). Pushing the BOM to it is planned.
 
 **API**
-- Upload and delete part images (`POST` / `DELETE /api/v1/parts/{id}/image`), create/list/delete containers (including compound ones) and edit bins (`PATCH /api/v1/bins/{id}`). Project summaries include `github_repo`.
+- Upload and delete part images (`POST` / `DELETE /api/v1/parts/{id}/image`), create/list/delete containers (including compound ones) and edit bins (`PATCH /api/v1/bins/{id}`: rename and/or resize with `col_span` / `row_span`; overlaps return 409). Project summaries include `github_repo`.
 
 **Delivery**
 - A GitHub Actions workflow builds and publishes a `linux/amd64` image to GHCR, and static assets carry a content hash so a reverse proxy never serves stale files.
