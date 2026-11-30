@@ -78,6 +78,12 @@ templ PartDetail(user auth.User, part db.Part, stock []db.GetPartAssignmentsRow,
 										<span class="font-medium">{ part.Supplier.String }</span>
 									</div>
 								}
+								if part.Sourcing.Valid && part.Sourcing.String != "" {
+									<div class="flex flex-col gap-1" data-part-sourcing>
+										<span class="opacity-70">{ i18n.T(ctx, "SourcingInfo") }</span>
+										<span class="whitespace-pre-line break-words">{ part.Sourcing.String }</span>
+									</div>
+								}
 								if part.BarcodeData.Valid && part.BarcodeData.String != "" {
 									<div class="flex justify-between">
 										<span class="opacity-70">{ i18n.T(ctx, "Barcode") }</span>

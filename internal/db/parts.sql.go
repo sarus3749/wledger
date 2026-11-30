@@ -14,11 +14,11 @@ const createPart = `-- name: CreatePart :one
 INSERT INTO parts (
     name, description, part_number, manufacturer, supplier, 
     unit_cost, reorder_level, min_stock_threshold, 
-    image_path, barcode_data
+    image_path, barcode_data, sourcing
 ) VALUES (
     ?, ?, ?, ?, ?, 
     ?, ?, ?, 
-    ?, ?
+    ?, ?, ?
 ) RETURNING id
 `
 
@@ -33,6 +33,7 @@ type CreatePartParams struct {
 	MinStockThreshold sql.NullInt64   `json:"min_stock_threshold"`
 	ImagePath         sql.NullString  `json:"image_path"`
 	BarcodeData       sql.NullString  `json:"barcode_data"`
+	Sourcing          sql.NullString  `json:"sourcing"`
 }
 
 func (q *Queries) CreatePart(ctx context.Context, arg CreatePartParams) (int64, error) {
@@ -47,6 +48,7 @@ func (q *Queries) CreatePart(ctx context.Context, arg CreatePartParams) (int64, 
 		arg.MinStockThreshold,
 		arg.ImagePath,
 		arg.BarcodeData,
+		arg.Sourcing,
 	)
 	var id int64
 	err := row.Scan(&id)
@@ -282,7 +284,7 @@ func (q *Queries) GetAllPartLinks(ctx context.Context) ([]PartLink, error) {
 }
 
 const getAllParts = `-- name: GetAllParts :many
-SELECT id, name, description, part_number, manufacturer, supplier, unit_cost, reorder_level, min_stock_threshold, barcode_data, image_path, is_favorite, tags, created_at, updated_at FROM parts ORDER BY id
+SELECT id, name, description, part_number, manufacturer, supplier, unit_cost, reorder_level, min_stock_threshold, barcode_data, image_path, is_favorite, tags, created_at, updated_at, sourcing FROM parts ORDER BY id
 `
 
 func (q *Queries) GetAllParts(ctx context.Context) ([]Part, error) {
@@ -310,6 +312,7 @@ func (q *Queries) GetAllParts(ctx context.Context) ([]Part, error) {
 			&i.Tags,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Sourcing,
 		); err != nil {
 			return nil, err
 		}
@@ -357,7 +360,7 @@ func (q *Queries) GetAssignmentID(ctx context.Context, arg GetAssignmentIDParams
 }
 
 const getPart = `-- name: GetPart :one
-SELECT id, name, description, part_number, manufacturer, supplier, unit_cost, reorder_level, min_stock_threshold, barcode_data, image_path, is_favorite, tags, created_at, updated_at FROM parts WHERE id = ?
+SELECT id, name, description, part_number, manufacturer, supplier, unit_cost, reorder_level, min_stock_threshold, barcode_data, image_path, is_favorite, tags, created_at, updated_at, sourcing FROM parts WHERE id = ?
 `
 
 func (q *Queries) GetPart(ctx context.Context, id int64) (Part, error) {
@@ -379,6 +382,7 @@ func (q *Queries) GetPart(ctx context.Context, id int64) (Part, error) {
 		&i.Tags,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Sourcing,
 	)
 	return i, err
 }
@@ -604,7 +608,7 @@ WITH stock_totals AS (
     FROM part_assignments
     GROUP BY part_id
 )
-SELECT p.id, p.name, p.description, p.part_number, p.manufacturer, p.supplier, p.unit_cost, p.reorder_level, p.min_stock_threshold, p.barcode_data, p.image_path, p.is_favorite, p.tags, p.created_at, p.updated_at,
+SELECT p.id, p.name, p.description, p.part_number, p.manufacturer, p.supplier, p.unit_cost, p.reorder_level, p.min_stock_threshold, p.barcode_data, p.image_path, p.is_favorite, p.tags, p.created_at, p.updated_at, p.sourcing,
     CAST(COALESCE(st.total_stock, 0) AS INTEGER) AS total_stock,
     CAST(COALESCE(st.valid_stock, 0) AS INTEGER) AS valid_stock,
     CAST(COALESCE(st.orphaned_stock, 0) AS INTEGER) AS orphaned_stock
@@ -655,6 +659,7 @@ type ListPartsRow struct {
 	Tags              sql.NullString  `json:"tags"`
 	CreatedAt         sql.NullTime    `json:"created_at"`
 	UpdatedAt         sql.NullTime    `json:"updated_at"`
+	Sourcing          sql.NullString  `json:"sourcing"`
 	TotalStock        int64           `json:"total_stock"`
 	ValidStock        int64           `json:"valid_stock"`
 	OrphanedStock     int64           `json:"orphaned_stock"`
@@ -691,6 +696,7 @@ func (q *Queries) ListParts(ctx context.Context, arg ListPartsParams) ([]ListPar
 			&i.Tags,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Sourcing,
 			&i.TotalStock,
 			&i.ValidStock,
 			&i.OrphanedStock,
@@ -728,11 +734,11 @@ const restorePart = `-- name: RestorePart :exec
 INSERT INTO parts (
     id, name, description, part_number, manufacturer, supplier, 
     unit_cost, reorder_level, min_stock_threshold, 
-    image_path, barcode_data, is_favorite, tags, created_at, updated_at
+    image_path, barcode_data, is_favorite, tags, created_at, updated_at, sourcing
 ) VALUES (
     ?, ?, ?, ?, ?, ?, 
     ?, ?, ?, 
-    ?, ?, ?, ?, ?, ?
+    ?, ?, ?, ?, ?, ?, ?
 )
 `
 
@@ -752,6 +758,7 @@ type RestorePartParams struct {
 	Tags              sql.NullString  `json:"tags"`
 	CreatedAt         sql.NullTime    `json:"created_at"`
 	UpdatedAt         sql.NullTime    `json:"updated_at"`
+	Sourcing          sql.NullString  `json:"sourcing"`
 }
 
 func (q *Queries) RestorePart(ctx context.Context, arg RestorePartParams) error {
@@ -771,6 +778,7 @@ func (q *Queries) RestorePart(ctx context.Context, arg RestorePartParams) error 
 		arg.Tags,
 		arg.CreatedAt,
 		arg.UpdatedAt,
+		arg.Sourcing,
 	)
 	return err
 }
@@ -873,7 +881,7 @@ WITH stock_totals AS (
     FROM part_assignments
     GROUP BY part_id
 )
-SELECT p.id, p.name, p.description, p.part_number, p.manufacturer, p.supplier, p.unit_cost, p.reorder_level, p.min_stock_threshold, p.barcode_data, p.image_path, p.is_favorite, p.tags, p.created_at, p.updated_at,
+SELECT p.id, p.name, p.description, p.part_number, p.manufacturer, p.supplier, p.unit_cost, p.reorder_level, p.min_stock_threshold, p.barcode_data, p.image_path, p.is_favorite, p.tags, p.created_at, p.updated_at, p.sourcing,
     CAST(COALESCE(st.total_stock, 0) AS INTEGER) AS total_stock,
     CAST(COALESCE(st.valid_stock, 0) AS INTEGER) AS valid_stock,
     CAST(COALESCE(st.orphaned_stock, 0) AS INTEGER) AS orphaned_stock
@@ -927,6 +935,7 @@ type SearchPartsRow struct {
 	Tags              sql.NullString  `json:"tags"`
 	CreatedAt         sql.NullTime    `json:"created_at"`
 	UpdatedAt         sql.NullTime    `json:"updated_at"`
+	Sourcing          sql.NullString  `json:"sourcing"`
 	TotalStock        int64           `json:"total_stock"`
 	ValidStock        int64           `json:"valid_stock"`
 	OrphanedStock     int64           `json:"orphaned_stock"`
@@ -964,6 +973,7 @@ func (q *Queries) SearchParts(ctx context.Context, arg SearchPartsParams) ([]Sea
 			&i.Tags,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Sourcing,
 			&i.TotalStock,
 			&i.ValidStock,
 			&i.OrphanedStock,
@@ -988,13 +998,14 @@ UPDATE parts SET
     part_number = ?3, 
     manufacturer = ?4, 
     supplier = ?5, 
-    unit_cost = ?6, 
-    reorder_level = ?7, 
-    min_stock_threshold = ?8, 
-    barcode_data = ?9,
-    image_path = ?10,
+    sourcing = ?6,
+    unit_cost = ?7, 
+    reorder_level = ?8, 
+    min_stock_threshold = ?9, 
+    barcode_data = ?10,
+    image_path = ?11,
     updated_at = CURRENT_TIMESTAMP
-WHERE id = ?11
+WHERE id = ?12
 `
 
 type UpdatePartParams struct {
@@ -1003,6 +1014,7 @@ type UpdatePartParams struct {
 	PartNumber        sql.NullString  `json:"part_number"`
 	Manufacturer      sql.NullString  `json:"manufacturer"`
 	Supplier          sql.NullString  `json:"supplier"`
+	Sourcing          sql.NullString  `json:"sourcing"`
 	UnitCost          sql.NullFloat64 `json:"unit_cost"`
 	ReorderLevel      sql.NullInt64   `json:"reorder_level"`
 	MinStockThreshold sql.NullInt64   `json:"min_stock_threshold"`
@@ -1018,6 +1030,7 @@ func (q *Queries) UpdatePart(ctx context.Context, arg UpdatePartParams) error {
 		arg.PartNumber,
 		arg.Manufacturer,
 		arg.Supplier,
+		arg.Sourcing,
 		arg.UnitCost,
 		arg.ReorderLevel,
 		arg.MinStockThreshold,

@@ -3,6 +3,7 @@ package components
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"strings"
 	"testing"
 
@@ -83,5 +84,15 @@ func TestPartForm_PasteAndCameraControls(t *testing.T) {
 	// Messages used by the script are translated server-side.
 	if !strings.Contains(html, "data-error-camera=") || !strings.Contains(html, "data-error-no-image=") {
 		t.Error("the camera dialog must carry its translated messages")
+	}
+}
+
+func TestPartForm_HasSourcingTextarea(t *testing.T) {
+	html := renderPartForm(t, true, db.Part{ID: 3, Name: "R", Sourcing: sql.NullString{String: "Amazon 405-1", Valid: true}})
+	if !strings.Contains(html, `<textarea id="sourcing" name="sourcing"`) || !strings.Contains(html, ">Amazon 405-1</textarea>") {
+		t.Error("the edit form must offer the sourcing field, prefilled")
+	}
+	if !strings.Contains(renderPartForm(t, false, db.Part{}), `name="sourcing"`) {
+		t.Error("the create form must offer the sourcing field too")
 	}
 }

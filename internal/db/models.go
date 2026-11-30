@@ -123,6 +123,7 @@ type Part struct {
 	Tags              sql.NullString  `json:"tags"`
 	CreatedAt         sql.NullTime    `json:"created_at"`
 	UpdatedAt         sql.NullTime    `json:"updated_at"`
+	Sourcing          sql.NullString  `json:"sourcing"`
 }
 
 type PartAiPrompt struct {

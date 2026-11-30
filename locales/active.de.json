@@ -1360,5 +1360,11 @@
   },
   "LoadMore": {
     "other": "Mehr laden"
+  },
+  "SourcingInfo": {
+    "other": "Bezugsinformationen"
+  },
+  "SourcingInfoPlaceholder": {
+    "other": "Bestellnummer, Verkäufer, Datum, gezahlter Preis…"
   }
 }

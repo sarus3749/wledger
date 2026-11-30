@@ -91,11 +91,11 @@ SELECT * FROM part_ai_prompts ORDER BY id;
 INSERT INTO parts (
     id, name, description, part_number, manufacturer, supplier, 
     unit_cost, reorder_level, min_stock_threshold, 
-    image_path, barcode_data, is_favorite, tags, created_at, updated_at
+    image_path, barcode_data, is_favorite, tags, created_at, updated_at, sourcing
 ) VALUES (
     ?, ?, ?, ?, ?, ?, 
     ?, ?, ?, 
-    ?, ?, ?, ?, ?, ?
+    ?, ?, ?, ?, ?, ?, ?
 );
 
 -- name: RestorePartLink :exec
@@ -114,11 +114,11 @@ INSERT INTO part_ai_prompts (id, part_id, prompt_text, ai_response, model_used, 
 INSERT INTO parts (
     name, description, part_number, manufacturer, supplier, 
     unit_cost, reorder_level, min_stock_threshold, 
-    image_path, barcode_data
+    image_path, barcode_data, sourcing
 ) VALUES (
     ?, ?, ?, ?, ?, 
     ?, ?, ?, 
-    ?, ?
+    ?, ?, ?
 ) RETURNING id;
 
 -- name: UpdatePart :exec
@@ -128,6 +128,7 @@ UPDATE parts SET
     part_number = sqlc.arg('part_number'), 
     manufacturer = sqlc.arg('manufacturer'), 
     supplier = sqlc.arg('supplier'), 
+    sourcing = sqlc.arg('sourcing'),
     unit_cost = sqlc.arg('unit_cost'), 
     reorder_level = sqlc.arg('reorder_level'), 
     min_stock_threshold = sqlc.arg('min_stock_threshold'), 
