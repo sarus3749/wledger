@@ -97,6 +97,9 @@ type UpdatePartRequest struct {
 	ReorderLevel      int
 	MinStockThreshold int
 	Image             *DocUpload
+	// CopyImageFromPart gives the part a copy of another part's image (used when no
+	// image is uploaded in the same request).
+	CopyImageFromPart int64
 	RemoveImage       bool
 	ExistingLinks     []LinkDTO
 	NewLinks          []LinkDTO
@@ -401,6 +404,17 @@ func (s *service) UpdatePart(ctx context.Context, req UpdatePartRequest) error {
 				s.logger.Debug("new image uploaded", "id", req.ID, "path", newImagePath)
 			} else {
 				s.logger.Warn("failed to process new image upload", "err", err)
+			}
+		}
+	}
+
+	if req.CopyImageFromPart > 0 && !uploadedNewImage {
+		if src, srcErr := s.store.GetPart(ctx, req.CopyImageFromPart); srcErr == nil && src.ImagePath.Valid && src.ImagePath.String != "" {
+			if name, copyErr := images.CopyImage(src.ImagePath.String); copyErr == nil {
+				newImagePath = config.UrlPrefixImages + name
+				uploadedNewImage = true
+			} else {
+				s.logger.Warn("could not copy the source part image", "from", req.CopyImageFromPart, "err", copyErr)
 			}
 		}
 	}
