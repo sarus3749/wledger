@@ -251,6 +251,47 @@ func (q *Queries) ListBinContents(ctx context.Context) ([]ListBinContentsRow, er
 	return items, nil
 }
 
+const listEmptyBins = `-- name: ListEmptyBins :many
+SELECT b.id, b.name, b.container_id, b.led_index, b.width, b.grid_x, b.grid_y, b.col_span, b.row_span
+FROM bins b
+WHERE COALESCE((SELECT SUM(pa.quantity) FROM part_assignments pa WHERE pa.bin_id = b.id), 0) <= 0
+ORDER BY b.container_id, b.id
+`
+
+// Drawers holding no stock at all (no assignment, or only zero-quantity ones).
+func (q *Queries) ListEmptyBins(ctx context.Context) ([]Bin, error) {
+	rows, err := q.db.QueryContext(ctx, listEmptyBins)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Bin
+	for rows.Next() {
+		var i Bin
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.ContainerID,
+			&i.LedIndex,
+			&i.Width,
+			&i.GridX,
+			&i.GridY,
+			&i.ColSpan,
+			&i.RowSpan,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const restoreBin = `-- name: RestoreBin :exec
 INSERT INTO bins (id, name, container_id, led_index, width, grid_x, grid_y, col_span, row_span)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)

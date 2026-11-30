@@ -628,6 +628,41 @@ func (c *Client) LightRangesWithPort(ctx context.Context, ip string, port sql.Nu
 	return c.SetStateWithPort(ctx, ip, port, pixelPayload)
 }
 
+// PixelFrameWithPort sends only the individual-LED overrides of an already primed locate
+// (see LightRangesWithPort). The animation loop uses it to redraw blinking and pulsing
+// ranges without re-priming the segments.
+func (c *Client) PixelFrameWithPort(ctx context.Context, ip string, port sql.NullInt64, wipeCount int, bySeg map[int][]LEDRange) error {
+	if wipeCount <= 0 {
+		wipeCount = DefaultWipeLEDs
+	}
+	ids := make([]int, 0, len(bySeg))
+	for id, ranges := range bySeg {
+		for _, r := range ranges {
+			if end := r.Start + r.Count; end > wipeCount {
+				wipeCount = end
+			}
+		}
+		ids = append(ids, id)
+	}
+	sort.Ints(ids)
+	segs := make([]map[string]any, 0, len(ids))
+	for _, id := range ids {
+		ind := make([]any, 0, 3+len(bySeg[id])*3)
+		ind = append(ind, 0, wipeCount, []int{0, 0, 0})
+		for _, r := range bySeg[id] {
+			if r.Count < 1 {
+				continue
+			}
+			ind = append(ind, r.Start, r.Start+r.Count, []int{int(r.RGB[0]), int(r.RGB[1]), int(r.RGB[2])})
+		}
+		segs = append(segs, map[string]any{"id": id, "i": ind})
+	}
+	if len(segs) == 0 {
+		return nil
+	}
+	return c.SetStateWithPort(ctx, ip, port, map[string]any{"tt": 0, "seg": segs})
+}
+
 // RestoreStateWithPort reapplies a pre-locate WLED snapshot, unfreezing segments when appropriate.
 func (c *Client) RestoreStateWithPort(ctx context.Context, ip string, port sql.NullInt64, snap *WLEDSnapshot) error {
 	if snap == nil || snap.State == nil {

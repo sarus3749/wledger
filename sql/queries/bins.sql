@@ -75,3 +75,10 @@ FROM part_assignments pa
 JOIN parts p ON pa.part_id = p.id
 WHERE pa.bin_id IS NOT NULL AND pa.quantity > 0
 ORDER BY pa.bin_id, p.name;
+
+-- name: ListEmptyBins :many
+-- Drawers holding no stock at all (no assignment, or only zero-quantity ones).
+SELECT b.*
+FROM bins b
+WHERE COALESCE((SELECT SUM(pa.quantity) FROM part_assignments pa WHERE pa.bin_id = b.id), 0) <= 0
+ORDER BY b.container_id, b.id;

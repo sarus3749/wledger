@@ -10,6 +10,7 @@ import (
 	"github.com/tuxedocurly/wledger/internal/auth"
 	"github.com/tuxedocurly/wledger/internal/currency"
 	"github.com/tuxedocurly/wledger/internal/db"
+	"github.com/tuxedocurly/wledger/internal/highlight"
 )
 
 type Service interface {
@@ -56,10 +57,14 @@ type UpdateSettingsParams struct {
 	Currency *string
 	// DashboardBinHover turns the contents popup on dashboard drawers on or off; nil leaves it unchanged.
 	DashboardBinHover *bool
-	ColorLocate            string
-	ColorOk                string
-	ColorLow               string
-	ColorCritical          string
+	// LocateColorByStock colours a located drawer by its stock level; nil leaves it unchanged.
+	LocateColorByStock *bool
+	// Highlight replaces the drawer lighting states, colours and patterns; nil leaves them unchanged.
+	Highlight     *highlight.Config
+	ColorLocate   string
+	ColorOk       string
+	ColorLow      string
+	ColorCritical string
 }
 
 type CreateUserParams struct {
@@ -90,6 +95,15 @@ func (s *service) UpdateSettings(ctx context.Context, params UpdateSettingsParam
 		hoverParam = sql.NullBool{Bool: *params.DashboardBinHover, Valid: true}
 	}
 
+	var byStockParam sql.NullBool
+	if params.LocateColorByStock != nil {
+		byStockParam = sql.NullBool{Bool: *params.LocateColorByStock, Valid: true}
+	}
+	var highlightParam sql.NullString
+	if params.Highlight != nil {
+		highlightParam = sql.NullString{String: params.Highlight.JSON(), Valid: true}
+	}
+
 	// Fetch current for diffing
 	current, _ := s.store.GetSettings(ctx)
 
@@ -112,6 +126,8 @@ func (s *service) UpdateSettings(ctx context.Context, params UpdateSettingsParam
 			ControllerPingIntervalSeconds: pingIntervalParam,
 			Currency:                      currencyParam,
 			DashboardBinHover:             hoverParam,
+			LocateColorByStock:            byStockParam,
+			HighlightJson:                 highlightParam,
 		})
 		if err != nil {
 			return err
@@ -159,6 +175,14 @@ func (s *service) UpdateSettings(ctx context.Context, params UpdateSettingsParam
 		if hoverParam.Valid && current.DashboardBinHover != hoverParam.Bool {
 			oldDiff["dashboard_bin_hover"] = current.DashboardBinHover
 			newDiff["dashboard_bin_hover"] = hoverParam.Bool
+		}
+		if byStockParam.Valid && current.LocateColorByStock.Bool != byStockParam.Bool {
+			oldDiff["locate_color_by_stock"] = current.LocateColorByStock.Bool
+			newDiff["locate_color_by_stock"] = byStockParam.Bool
+		}
+		if highlightParam.Valid && highlight.Parse(current.HighlightJson.String).JSON() != highlightParam.String {
+			oldDiff["highlight"] = highlight.Parse(current.HighlightJson.String)
+			newDiff["highlight"] = highlight.Parse(highlightParam.String)
 		}
 		if currencyParam.Valid && current.Currency != currencyParam.String {
 			oldDiff["currency"] = current.Currency
@@ -246,4 +270,3 @@ func (s *service) ForceReset(ctx context.Context, id int64) error {
 
 	return nil
 }
-

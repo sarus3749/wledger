@@ -1,15 +1,47 @@
 package pages
 
 import (
+	"encoding/json"
 	"fmt"
 	"github.com/tuxedocurly/wledger/internal/auth"
 	"github.com/tuxedocurly/wledger/internal/currency"
 	"github.com/tuxedocurly/wledger/internal/db"
+	"github.com/tuxedocurly/wledger/internal/highlight"
 	"github.com/tuxedocurly/wledger/internal/i18n"
 	"github.com/tuxedocurly/wledger/web/components"
 	"github.com/tuxedocurly/wledger/web/icons"
 	"github.com/tuxedocurly/wledger/web/layouts"
 )
+
+// settingsTabs lists the tabs the user can see, in display order.
+func settingsTabs(user auth.User) []string {
+	if user.IsAdmin() {
+		return []string{"general", "led", "users", "account", "backup"}
+	}
+	return []string{"account"}
+}
+
+func settingsTabLabelKey(tab string) string {
+	switch tab {
+	case "general":
+		return "SettingsTabGeneral"
+	case "led":
+		return "SettingsTabLED"
+	case "users":
+		return "SettingsTabUsers"
+	case "backup":
+		return "SettingsTabBackup"
+	default:
+		return "SettingsTabAccount"
+	}
+}
+
+// settingsTabsData is the Alpine state of the tabs: the tab comes from ?tab= (so a redirect
+// after saving reopens it) and falls back to the first one the user may see.
+func settingsTabsData(tabs []string) string {
+	list, _ := json.Marshal(tabs)
+	return fmt.Sprintf("{ tab: '', tabs: %s, init() { const t = new URLSearchParams(location.search).get('tab'); this.tab = this.tabs.includes(t) ? t : this.tabs[0]; }, select(t) { this.tab = t; history.replaceState(null, '', '?tab=' + t); } }", list)
+}
 
 templ Settings(user auth.User, s db.Setting, users []db.ListUsersRow, apiTokens ...[]db.ListAPITokensByUserRow) {
 	{{
@@ -17,12 +49,189 @@ templ Settings(user auth.User, s db.Setting, users []db.ListUsersRow, apiTokens 
 		if len(apiTokens) > 0 {
 			tokens = apiTokens[0]
 		}
+		tabs := settingsTabs(user)
 	}}
 	@layouts.Base(i18n.T(ctx, "Settings"), user) {
 		<div class="max-w-4xl mx-auto w-full">
 			@components.PageHeader(i18n.T(ctx, "Settings"), i18n.T(ctx, "SettingsDescription"), nil)
-			<div class="space-y-8">
+			<div x-data={ settingsTabsData(tabs) } x-init="init()">
+				if len(tabs) > 1 {
+					<div role="tablist" class="tabs tabs-border mb-6 overflow-x-auto">
+						for _, t := range tabs {
+							<button
+								type="button"
+								role="tab"
+								class="tab whitespace-nowrap"
+								:class={ fmt.Sprintf("{ 'tab-active': tab === '%s' }", t) }
+								:aria-selected={ fmt.Sprintf("tab === '%s'", t) }
+								aria-controls={ "settings-tab-" + t }
+								@click={ fmt.Sprintf("select('%s')", t) }
+								data-settings-tab={ t }
+							>{ i18n.T(ctx, settingsTabLabelKey(t)) }</button>
+						}
+					</div>
+				}
 				if user.IsAdmin() {
+					<form action="/settings" method="POST" class="space-y-8">
+						<input type="hidden" name="tab" :value="tab"/>
+				<section id="settings-tab-general" role="tabpanel" x-show="tab === 'general'" x-cloak class="space-y-8">
+<div class="card bg-base-200 shadow-xl border border-base-300"><div class="card-body space-y-8">
+								<div>
+									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2">
+										@icons.Lock(templ.Attributes{"class": "w-5 h-5"})
+										{ i18n.T(ctx, "General") }
+									</h3>
+									<div class="form-control bg-base-100 p-4 rounded-lg border border-base-300">
+										<label class="label cursor-pointer justify-start gap-4 items-center">
+											<input
+												type="checkbox"
+												name="require_auth"
+												class="toggle toggle-primary mt-1"
+												if s.RequireAuthForRead.Bool {
+													checked
+												}
+											/>
+											<div class="flex flex-col flex-1 min-w-0">
+												<span class="label-text font-medium whitespace-normal">{ i18n.T(ctx, "RequireReadAuthLabel") }</span>
+											</div>
+										</label>
+									</div>
+									<div class="form-control bg-base-100 p-4 rounded-lg border border-base-300 mt-2">
+										<label class="label cursor-pointer justify-start gap-4 items-start">
+											<input
+												type="checkbox"
+												name="enable_debug_logs"
+												class="toggle toggle-primary mt-1"
+												if s.EnableDebugLogs.Bool {
+													checked
+												}
+											/>
+											<div class="flex flex-col flex-1 min-w-0">
+												<span class="label-text font-medium">{ i18n.T(ctx, "EnableDebugLogs") }</span>
+												<span class="label-text-alt opacity-50 whitespace-normal">{ i18n.T(ctx, "EnableDebugLogsDescription") }</span>
+											</div>
+										</label>
+									</div>
+								</div>
+								<div>
+									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2 border-t border-base-content/5 pt-6">
+										{ i18n.T(ctx, "Currency") }
+									</h3>
+									<div class="form-control bg-base-100 p-4 rounded-lg border border-base-300">
+										<select name="currency" id="currency" class="select select-bordered w-full max-w-xs">
+											for _, c := range currency.All() {
+												<option value={ c.Code } selected?={ c.Code == currency.Lookup(s.Currency).Code }>{ c.Code } ({ c.Symbol })</option>
+											}
+										</select>
+										<span class="text-xs opacity-60 mt-2">{ i18n.T(ctx, "CurrencyHelp") }</span>
+									</div>
+								</div>
+								<div>
+									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2 border-t border-base-content/5 pt-6">
+										{ i18n.T(ctx, "DashboardRacks") }
+									</h3>
+									<div class="form-control bg-base-100 p-4 rounded-lg border border-base-300">
+										<input type="hidden" name="dashboard_bin_hover_present" value="1"/>
+										<label class="label cursor-pointer justify-start gap-4">
+											<input
+												type="checkbox"
+												name="dashboard_bin_hover"
+												class="toggle toggle-primary"
+												if s.DashboardBinHover {
+													checked
+												}
+											/>
+											<span class="label-text font-medium">{ i18n.T(ctx, "DashboardBinHover") }</span>
+										</label>
+										<span class="text-xs opacity-60 mt-1 pl-14">{ i18n.T(ctx, "DashboardBinHoverHelp") }</span>
+									</div>
+								</div>
+</div></div>
+				</section>
+				<section id="settings-tab-led" role="tabpanel" x-show="tab === 'led'" x-cloak class="space-y-8">
+<div class="card bg-base-200 shadow-xl border border-base-300"><div class="card-body space-y-8">
+								<div>
+									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2">
+										@icons.Zap(templ.Attributes{"class": "w-5 h-5"})
+										{ i18n.T(ctx, "HardwareAutomation") }
+									</h3>
+									<div class="form-control bg-base-100 p-4 rounded-lg border border-base-300">
+										<label class="label cursor-pointer justify-start gap-4 mb-4">
+											<input
+												type="checkbox"
+												name="enable_timeout"
+												class="toggle toggle-primary"
+												if s.EnableLocateTimeout.Bool {
+													checked
+												}
+											/>
+											<span class="label-text font-medium">{ i18n.T(ctx, "AutoTurnOffLocateLED") }</span>
+										</label>
+										<div class="flex items-center gap-4 pl-14">
+											<span class="text-sm opacity-70">{ i18n.T(ctx, "TurnOffAfter") }</span>
+											<div class="join">
+												<input type="number" name="locate_timeout" value={ fmt.Sprintf("%d", s.LocateTimeoutSeconds.Int64) } class="input input-sm input-bordered join-item w-24" min="1"/>
+											</div>
+											<span class="text-sm opacity-70">{ i18n.T(ctx, "Seconds") }</span>
+										</div>
+									</div>
+									{{
+										pingEnabled := !s.EnableControllerPing.Valid || s.EnableControllerPing.Bool
+										pingInterval := s.ControllerPingIntervalSeconds.Int64
+										if pingInterval <= 0 {
+											pingInterval = 600
+										}
+									}}
+									<div class="form-control bg-base-100 p-4 rounded-lg border border-base-300 mt-2">
+										<label class="label cursor-pointer justify-start gap-4 mb-4">
+											<input
+												type="checkbox"
+												name="enable_controller_ping"
+												class="toggle toggle-primary"
+												if pingEnabled {
+													checked
+												}
+											/>
+											<span class="label-text font-medium">{ i18n.T(ctx, "PeriodicControllerPing") }</span>
+										</label>
+										<div class="flex items-center gap-4 pl-14">
+											<span class="text-sm opacity-70">{ i18n.T(ctx, "PingEvery") }</span>
+											<div class="join">
+												<input type="number" name="controller_ping_interval" value={ fmt.Sprintf("%d", pingInterval) } class="input input-sm input-bordered join-item w-24" min="10" max="86400"/>
+											</div>
+											<span class="text-sm opacity-70">{ i18n.T(ctx, "Seconds") }</span>
+										</div>
+									</div>
+								</div>
+								<div>
+									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2 border-t border-base-content/5 pt-6">
+										@icons.SwatchBook(templ.Attributes{"class": "w-5 h-5"})
+										{ i18n.T(ctx, "InterfaceColors") }
+									</h3>
+									<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+										@components.ColorPicker(i18n.T(ctx, "LocateAction"), "color_locate", s.ColorLocate.String)
+										@components.ColorPicker(i18n.T(ctx, "StockLevelOK"), "color_ok", s.ColorStockOk.String)
+										@components.ColorPicker(i18n.T(ctx, "StockLevelLow"), "color_low", s.ColorStockLow.String)
+										@components.ColorPicker(i18n.T(ctx, "StockLevelCritical"), "color_critical", s.ColorStockCritical.String)
+									</div>
+								</div>
+								<div>
+									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2 border-t border-base-content/5 pt-6">
+										@icons.Zap(templ.Attributes{"class": "w-5 h-5"})
+										{ i18n.T(ctx, "DrawerLighting") }
+									</h3>
+									@components.HighlightSettings(highlight.Parse(s.HighlightJson.String), s.LocateColorByStock.Bool)
+								</div>
+</div></div>
+				</section>
+						<div x-show="tab === 'general' || tab === 'led'" x-cloak class="flex justify-end">
+							<button class="btn btn-primary px-8 gap-2">
+								@icons.Import(templ.Attributes{"class": "w-5 h-5"})
+								{ i18n.T(ctx, "SaveAllSettings") }
+							</button>
+						</div>
+					</form>
+				<section id="settings-tab-users" role="tabpanel" x-show="tab === 'users'" x-cloak class="space-y-8">
 					<div class="card bg-base-200 shadow-xl border border-base-300">
 						<div class="card-body">
 							<div class="flex justify-between items-center mb-4">
@@ -111,155 +320,12 @@ templ Settings(user auth.User, s db.Setting, users []db.ListUsersRow, apiTokens 
 							</div>
 						</div>
 					</div>
-					<div class="card bg-base-200 shadow-xl border border-base-300">
-						<div class="card-body">
-							<form action="/settings" method="POST" class="space-y-8">
-								<div>
-									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2">
-										@icons.Lock(templ.Attributes{"class": "w-5 h-5"})
-										{ i18n.T(ctx, "General") }
-									</h3>
-									<div class="form-control bg-base-100 p-4 rounded-lg border border-base-300">
-										<label class="label cursor-pointer justify-start gap-4 items-center">
-											<input
-												type="checkbox"
-												name="require_auth"
-												class="toggle toggle-primary mt-1"
-												if s.RequireAuthForRead.Bool {
-													checked
-												}
-											/>
-											<div class="flex flex-col flex-1 min-w-0">
-												<span class="label-text font-medium whitespace-normal">{ i18n.T(ctx, "RequireReadAuthLabel") }</span>
-											</div>
-										</label>
-									</div>
-									<div class="form-control bg-base-100 p-4 rounded-lg border border-base-300 mt-2">
-										<label class="label cursor-pointer justify-start gap-4 items-start">
-											<input
-												type="checkbox"
-												name="enable_debug_logs"
-												class="toggle toggle-primary mt-1"
-												if s.EnableDebugLogs.Bool {
-													checked
-												}
-											/>
-											<div class="flex flex-col flex-1 min-w-0">
-												<span class="label-text font-medium">{ i18n.T(ctx, "EnableDebugLogs") }</span>
-												<span class="label-text-alt opacity-50 whitespace-normal">{ i18n.T(ctx, "EnableDebugLogsDescription") }</span>
-											</div>
-										</label>
-									</div>
-								</div>
-								<div>
-									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2 border-t border-base-content/5 pt-6">
-										@icons.Zap(templ.Attributes{"class": "w-5 h-5"})
-										{ i18n.T(ctx, "HardwareAutomation") }
-									</h3>
-									<div class="form-control bg-base-100 p-4 rounded-lg border border-base-300">
-										<label class="label cursor-pointer justify-start gap-4 mb-4">
-											<input
-												type="checkbox"
-												name="enable_timeout"
-												class="toggle toggle-primary"
-												if s.EnableLocateTimeout.Bool {
-													checked
-												}
-											/>
-											<span class="label-text font-medium">{ i18n.T(ctx, "AutoTurnOffLocateLED") }</span>
-										</label>
-										<div class="flex items-center gap-4 pl-14">
-											<span class="text-sm opacity-70">{ i18n.T(ctx, "TurnOffAfter") }</span>
-											<div class="join">
-												<input type="number" name="locate_timeout" value={ fmt.Sprintf("%d", s.LocateTimeoutSeconds.Int64) } class="input input-sm input-bordered join-item w-24" min="1"/>
-											</div>
-											<span class="text-sm opacity-70">{ i18n.T(ctx, "Seconds") }</span>
-										</div>
-									</div>
-									{{
-										pingEnabled := !s.EnableControllerPing.Valid || s.EnableControllerPing.Bool
-										pingInterval := s.ControllerPingIntervalSeconds.Int64
-										if pingInterval <= 0 {
-											pingInterval = 600
-										}
-									}}
-									<div class="form-control bg-base-100 p-4 rounded-lg border border-base-300 mt-2">
-										<label class="label cursor-pointer justify-start gap-4 mb-4">
-											<input
-												type="checkbox"
-												name="enable_controller_ping"
-												class="toggle toggle-primary"
-												if pingEnabled {
-													checked
-												}
-											/>
-											<span class="label-text font-medium">{ i18n.T(ctx, "PeriodicControllerPing") }</span>
-										</label>
-										<div class="flex items-center gap-4 pl-14">
-											<span class="text-sm opacity-70">{ i18n.T(ctx, "PingEvery") }</span>
-											<div class="join">
-												<input type="number" name="controller_ping_interval" value={ fmt.Sprintf("%d", pingInterval) } class="input input-sm input-bordered join-item w-24" min="10" max="86400"/>
-											</div>
-											<span class="text-sm opacity-70">{ i18n.T(ctx, "Seconds") }</span>
-										</div>
-									</div>
-								</div>
-								<div>
-									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2 border-t border-base-content/5 pt-6">
-										{ i18n.T(ctx, "DashboardRacks") }
-									</h3>
-									<div class="form-control bg-base-100 p-4 rounded-lg border border-base-300">
-										<input type="hidden" name="dashboard_bin_hover_present" value="1"/>
-										<label class="label cursor-pointer justify-start gap-4">
-											<input
-												type="checkbox"
-												name="dashboard_bin_hover"
-												class="toggle toggle-primary"
-												if s.DashboardBinHover {
-													checked
-												}
-											/>
-											<span class="label-text font-medium">{ i18n.T(ctx, "DashboardBinHover") }</span>
-										</label>
-										<span class="text-xs opacity-60 mt-1 pl-14">{ i18n.T(ctx, "DashboardBinHoverHelp") }</span>
-									</div>
-								</div>
-								<div>
-									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2 border-t border-base-content/5 pt-6">
-										{ i18n.T(ctx, "Currency") }
-									</h3>
-									<div class="form-control bg-base-100 p-4 rounded-lg border border-base-300">
-										<select name="currency" id="currency" class="select select-bordered w-full max-w-xs">
-											for _, c := range currency.All() {
-												<option value={ c.Code } selected?={ c.Code == currency.Lookup(s.Currency).Code }>{ c.Code } ({ c.Symbol })</option>
-											}
-										</select>
-										<span class="text-xs opacity-60 mt-2">{ i18n.T(ctx, "CurrencyHelp") }</span>
-									</div>
-								</div>
-								<div>
-									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2 border-t border-base-content/5 pt-6">
-										@icons.SwatchBook(templ.Attributes{"class": "w-5 h-5"})
-										{ i18n.T(ctx, "InterfaceColors") }
-									</h3>
-									<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-										@components.ColorPicker(i18n.T(ctx, "LocateAction"), "color_locate", s.ColorLocate.String)
-										@components.ColorPicker(i18n.T(ctx, "StockLevelOK"), "color_ok", s.ColorStockOk.String)
-										@components.ColorPicker(i18n.T(ctx, "StockLevelLow"), "color_low", s.ColorStockLow.String)
-										@components.ColorPicker(i18n.T(ctx, "StockLevelCritical"), "color_critical", s.ColorStockCritical.String)
-									</div>
-								</div>
-								<div class="card-actions justify-end mt-8 border-t border-base-content/10 pt-6">
-									<button class="btn btn-primary px-8 gap-2">
-										@icons.Import(templ.Attributes{"class": "w-5 h-5"})
-										{ i18n.T(ctx, "SaveAllSettings") }
-									</button>
-								</div>
-							</form>
-						</div>
-					</div>
+				</section>
+				<section id="settings-tab-backup" role="tabpanel" x-show="tab === 'backup'" x-cloak class="space-y-8">
 					@components.BackupRestore()
+				</section>
 				}
+				<section id="settings-tab-account" role="tabpanel" x-show="tab === 'account'" x-cloak class="space-y-8">
 				if user.IsAuthenticated() {
 					@components.APITokens(tokens, "")
 				}
@@ -276,6 +342,7 @@ templ Settings(user auth.User, s db.Setting, users []db.ListUsersRow, apiTokens 
 						</div>
 					</div>
 				</div>
+				</section>
 			</div>
 			if user.IsAdmin() {
 				@components.Modal(components.ModalProps{

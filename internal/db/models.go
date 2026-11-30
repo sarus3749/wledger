@@ -219,6 +219,7 @@ type Setting struct {
 	ControllerPingIntervalSeconds sql.NullInt64  `json:"controller_ping_interval_seconds"`
 	Currency                      string         `json:"currency"`
 	DashboardBinHover             bool           `json:"dashboard_bin_hover"`
+	HighlightJson                 sql.NullString `json:"highlight_json"`
 }
 
 type SystemFlag struct {

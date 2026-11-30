@@ -146,7 +146,7 @@ func (h *APITokenHandler) HandleRevokeAPIToken(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	http.Redirect(w, r, "/settings", http.StatusSeeOther)
+	http.Redirect(w, r, "/settings?tab=account", http.StatusSeeOther)
 }
 
 func (h *APITokenHandler) requireUser(w http.ResponseWriter, r *http.Request) (auth.User, bool) {

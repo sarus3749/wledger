@@ -390,6 +390,16 @@ func (h *Handler) HandleGlobalOff(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
+// POST /hardware/empty
+// Lights every drawer that holds no stock, in every rack.
+func (h *Handler) HandleLightEmpty(w http.ResponseWriter, r *http.Request) {
+	if _, err := h.WLED.LightEmptyBins(r.Context()); err != nil {
+		h.UIError.Respond(w, r, err, "Locate failed", http.StatusInternalServerError)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
+}
+
 // POST /hardware/{id}/locate
 func (h *Handler) HandleHardwareLocate(w http.ResponseWriter, r *http.Request) {
 	cid, _ := strconv.Atoi(chi.URLParam(r, "id"))

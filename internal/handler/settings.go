@@ -9,6 +9,7 @@ import (
 	"github.com/tuxedocurly/wledger/internal/auth"
 	"github.com/tuxedocurly/wledger/internal/config"
 	"github.com/tuxedocurly/wledger/internal/db"
+	"github.com/tuxedocurly/wledger/internal/highlight"
 	"github.com/tuxedocurly/wledger/internal/logger"
 	"github.com/tuxedocurly/wledger/internal/settings"
 	"github.com/tuxedocurly/wledger/web/pages"
@@ -97,6 +98,32 @@ func (h *Handler) HandleSettingsUpdate(w http.ResponseWriter, r *http.Request) {
 		dashboardBinHover = &on
 	}
 
+	var locateColorByStock *bool
+	var highlightCfg *highlight.Config
+	if r.Form.Has("highlight_present") {
+		on := r.FormValue("locate_color_by_stock") == "on"
+		locateColorByStock = &on
+		cfg := highlight.Default()
+		read := func(key string, st *highlight.State) {
+			st.Enabled = r.FormValue("hl_"+key+"_enabled") == "on"
+			if v := r.FormValue("hl_" + key + "_pattern"); v != "" {
+				st.Pattern = highlight.Pattern(v)
+			}
+			if v := r.FormValue("hl_" + key + "_color"); v != "" {
+				st.Color = v
+			}
+		}
+		read("locate", &cfg.Locate)
+		read("stock_ok", &cfg.StockOK)
+		read("stock_low", &cfg.StockLow)
+		read("stock_critical", &cfg.StockCritical)
+		read("count_current", &cfg.CountCurrent)
+		read("count_other", &cfg.CountOther)
+		read("empty", &cfg.Empty)
+		cfg = cfg.Normalize()
+		highlightCfg = &cfg
+	}
+
 	colorLocate := r.FormValue("color_locate")
 	colorOk := r.FormValue("color_ok")
 	colorLow := r.FormValue("color_low")
@@ -117,6 +144,8 @@ func (h *Handler) HandleSettingsUpdate(w http.ResponseWriter, r *http.Request) {
 		ControllerPingInterval: pingInterval,
 		Currency:               currencyCode,
 		DashboardBinHover:      dashboardBinHover,
+		LocateColorByStock:     locateColorByStock,
+		Highlight:              highlightCfg,
 	})
 
 	if errors.Is(err, settings.ErrInvalidCurrency) {
@@ -132,7 +161,12 @@ func (h *Handler) HandleSettingsUpdate(w http.ResponseWriter, r *http.Request) {
 	logger.SetDebug(enableDebugLogs)
 	h.notifyStatusPollerSettingsChanged()
 
-	http.Redirect(w, r, "/settings", http.StatusSeeOther)
+	// Reopen the tab the form was saved from.
+	tab := "general"
+	if t := r.FormValue("tab"); t == "led" {
+		tab = t
+	}
+	http.Redirect(w, r, "/settings?tab="+tab, http.StatusSeeOther)
 }
 
 // POST /settings/password (Self-Service)
@@ -178,11 +212,11 @@ func (h *Handler) HandleSettingsPassword(w http.ResponseWriter, r *http.Request)
 	}
 
 	if r.Header.Get("HX-Request") == "true" {
-		w.Header().Set("HX-Redirect", "/settings")
+		w.Header().Set("HX-Redirect", "/settings?tab=account")
 		w.WriteHeader(http.StatusOK)
 		return
 	}
-	http.Redirect(w, r, "/settings", http.StatusSeeOther)
+	http.Redirect(w, r, "/settings?tab=account", http.StatusSeeOther)
 }
 
 // POST /settings/users (Create User)
@@ -208,7 +242,7 @@ func (h *Handler) HandleUserCreate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.Logger.Info("created user", "email", email, "role", role)
-	http.Redirect(w, r, "/settings", http.StatusSeeOther)
+	http.Redirect(w, r, "/settings?tab=users", http.StatusSeeOther)
 }
 
 // POST /settings/users/{id}/delete
@@ -220,7 +254,7 @@ func (h *Handler) HandleUserDelete(w http.ResponseWriter, r *http.Request) {
 	// Prevent self-deletion
 	if int64(id) == currentUserID {
 		h.Logger.Warn("prevented self-deletion", "user_id", id)
-		http.Redirect(w, r, "/settings", http.StatusSeeOther)
+		http.Redirect(w, r, "/settings?tab=users", http.StatusSeeOther)
 		return
 	}
 
@@ -229,7 +263,7 @@ func (h *Handler) HandleUserDelete(w http.ResponseWriter, r *http.Request) {
 		h.Logger.Error("failed to delete user", "err", err)
 	}
 
-	http.Redirect(w, r, "/settings", http.StatusSeeOther)
+	http.Redirect(w, r, "/settings?tab=users", http.StatusSeeOther)
 }
 
 // POST /settings/users/{id}/reset
@@ -240,7 +274,7 @@ func (h *Handler) HandleUserForceReset(w http.ResponseWriter, r *http.Request) {
 
 	// Don't flag current user
 	if int64(id) == currentUserID {
-		http.Redirect(w, r, "/settings", http.StatusSeeOther)
+		http.Redirect(w, r, "/settings?tab=users", http.StatusSeeOther)
 		return
 	}
 
@@ -252,5 +286,5 @@ func (h *Handler) HandleUserForceReset(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.Logger.Info("admin triggered force password reset", "target_id", id)
-	http.Redirect(w, r, "/settings", http.StatusSeeOther)
+	http.Redirect(w, r, "/settings?tab=users", http.StatusSeeOther)
 }

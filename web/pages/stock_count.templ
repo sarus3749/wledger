@@ -59,7 +59,7 @@ type StockCountStepView struct {
 	BinName       string
 	Lines         []StockCountLine
 	BinID         int64
-	ControllerID  int64 // 0 = no LED controller
+	CanLight      bool // some drawer of this step sits on an LED controller
 	Rack          []StockCountRackBin
 	PrevPos       *int
 	NextPos       *int
@@ -164,8 +164,8 @@ templ StockCountStep(user auth.User, step StockCountStepView) {
 				<h1 class="text-2xl font-bold mt-3">
 					<span class="opacity-60">{ step.ContainerName } /</span> { step.BinName }
 				</h1>
-				if step.ControllerID > 0 {
-					<div class="mt-2" hx-post={ fmt.Sprintf("/hardware/%d/locate?bin_id=%d", step.ControllerID, step.BinID) } hx-trigger="load, click from:#locate-drawer" hx-swap="none"></div>
+				if step.CanLight {
+					<div class="mt-2" data-light-trigger hx-post={ fmt.Sprintf("/stock-count/%d/light?pos=%d", step.SessionID, step.Position) } hx-trigger="load, click from:#locate-drawer" hx-swap="none"></div>
 					<button type="button" id="locate-drawer" class="btn btn-sm btn-outline gap-2">
 						@icons.Eye(templ.Attributes{"class": "w-4 h-4"})
 						{ i18n.T(ctx, "LocateDrawer") }

@@ -1297,5 +1297,62 @@
   },
   "ShowOutOfStockHelp": {
     "other": "Afficher aussi les articles dont le stock est à 0"
+  },
+  "DrawerLighting": {
+    "other": "Éclairage des tiroirs"
+  },
+  "LocateColorByStock": {
+    "other": "Colorer un tiroir localisé selon son niveau de stock"
+  },
+  "LocateColorByStockHelp": {
+    "other": "Désactivé : un tiroir localisé utilise toujours la couleur de localisation. Vous pouvez aussi désactiver chaque niveau de stock ci-dessous."
+  },
+  "HighlightLocate": {
+    "other": "Localisation (couleur : couleurs de l'interface)"
+  },
+  "HighlightCountCurrent": {
+    "other": "Inventaire : tiroir en cours"
+  },
+  "HighlightCountOther": {
+    "other": "Inventaire : autres tiroirs contenant le même article"
+  },
+  "HighlightEmpty": {
+    "other": "Tiroirs vides"
+  },
+  "HighlightHelp": {
+    "other": "Un état désactivé n'allume rien (un niveau de stock désactivé utilise la couleur de localisation). Le clignotement et la pulsation sont dessinés par WLEDger environ cinq fois par seconde tant que l'éclairage dure."
+  },
+  "PatternSolid": {
+    "other": "Fixe"
+  },
+  "PatternBlink": {
+    "other": "Clignotant"
+  },
+  "PatternFastBlink": {
+    "other": "Clignotement rapide"
+  },
+  "PatternPulse": {
+    "other": "Pulsation"
+  },
+  "LightEmptyDrawers": {
+    "other": "Allumer les tiroirs vides"
+  },
+  "LightEmptyDrawersHelp": {
+    "other": "Allume tous les tiroirs sans stock, dans tous les racks"
+  },
+  "SettingsTabGeneral": {
+    "other": "Général"
+  },
+  "SettingsTabLED": {
+    "other": "LED et couleurs"
+  },
+  "SettingsTabUsers": {
+    "other": "Utilisateurs"
+  },
+  "SettingsTabAccount": {
+    "other": "Compte"
+  },
+  "SettingsTabBackup": {
+    "other": "Sauvegarde"
   }
 }

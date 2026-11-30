@@ -1297,5 +1297,62 @@
   },
   "ShowOutOfStockHelp": {
     "other": "Listar também os itens com estoque 0"
+  },
+  "DrawerLighting": {
+    "other": "Iluminação das gavetas"
+  },
+  "LocateColorByStock": {
+    "other": "Colorir a gaveta localizada pelo nível de estoque"
+  },
+  "LocateColorByStockHelp": {
+    "other": "Desativado: a gaveta localizada usa sempre a cor de localização. Você também pode desativar cada nível de estoque abaixo."
+  },
+  "HighlightLocate": {
+    "other": "Localizar (cor: cores da interface)"
+  },
+  "HighlightCountCurrent": {
+    "other": "Inventário: gaveta em contagem"
+  },
+  "HighlightCountOther": {
+    "other": "Inventário: outras gavetas com o mesmo item"
+  },
+  "HighlightEmpty": {
+    "other": "Gavetas vazias"
+  },
+  "HighlightHelp": {
+    "other": "Estados desativados não acendem nada (um nível de estoque desativado usa a cor de localização). O piscar e o pulsar são desenhados pelo WLEDger cerca de cinco vezes por segundo enquanto a iluminação durar."
+  },
+  "PatternSolid": {
+    "other": "Fixo"
+  },
+  "PatternBlink": {
+    "other": "Piscando"
+  },
+  "PatternFastBlink": {
+    "other": "Piscar rápido"
+  },
+  "PatternPulse": {
+    "other": "Pulsando"
+  },
+  "LightEmptyDrawers": {
+    "other": "Acender gavetas vazias"
+  },
+  "LightEmptyDrawersHelp": {
+    "other": "Acende todas as gavetas sem estoque em todos os racks"
+  },
+  "SettingsTabGeneral": {
+    "other": "Geral"
+  },
+  "SettingsTabLED": {
+    "other": "LEDs e cores"
+  },
+  "SettingsTabUsers": {
+    "other": "Usuários"
+  },
+  "SettingsTabAccount": {
+    "other": "Conta"
+  },
+  "SettingsTabBackup": {
+    "other": "Backup"
   }
 }

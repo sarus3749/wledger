@@ -1,0 +1,65 @@
+package components
+
+import (
+	"fmt"
+
+	"github.com/tuxedocurly/wledger/internal/highlight"
+	"github.com/tuxedocurly/wledger/internal/i18n"
+)
+
+func patternLabelKey(p highlight.Pattern) string {
+	switch p {
+	case highlight.Blink:
+		return "PatternBlink"
+	case highlight.FastBlink:
+		return "PatternFastBlink"
+	case highlight.Pulse:
+		return "PatternPulse"
+	default:
+		return "PatternSolid"
+	}
+}
+
+// HighlightSettings is the "drawer lighting" block of the settings page: for each way a
+// drawer can be lit, whether it is on, its colour (where it has its own) and its pattern.
+templ HighlightSettings(cfg highlight.Config, colorByStock bool) {
+	<input type="hidden" name="highlight_present" value="1"/>
+	<div class="flex flex-col bg-base-100 p-4 rounded-lg border border-base-300" data-highlight-settings>
+		<label class="label cursor-pointer justify-start gap-4">
+			<input type="checkbox" name="locate_color_by_stock" class="toggle toggle-primary" checked?={ colorByStock }/>
+			<span class="label-text font-medium">{ i18n.T(ctx, "LocateColorByStock") }</span>
+		</label>
+		<span class="block text-xs opacity-60 pl-14 pb-2">{ i18n.T(ctx, "LocateColorByStockHelp") }</span>
+		<div class="divide-y divide-base-300">
+			@highlightRow("locate", i18n.T(ctx, "HighlightLocate"), cfg.Locate, false, false)
+			@highlightRow("stock_ok", i18n.T(ctx, "StockLevelOK"), cfg.StockOK, false, true)
+			@highlightRow("stock_low", i18n.T(ctx, "StockLevelLow"), cfg.StockLow, false, true)
+			@highlightRow("stock_critical", i18n.T(ctx, "StockLevelCritical"), cfg.StockCritical, false, true)
+			@highlightRow("count_current", i18n.T(ctx, "HighlightCountCurrent"), cfg.CountCurrent, true, true)
+			@highlightRow("count_other", i18n.T(ctx, "HighlightCountOther"), cfg.CountOther, true, true)
+			@highlightRow("empty", i18n.T(ctx, "HighlightEmpty"), cfg.Empty, true, true)
+		</div>
+		<span class="text-xs opacity-60 mt-3">{ i18n.T(ctx, "HighlightHelp") }</span>
+	</div>
+}
+
+templ highlightRow(key, label string, st highlight.State, withColor, canDisable bool) {
+	<div class="flex flex-wrap items-center gap-3 py-3" data-highlight-row={ key }>
+		<label class="flex min-w-48 flex-1 items-center gap-3">
+			if canDisable {
+				<input type="checkbox" name={ fmt.Sprintf("hl_%s_enabled", key) } class="toggle toggle-sm toggle-primary" checked?={ st.Enabled }/>
+			} else {
+				<input type="hidden" name={ fmt.Sprintf("hl_%s_enabled", key) } value="on"/>
+			}
+			<span class="text-sm font-medium">{ label }</span>
+		</label>
+		if withColor {
+			<input type="color" name={ fmt.Sprintf("hl_%s_color", key) } value={ st.Color } class="h-9 w-12 cursor-pointer rounded border border-base-300 bg-base-100 p-0.5" aria-label={ label }/>
+		}
+		<select name={ fmt.Sprintf("hl_%s_pattern", key) } class="select select-sm select-bordered w-40" aria-label={ label }>
+			for _, p := range highlight.Patterns() {
+				<option value={ string(p) } selected?={ p == st.Pattern }>{ i18n.T(ctx, patternLabelKey(p)) }</option>
+			}
+		</select>
+	</div>
+}
