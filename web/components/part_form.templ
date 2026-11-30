@@ -20,6 +20,7 @@ import (
 templ PartForm(part db.Part, tags []db.Tag, allTags []db.Tag, links []db.PartLink, docs []db.PartDoc, action string, isEdit bool) {
 	<form
 		id="part-form"
+		data-warn-unsaved
 		action={ templ.SafeURL(action) }
 		method="POST"
 		enctype="multipart/form-data"

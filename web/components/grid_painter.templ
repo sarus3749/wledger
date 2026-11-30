@@ -380,7 +380,7 @@ templ gridPainterView(controllerID int64, formAction string, isStandalone bool, 
 			</template>
 		</div>
 		if canEdit {
-			<form x-ref="gridForm" method="POST" action={ templ.SafeURL(formAction) } class="mt-16 bg-base-200 p-8 rounded-2xl border border-base-300 shadow-xl flex flex-col md:flex-row justify-between items-center gap-6">
+			<form x-ref="gridForm" data-warn-unsaved method="POST" action={ templ.SafeURL(formAction) } class="mt-16 bg-base-200 p-8 rounded-2xl border border-base-300 shadow-xl flex flex-col md:flex-row justify-between items-center gap-6">
 				<div class="min-w-0">
 					<h3 class="font-bold text-sm uppercase tracking-wider opacity-50">{ i18n.T(ctx, "SaveConfiguration") }</h3>
 					<p class="text-xs opacity-40 mt-1">{ i18n.T(ctx, "SaveConfigurationDesc") }</p>

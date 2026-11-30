@@ -85,3 +85,25 @@ func TestPartForm_PasteAndCameraControls(t *testing.T) {
 		t.Error("the camera dialog must carry its translated messages")
 	}
 }
+
+func TestPartForm_WarnsBeforeLeavingWithUnsavedChanges(t *testing.T) {
+	for _, isEdit := range []bool{false, true} {
+		if html := renderPartForm(t, isEdit, db.Part{ID: 1, Name: "R"}); !strings.Contains(html, `id="part-form"`) || !strings.Contains(html, "data-warn-unsaved") {
+			t.Errorf("part form (edit=%v) must opt in to the unsaved-changes warning", isEdit)
+		}
+	}
+}
+
+func TestGridPainter_WarnsBeforeLeavingWithUnsavedChanges(t *testing.T) {
+	if err := i18n.Init(); err != nil {
+		t.Fatalf("i18n.Init failed: %v", err)
+	}
+	ctx := i18n.WithLocalizer(context.Background(), "en")
+	var buf bytes.Buffer
+	if err := GridPainter(db.Controller{ID: 1, Name: "C"}, nil, nil, true).Render(ctx, &buf); err != nil {
+		t.Fatalf("render painter: %v", err)
+	}
+	if !strings.Contains(buf.String(), `x-ref="gridForm" data-warn-unsaved`) {
+		t.Error("the rack editor form must opt in to the unsaved-changes warning")
+	}
+}

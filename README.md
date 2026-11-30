@@ -40,6 +40,7 @@ This fork layers on features that were missing for day-to-day use. Everything be
 **Storage**
 - **Drawer width and height** (like `colspan` / `rowspan`) so racks look like the real thing; overlaps are rejected.
 - **Compound containers** with several sections of different widths.
+- **Unsaved-changes warning:** leaving the part form, the settings or the rack editor with edits that were not saved asks for confirmation first.
 - **Add an existing part** to a drawer, not only create a new one.
 - **Stock count by location**: walk through drawers one by one, enter what you counted, validate and move to the next. The counted quantity replaces the stock and every change is audited.
 
