@@ -253,8 +253,8 @@ func TestHandleSettingsPassword_ValidationAndErrorFeedback(t *testing.T) {
 		"new_password":     {"brand-new-secret-2"},
 		"confirm_password": {"brand-new-secret-2"},
 	}, true)
-	if recSuccess.Code != http.StatusOK || recSuccess.Header().Get("HX-Redirect") != "/settings" {
-		t.Fatalf("valid HTMX change expected 200 HX-Redirect:/settings, got %d loc=%q", recSuccess.Code, recSuccess.Header().Get("HX-Redirect"))
+	if recSuccess.Code != http.StatusOK || recSuccess.Header().Get("HX-Redirect") != "/settings?tab=account" {
+		t.Fatalf("valid HTMX change expected 200 HX-Redirect:/settings?tab=account, got %d loc=%q", recSuccess.Code, recSuccess.Header().Get("HX-Redirect"))
 	}
 
 	updated, err := store.GetUser(context.Background(), u.ID)

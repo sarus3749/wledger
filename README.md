@@ -45,7 +45,7 @@ This fork layers on features that were missing for day-to-day use. Everything be
 
 **Lighting**
 - **Stock count lights the drawers:** the drawer being counted is lit steadily and every other drawer holding the same part, in any rack, blinks in another colour.
-- **Configurable states and patterns** (Settings → Drawer lighting): colour, pattern (steady, blinking, fast blinking, pulsing) and on/off for each state: locate, the three stock levels, the drawer being counted, other drawers with the same part, and empty drawers. Switching the stock-level colouring off is possible too.
+- **Configurable states and patterns** (Settings → LEDs & colours): colour, pattern (steady, blinking, fast blinking, pulsing) and on/off for each state: locate, the three stock levels, the drawer being counted, other drawers with the same part, and empty drawers. Switching the stock-level colouring off is possible too.
 - **Light empty drawers:** one button in the sidebar lights every drawer that holds no stock.
 
 **Dashboard**

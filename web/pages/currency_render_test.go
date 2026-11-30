@@ -61,3 +61,38 @@ func TestPartDetail_UsesConfiguredCurrency(t *testing.T) {
 		}
 	}
 }
+
+func TestSettingsPage_TabsPerRole(t *testing.T) {
+	render := func(u auth.User) string {
+		var buf bytes.Buffer
+		if err := Settings(u, db.Setting{Currency: "USD"}, nil).Render(renderCtx(t, "USD"), &buf); err != nil {
+			t.Fatalf("render settings: %v", err)
+		}
+		return buf.String()
+	}
+	admin := render(auth.User{ID: 1, Email: "a@test.com", Role: "admin"})
+	for _, tab := range []string{"general", "led", "users", "account", "backup"} {
+		if !strings.Contains(admin, `data-settings-tab="`+tab+`"`) || !strings.Contains(admin, `id="settings-tab-`+tab+`"`) {
+			t.Errorf("admin must get the %q tab and its panel", tab)
+		}
+	}
+	// One form saves the General and LED panels, so those two panels sit inside it.
+	form := admin[strings.Index(admin, `action="/settings" method="POST"`):]
+	form = form[:strings.Index(form, "</form>")]
+	for _, want := range []string{`id="settings-tab-general"`, `id="settings-tab-led"`, `name="currency"`, `name="hl_count_other_pattern"`, `name="color_locate"`, `name="tab"`} {
+		if !strings.Contains(form, want) {
+			t.Errorf("the settings form must contain %s", want)
+		}
+	}
+	if strings.Contains(form, `id="settings-tab-users"`) || strings.Contains(form, `id="settings-tab-account"`) {
+		t.Error("users and account panels carry their own forms and must stay outside the settings form")
+	}
+
+	editor := render(auth.User{ID: 2, Email: "e@test.com", Role: "editor"})
+	if strings.Contains(editor, `data-settings-tab=`) || strings.Contains(editor, `name="currency"`) {
+		t.Error("a non-admin sees no tab strip and none of the admin settings")
+	}
+	if !strings.Contains(editor, `id="settings-tab-account"`) {
+		t.Error("a non-admin still gets the account panel")
+	}
+}

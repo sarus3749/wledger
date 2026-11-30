@@ -1339,5 +1339,20 @@
   },
   "LightEmptyDrawersHelp": {
     "other": "Acende todas as gavetas sem estoque em todos os racks"
+  },
+  "SettingsTabGeneral": {
+    "other": "Geral"
+  },
+  "SettingsTabLED": {
+    "other": "LEDs e cores"
+  },
+  "SettingsTabUsers": {
+    "other": "Usuários"
+  },
+  "SettingsTabAccount": {
+    "other": "Conta"
+  },
+  "SettingsTabBackup": {
+    "other": "Backup"
   }
 }

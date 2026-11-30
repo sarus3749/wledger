@@ -1339,5 +1339,20 @@
   },
   "LightEmptyDrawersHelp": {
     "other": "Illumina tutti i cassetti senza scorta in tutti i rack"
+  },
+  "SettingsTabGeneral": {
+    "other": "Generale"
+  },
+  "SettingsTabLED": {
+    "other": "LED e colori"
+  },
+  "SettingsTabUsers": {
+    "other": "Utenti"
+  },
+  "SettingsTabAccount": {
+    "other": "Account"
+  },
+  "SettingsTabBackup": {
+    "other": "Backup"
   }
 }

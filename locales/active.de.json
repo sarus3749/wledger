@@ -1339,5 +1339,20 @@
   },
   "LightEmptyDrawersHelp": {
     "other": "Beleuchtet alle Schubladen ohne Bestand in allen Regalen"
+  },
+  "SettingsTabGeneral": {
+    "other": "Allgemein"
+  },
+  "SettingsTabLED": {
+    "other": "LEDs & Farben"
+  },
+  "SettingsTabUsers": {
+    "other": "Benutzer"
+  },
+  "SettingsTabAccount": {
+    "other": "Konto"
+  },
+  "SettingsTabBackup": {
+    "other": "Sicherung"
   }
 }

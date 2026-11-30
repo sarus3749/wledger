@@ -199,8 +199,8 @@ func TestAPITokenHandlerCreateListAndRevoke(t *testing.T) {
 	nonHTMXRevoke = withRequestUser(nonHTMXRevoke, editor)
 	nonHTMXRR := httptest.NewRecorder()
 	r.ServeHTTP(nonHTMXRR, nonHTMXRevoke)
-	if nonHTMXRR.Code != http.StatusSeeOther || nonHTMXRR.Header().Get("Location") != "/settings" {
-		t.Fatalf("expected 303 redirect to /settings, got %d (%s)", nonHTMXRR.Code, nonHTMXRR.Header().Get("Location"))
+	if nonHTMXRR.Code != http.StatusSeeOther || nonHTMXRR.Header().Get("Location") != "/settings?tab=account" {
+		t.Fatalf("expected 303 redirect to /settings?tab=account, got %d (%s)", nonHTMXRR.Code, nonHTMXRR.Header().Get("Location"))
 	}
 }
 

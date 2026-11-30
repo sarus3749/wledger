@@ -1339,5 +1339,20 @@
   },
   "LightEmptyDrawersHelp": {
     "other": "Allume tous les tiroirs sans stock, dans tous les racks"
+  },
+  "SettingsTabGeneral": {
+    "other": "Général"
+  },
+  "SettingsTabLED": {
+    "other": "LED et couleurs"
+  },
+  "SettingsTabUsers": {
+    "other": "Utilisateurs"
+  },
+  "SettingsTabAccount": {
+    "other": "Compte"
+  },
+  "SettingsTabBackup": {
+    "other": "Sauvegarde"
   }
 }

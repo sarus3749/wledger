@@ -1339,5 +1339,20 @@
   },
   "LightEmptyDrawersHelp": {
     "other": "点亮所有货架中没有库存的抽屉"
+  },
+  "SettingsTabGeneral": {
+    "other": "常规"
+  },
+  "SettingsTabLED": {
+    "other": "LED 与颜色"
+  },
+  "SettingsTabUsers": {
+    "other": "用户"
+  },
+  "SettingsTabAccount": {
+    "other": "账户"
+  },
+  "SettingsTabBackup": {
+    "other": "备份"
   }
 }

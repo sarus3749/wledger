@@ -1339,5 +1339,20 @@
   },
   "LightEmptyDrawersHelp": {
     "other": "Подсвечивает все ящики без запаса во всех стеллажах"
+  },
+  "SettingsTabGeneral": {
+    "other": "Общие"
+  },
+  "SettingsTabLED": {
+    "other": "LED и цвета"
+  },
+  "SettingsTabUsers": {
+    "other": "Пользователи"
+  },
+  "SettingsTabAccount": {
+    "other": "Аккаунт"
+  },
+  "SettingsTabBackup": {
+    "other": "Резервная копия"
   }
 }

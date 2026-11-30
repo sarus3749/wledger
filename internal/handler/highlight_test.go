@@ -170,3 +170,24 @@ func TestSettingsUpdate_SavesHighlightStates(t *testing.T) {
 		t.Errorf("invalid input must fall back to the defaults, got %+v", bad)
 	}
 }
+
+func TestSettingsUpdate_RedirectReopensTheSavedTab(t *testing.T) {
+	dbConn := openTestDB(t)
+	defer dbConn.Close()
+	setupTestSchema(t, dbConn)
+	s := db.NewStore(dbConn)
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	_ = s.InitSettings(context.Background())
+	h := &Handler{Logger: logger, Queries: s, Database: dbConn, Session: scs.New(), UIError: uierror.New(logger), Settings: settings.NewService(s)}
+
+	for tab, want := range map[string]string{"led": "/settings?tab=led", "general": "/settings?tab=general", "": "/settings?tab=general", "evil": "/settings?tab=general"} {
+		form := url.Values{"require_auth": {"on"}, "locate_timeout": {"10"}, "tab": {tab}}
+		req := httptest.NewRequest(http.MethodPost, "/settings", strings.NewReader(form.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		rr := httptest.NewRecorder()
+		h.HandleSettingsUpdate(rr, req)
+		if loc := rr.Header().Get("Location"); rr.Code != http.StatusSeeOther || loc != want {
+			t.Errorf("tab %q: expected redirect to %q, got %d %q", tab, want, rr.Code, loc)
+		}
+	}
+}

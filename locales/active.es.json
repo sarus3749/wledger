@@ -1357,5 +1357,20 @@
   },
   "LightEmptyDrawersHelp": {
     "other": "Ilumina todos los cajones sin stock en todos los racks"
+  },
+  "SettingsTabGeneral": {
+    "other": "General"
+  },
+  "SettingsTabLED": {
+    "other": "LEDs y colores"
+  },
+  "SettingsTabUsers": {
+    "other": "Usuarios"
+  },
+  "SettingsTabAccount": {
+    "other": "Cuenta"
+  },
+  "SettingsTabBackup": {
+    "other": "Copia de seguridad"
   }
 }

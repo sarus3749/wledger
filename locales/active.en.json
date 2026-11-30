@@ -1357,5 +1357,20 @@
   },
   "LightEmptyDrawersHelp": {
     "other": "Light every drawer that holds no stock, in all racks"
+  },
+  "SettingsTabGeneral": {
+    "other": "General"
+  },
+  "SettingsTabLED": {
+    "other": "LEDs & colours"
+  },
+  "SettingsTabUsers": {
+    "other": "Users"
+  },
+  "SettingsTabAccount": {
+    "other": "Account"
+  },
+  "SettingsTabBackup": {
+    "other": "Backup"
   }
 }

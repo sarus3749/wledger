@@ -161,7 +161,12 @@ func (h *Handler) HandleSettingsUpdate(w http.ResponseWriter, r *http.Request) {
 	logger.SetDebug(enableDebugLogs)
 	h.notifyStatusPollerSettingsChanged()
 
-	http.Redirect(w, r, "/settings", http.StatusSeeOther)
+	// Reopen the tab the form was saved from.
+	tab := "general"
+	if t := r.FormValue("tab"); t == "led" {
+		tab = t
+	}
+	http.Redirect(w, r, "/settings?tab="+tab, http.StatusSeeOther)
 }
 
 // POST /settings/password (Self-Service)
@@ -207,11 +212,11 @@ func (h *Handler) HandleSettingsPassword(w http.ResponseWriter, r *http.Request)
 	}
 
 	if r.Header.Get("HX-Request") == "true" {
-		w.Header().Set("HX-Redirect", "/settings")
+		w.Header().Set("HX-Redirect", "/settings?tab=account")
 		w.WriteHeader(http.StatusOK)
 		return
 	}
-	http.Redirect(w, r, "/settings", http.StatusSeeOther)
+	http.Redirect(w, r, "/settings?tab=account", http.StatusSeeOther)
 }
 
 // POST /settings/users (Create User)
@@ -237,7 +242,7 @@ func (h *Handler) HandleUserCreate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.Logger.Info("created user", "email", email, "role", role)
-	http.Redirect(w, r, "/settings", http.StatusSeeOther)
+	http.Redirect(w, r, "/settings?tab=users", http.StatusSeeOther)
 }
 
 // POST /settings/users/{id}/delete
@@ -249,7 +254,7 @@ func (h *Handler) HandleUserDelete(w http.ResponseWriter, r *http.Request) {
 	// Prevent self-deletion
 	if int64(id) == currentUserID {
 		h.Logger.Warn("prevented self-deletion", "user_id", id)
-		http.Redirect(w, r, "/settings", http.StatusSeeOther)
+		http.Redirect(w, r, "/settings?tab=users", http.StatusSeeOther)
 		return
 	}
 
@@ -258,7 +263,7 @@ func (h *Handler) HandleUserDelete(w http.ResponseWriter, r *http.Request) {
 		h.Logger.Error("failed to delete user", "err", err)
 	}
 
-	http.Redirect(w, r, "/settings", http.StatusSeeOther)
+	http.Redirect(w, r, "/settings?tab=users", http.StatusSeeOther)
 }
 
 // POST /settings/users/{id}/reset
@@ -269,7 +274,7 @@ func (h *Handler) HandleUserForceReset(w http.ResponseWriter, r *http.Request) {
 
 	// Don't flag current user
 	if int64(id) == currentUserID {
-		http.Redirect(w, r, "/settings", http.StatusSeeOther)
+		http.Redirect(w, r, "/settings?tab=users", http.StatusSeeOther)
 		return
 	}
 
@@ -281,5 +286,5 @@ func (h *Handler) HandleUserForceReset(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.Logger.Info("admin triggered force password reset", "target_id", id)
-	http.Redirect(w, r, "/settings", http.StatusSeeOther)
+	http.Redirect(w, r, "/settings?tab=users", http.StatusSeeOther)
 }
