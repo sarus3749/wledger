@@ -524,20 +524,30 @@ document.addEventListener('alpine:init', () => {
             return offset;
         },
 
+        // Numbers the LEDs of the selected container (linear / serpentine / xy) or, for a
+        // container with no drawers yet, creates one drawer per cell.
+        //
+        // It never changes the layout: the drawers that exist keep their position, name, size
+        // and holes. Only their LED index (and LED count) is rewritten. Every cell of the grid
+        // still takes its LEDs in the walk (the strip is wired cell by cell), so a hole or the
+        // cells covered by a bigger drawer do not shift the numbering.
         autoFill(mode) {
             if (!this.canEdit) return;
             const cIdx = this.selectedContainerIndex;
             const cfg = this.containers[cIdx].config;
-
-            this.clearContainerCells(cIdx);
+            const populate = !Object.keys(this.cells).some(k => {
+                const p = this.parseCellKey(k);
+                return p && p.cIdx === cIdx;
+            });
+            const sections = this.getRenderSections(cIdx);
 
             if (mode === 'xy' || cfg.type === 'xy') {
-                const sections = this.getRenderSections(cIdx);
+                // X/Y containers carry no per-drawer LED index: nothing to renumber.
+                if (!populate) return;
                 sections.forEach((sec, secIdx) => {
                     for (let y = 0; y < sec.rows; y++) {
                         for (let x = 0; x < sec.cols; x++) {
-                            const key = this.cellKey(cIdx, secIdx, x, y);
-                            this.cells[key] = {
+                            this.cells[this.cellKey(cIdx, secIdx, x, y)] = {
                                 led_index: null,
                                 width: 1,
                                 col_span: 1,
@@ -554,7 +564,6 @@ document.addEventListener('alpine:init', () => {
             const binWidth = Math.max(1, Number(this.defaultBinWidth) || 1);
             let ledCounter = this.getSegmentStartOffset(cIdx);
             const startPos = cfg.start_corner || 'tl';
-            const sections = this.getRenderSections(cIdx);
 
             sections.forEach((sec, secIdx) => {
                 for (let r = 0; r < sec.rows; r++) {
@@ -567,18 +576,24 @@ document.addEventListener('alpine:init', () => {
                         }
 
                         const key = this.cellKey(cIdx, secIdx, visualX, visualY);
-                        this.cells[key] = {
-                            led_index: mode === 'standalone' ? null : ledCounter,
-                            width: binWidth,
-                            col_span: 1,
-                            row_span: 1,
-                            name: this.generateName(cIdx, secIdx, visualX, visualY)
-                        };
+                        const led = mode === 'standalone' ? null : ledCounter;
+                        if (populate) {
+                            this.cells[key] = {
+                                led_index: led,
+                                width: binWidth,
+                                col_span: 1,
+                                row_span: 1,
+                                name: this.generateName(cIdx, secIdx, visualX, visualY)
+                            };
+                        } else if (this.cells[key]) {
+                            this.cells[key].led_index = led;
+                            this.cells[key].width = binWidth;
+                        }
                         ledCounter += binWidth;
                     }
                 }
             });
-            this.selectedCellKey = null;
+            if (populate) this.selectedCellKey = null;
         },
 
         clearContainerCells(cIdx) {

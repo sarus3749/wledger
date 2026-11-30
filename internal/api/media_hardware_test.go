@@ -443,3 +443,49 @@ func TestAPI_PartSourcingRoundTrip(t *testing.T) {
 		t.Fatalf("sourcing not cleared: %q", got.Sourcing)
 	}
 }
+
+func TestAPI_DeleteBin_OnlyWhenEmpty(t *testing.T) {
+	h := newHarness(t, false, false)
+	_, writeTok := seedUserAndToken(t, h.tokenSvc, h.store, "delbin@example.com", "editor", "read,write", nil)
+	_, readTok := seedUserAndToken(t, h.tokenSvc, h.store, "delbinro@example.com", "viewer", "read", nil)
+
+	rr := doAPIRequest(t, h.handler, http.MethodPost, "/api/v1/containers", writeTok.Plaintext, map[string]any{"name": "Rack", "rows": 1, "cols": 3})
+	if rr.Code != http.StatusCreated {
+		t.Fatalf("create container: %d %s", rr.Code, rr.Body.String())
+	}
+	var c api.ContainerResponse
+	decodeBody(t, rr, &c)
+	if len(c.Bins) != 3 {
+		t.Fatalf("expected 3 bins, got %d", len(c.Bins))
+	}
+	partRR := doAPIRequest(t, h.handler, http.MethodPost, "/api/v1/parts", writeTok.Plaintext, map[string]any{"name": "R"})
+	var part api.PartDetailResponse
+	decodeBody(t, partRR, &part)
+	if rr := doAPIRequest(t, h.handler, http.MethodPost, "/api/v1/stock/assign", writeTok.Plaintext, map[string]any{"part_id": part.ID, "bin_id": c.Bins[0].ID, "quantity": 5}); rr.Code != http.StatusOK && rr.Code != http.StatusCreated {
+		t.Fatalf("assign stock: %d %s", rr.Code, rr.Body.String())
+	}
+	url := func(id int64) string { return "/api/v1/bins/" + strconv.FormatInt(id, 10) }
+
+	if rr := doAPIRequest(t, h.handler, http.MethodDelete, url(c.Bins[1].ID), readTok.Plaintext, nil); rr.Code != http.StatusForbidden {
+		t.Fatalf("read token expected 403, got %d", rr.Code)
+	}
+	if rr := doAPIRequest(t, h.handler, http.MethodDelete, url(c.Bins[0].ID), writeTok.Plaintext, nil); rr.Code != http.StatusConflict {
+		t.Fatalf("a bin with stock must be refused (409), got %d %s", rr.Code, rr.Body.String())
+	}
+	if rr := doAPIRequest(t, h.handler, http.MethodDelete, "/api/v1/bins/9999", writeTok.Plaintext, nil); rr.Code != http.StatusNotFound {
+		t.Fatalf("unknown bin expected 404, got %d", rr.Code)
+	}
+	if rr := doAPIRequest(t, h.handler, http.MethodDelete, url(c.Bins[1].ID), writeTok.Plaintext, nil); rr.Code != http.StatusOK {
+		t.Fatalf("an empty bin must be deletable, got %d %s", rr.Code, rr.Body.String())
+	}
+	var after api.ContainerResponse
+	decodeBody(t, doAPIRequest(t, h.handler, http.MethodGet, "/api/v1/containers/"+strconv.FormatInt(c.ID, 10), writeTok.Plaintext, nil), &after)
+	if len(after.Bins) != 2 {
+		t.Fatalf("expected 2 bins after the deletion, got %d", len(after.Bins))
+	}
+	for _, b := range after.Bins {
+		if b.ID == c.Bins[1].ID {
+			t.Fatal("the deleted bin is still listed")
+		}
+	}
+}

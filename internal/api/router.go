@@ -60,6 +60,7 @@ func NewRouter(deps Dependencies) http.Handler {
 		r.With(requireScope(apitoken.ScopeRead)).Get("/containers/{id}", h.handleGetContainer)
 		r.With(requireScope(apitoken.ScopeWrite)).Delete("/containers/{id}", h.handleDeleteContainer)
 		r.With(requireScope(apitoken.ScopeWrite)).Patch("/bins/{id}", h.handleUpdateBin)
+		r.With(requireScope(apitoken.ScopeWrite)).Delete("/bins/{id}", h.handleDeleteBin)
 		r.With(requireScope(apitoken.ScopeRead)).Get("/controllers", h.handleListControllers)
 		r.With(requireScope(apitoken.ScopeRead)).Post("/controllers/{id}/locate", h.handleLocateController)
 		r.With(requireScope(apitoken.ScopeRead)).Post("/hardware/stop-locate", h.handleStopLocate)
