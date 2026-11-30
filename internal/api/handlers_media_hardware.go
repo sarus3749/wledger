@@ -478,3 +478,42 @@ func (h *apiHandler) handleUpdateBin(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, binToResponse(bin))
 }
+
+// handleDeleteBin removes a drawer that holds no stock. A drawer with stock is refused (409):
+// move or remove its stock first, so deleting a drawer can never orphan quantities.
+func (h *apiHandler) handleDeleteBin(w http.ResponseWriter, r *http.Request) {
+	if h.deps.Store == nil {
+		writeError(w, http.StatusNotImplemented, "store not configured")
+		return
+	}
+	id, err := parsePositiveID(chi.URLParam(r, "id"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	bin, err := h.deps.Store.GetBin(r.Context(), id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			writeError(w, http.StatusNotFound, "bin not found")
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "failed to load bin")
+		return
+	}
+	lines, err := h.deps.Store.ListBinStockLines(r.Context(), sql.NullInt64{Int64: id, Valid: true})
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to check the bin stock")
+		return
+	}
+	for _, l := range lines {
+		if l.Quantity > 0 {
+			writeError(w, http.StatusConflict, fmt.Sprintf("bin %q still holds stock (%s): move it first", bin.Name, l.PartName))
+			return
+		}
+	}
+	if err := h.deps.Store.DeleteBin(r.Context(), id); err != nil {
+		writeMappedError(w, err, "failed to delete bin")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"deleted": id})
+}

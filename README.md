@@ -57,7 +57,7 @@ This fork layers on features that were missing for day-to-day use. Everything be
 
 **API**
 - Parts carry a free-text `sourcing` field (order, seller, price paid) next to the technical `description`.
-- Upload, copy from another part (`{"copy_from_part_id": N}`) and delete part images (`POST` / `DELETE /api/v1/parts/{id}/image`), create/list/delete containers (including compound ones) and edit bins (`PATCH /api/v1/bins/{id}`: rename and/or resize with `col_span` / `row_span`; overlaps return 409). Project summaries include `github_repo`.
+- Upload, copy from another part (`{"copy_from_part_id": N}`) and delete part images (`POST` / `DELETE /api/v1/parts/{id}/image`), create/list/delete containers (including compound ones) and edit bins (`PATCH /api/v1/bins/{id}`: rename and/or resize with `col_span` / `row_span`; overlaps return 409) and delete empty bins (`DELETE /api/v1/bins/{id}`; 409 if the bin still holds stock). Project summaries include `github_repo`.
 
 **Delivery**
 - A GitHub Actions workflow builds and publishes a `linux/amd64` image to GHCR, and static assets carry a content hash so a reverse proxy never serves stale files.
@@ -70,6 +70,7 @@ This fork layers on features that were missing for day-to-day use. Everything be
 
 Connect your WLED-powered LED strips or matrices to your storage — or manage controller-less storage racks natively.
 
+- **Safe LED Auto Map:** the painter's "Auto Map" buttons only renumber LEDs on existing drawers; they never move, rename, resize or add drawers on a rack that already has a layout (they populate a rack only when it is empty).
 - **Visual Locate, Multi-LED & X/Y Crosshair Bins:** Click "Locate" on a part and its bin glows instantly — supporting 1-LED-per-bin grids, multi-LED wide bins (`Width >= 1`), and front-mounted **X/Y Crosshair (2-Strip)** perimeter layouts (`Cols + Rows` LEDs across 1 or 2 GPIOs).
 - **Standalone Containers:** Create and organize controller-less containers without any fake controller IP workarounds, mount them on Dashboard Walls, and attach/detach them to WLED controllers anytime.
 - **mDNS Auto-Discovery & Health Polling:** Discover `_wled._tcp.local.` devices on your LAN automatically, self-heal DHCP IP changes matched by MAC address, and keep Online/Offline controller status fresh via configurable background polling and one-click refresh.
