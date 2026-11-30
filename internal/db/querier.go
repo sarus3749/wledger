@@ -156,6 +156,7 @@ type Querier interface {
 	ListInventoryBins(ctx context.Context, containerID interface{}) ([]ListInventoryBinsRow, error)
 	ListInventoryCounts(ctx context.Context, sessionID int64) ([]InventoryCount, error)
 	ListInventorySessions(ctx context.Context, limit int64) ([]ListInventorySessionsRow, error)
+	ListOtherBinsForPart(ctx context.Context, arg ListOtherBinsForPartParams) ([]ListOtherBinsForPartRow, error)
 	ListParts(ctx context.Context, arg ListPartsParams) ([]ListPartsRow, error)
 	ListProjectBOMItems(ctx context.Context, projectID int64) ([]ListProjectBOMItemsRow, error)
 	ListProjects(ctx context.Context) ([]ListProjectsRow, error)

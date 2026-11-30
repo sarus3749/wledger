@@ -404,6 +404,62 @@ func (q *Queries) ListInventorySessions(ctx context.Context, limit int64) ([]Lis
 	return items, nil
 }
 
+const listOtherBinsForPart = `-- name: ListOtherBinsForPart :many
+SELECT
+    pa.quantity,
+    b.id AS bin_id,
+    b.name AS bin_name,
+    b.container_id,
+    CAST(COALESCE(c.name, '') AS TEXT) AS container_name
+FROM part_assignments pa
+JOIN bins b ON pa.bin_id = b.id
+LEFT JOIN containers c ON b.container_id = c.id
+WHERE pa.part_id = ? AND pa.bin_id <> ?
+ORDER BY c.name, b.name
+`
+
+type ListOtherBinsForPartParams struct {
+	PartID int64         `json:"part_id"`
+	BinID  sql.NullInt64 `json:"bin_id"`
+}
+
+type ListOtherBinsForPartRow struct {
+	Quantity      int64  `json:"quantity"`
+	BinID         int64  `json:"bin_id"`
+	BinName       string `json:"bin_name"`
+	ContainerID   int64  `json:"container_id"`
+	ContainerName string `json:"container_name"`
+}
+
+func (q *Queries) ListOtherBinsForPart(ctx context.Context, arg ListOtherBinsForPartParams) ([]ListOtherBinsForPartRow, error) {
+	rows, err := q.db.QueryContext(ctx, listOtherBinsForPart, arg.PartID, arg.BinID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListOtherBinsForPartRow
+	for rows.Next() {
+		var i ListOtherBinsForPartRow
+		if err := rows.Scan(
+			&i.Quantity,
+			&i.BinID,
+			&i.BinName,
+			&i.ContainerID,
+			&i.ContainerName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const recordInventoryCount = `-- name: RecordInventoryCount :exec
 INSERT INTO inventory_counts (session_id, bin_id, part_id, part_name, expected, counted)
 VALUES (?, ?, ?, ?, ?, ?)

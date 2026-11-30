@@ -1276,5 +1276,20 @@
   },
   "OpenOnGitHub": {
     "other": "Auf GitHub öffnen"
+  },
+  "LocateDrawer": {
+    "other": "Schublade beleuchten"
+  },
+  "AlsoStoredIn": {
+    "other": "Auch gelagert in"
+  },
+  "RackLayout": {
+    "other": "Regalplan"
+  },
+  "LegendThisDrawer": {
+    "other": "Diese Schublade"
+  },
+  "LegendSamePart": {
+    "other": "Gleiches Teil anderswo in diesem Regal"
   }
 }

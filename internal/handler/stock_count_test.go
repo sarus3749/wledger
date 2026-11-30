@@ -239,3 +239,36 @@ func TestStockCount_SkipFinishAndGuards(t *testing.T) {
 		t.Errorf("a position outside the plan: expected 404, got %d", rr.Code)
 	}
 }
+
+func TestStockCount_StepShowsRackMapOtherDrawersAndLocates(t *testing.T) {
+	f := setupStockCount(t)
+	sid := f.start(t, fmt.Sprint(f.rack))
+
+	// A standalone rack has no controller: no locate trigger, but the map and the
+	// other drawers are still shown.
+	body := f.do(http.MethodGet, fmt.Sprintf("/stock-count/%d", sid), nil).Body.String()
+	for _, want := range []string{"data-rack-map", "data-current-bin", "data-has-part", "data-other-bins", "B1"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("standalone step is missing %q", want)
+		}
+	}
+	if strings.Contains(body, "/locate?bin_id=") {
+		t.Error("a rack without a controller must not try to light a drawer")
+	}
+
+	// With a controller the drawer is lit as soon as the page loads.
+	ctrl, err := f.h.Queries.CreateController(context.Background(), db.CreateControllerParams{Name: "Ctl", IpAddress: "10.0.0.9"})
+	if err != nil {
+		t.Fatalf("create controller: %v", err)
+	}
+	if err := f.h.Queries.UpdateContainerController(context.Background(), db.UpdateContainerControllerParams{
+		ID: f.rack, ControllerID: sql.NullInt64{Int64: ctrl.ID, Valid: true},
+	}); err != nil {
+		t.Fatalf("attach controller: %v", err)
+	}
+	body = f.do(http.MethodGet, fmt.Sprintf("/stock-count/%d", sid), nil).Body.String()
+	want := fmt.Sprintf("/hardware/%d/locate?bin_id=%d", ctrl.ID, f.binA)
+	if !strings.Contains(body, want) || !strings.Contains(body, `hx-trigger="load`) {
+		t.Errorf("step must light drawer A1 on load (%s)", want)
+	}
+}

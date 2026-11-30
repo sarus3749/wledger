@@ -1276,5 +1276,20 @@
   },
   "OpenOnGitHub": {
     "other": "在 GitHub 上打开"
+  },
+  "LocateDrawer": {
+    "other": "点亮抽屉"
+  },
+  "AlsoStoredIn": {
+    "other": "也存放在"
+  },
+  "RackLayout": {
+    "other": "货架示意图"
+  },
+  "LegendThisDrawer": {
+    "other": "当前抽屉"
+  },
+  "LegendSamePart": {
+    "other": "本货架中的同一零件"
   }
 }
