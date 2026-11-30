@@ -1297,5 +1297,47 @@
   },
   "ShowOutOfStockHelp": {
     "other": "Auch Teile mit Bestand 0 auflisten"
+  },
+  "DrawerLighting": {
+    "other": "Schubladenbeleuchtung"
+  },
+  "LocateColorByStock": {
+    "other": "Gefundene Schublade nach Bestand einfärben"
+  },
+  "LocateColorByStockHelp": {
+    "other": "Aus: Eine gefundene Schublade nutzt immer die Suchfarbe. Jede Bestandsstufe lässt sich unten auch einzeln abschalten."
+  },
+  "HighlightLocate": {
+    "other": "Suchen (Farbe: Oberflächenfarben)"
+  },
+  "HighlightCountCurrent": {
+    "other": "Inventur: aktuelle Schublade"
+  },
+  "HighlightCountOther": {
+    "other": "Inventur: andere Schubladen mit demselben Teil"
+  },
+  "HighlightEmpty": {
+    "other": "Leere Schubladen"
+  },
+  "HighlightHelp": {
+    "other": "Abgeschaltete Zustände leuchten nicht (eine abgeschaltete Bestandsstufe nutzt die Suchfarbe). Blinken und Pulsieren zeichnet WLEDger etwa fünfmal pro Sekunde, solange die Beleuchtung dauert."
+  },
+  "PatternSolid": {
+    "other": "Dauerhaft"
+  },
+  "PatternBlink": {
+    "other": "Blinken"
+  },
+  "PatternFastBlink": {
+    "other": "Schnelles Blinken"
+  },
+  "PatternPulse": {
+    "other": "Pulsieren"
+  },
+  "LightEmptyDrawers": {
+    "other": "Leere Schubladen beleuchten"
+  },
+  "LightEmptyDrawersHelp": {
+    "other": "Beleuchtet alle Schubladen ohne Bestand in allen Regalen"
   }
 }

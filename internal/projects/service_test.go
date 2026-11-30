@@ -74,7 +74,12 @@ func (m *mockWLEDService) LocateBin(_ context.Context, controllerID, binID int64
 	return nil
 }
 
-func (m *mockWLEDService) GlobalOff(_ context.Context) error          { return nil }
+func (m *mockWLEDService) HighlightBins(_ context.Context, items []wled.BinHighlight) (int, error) {
+	return len(items), nil
+}
+func (m *mockWLEDService) LightEmptyBins(_ context.Context) (int, error) { return 0, nil }
+
+func (m *mockWLEDService) GlobalOff(_ context.Context) error              { return nil }
 func (m *mockWLEDService) Ping(_ context.Context, _ string) (bool, error) { return true, nil }
 
 type mockBatchWLEDService struct {

@@ -13,11 +13,34 @@ import (
 
 	"github.com/tuxedocurly/wledger/internal/db"
 	"github.com/tuxedocurly/wledger/internal/hardware/mapper"
+	"github.com/tuxedocurly/wledger/internal/highlight"
 )
+
+// HighlightKind is a reason for lighting a drawer, each with its own colour and pattern
+// in the settings.
+type HighlightKind string
+
+const (
+	KindCountCurrent HighlightKind = "count_current" // the drawer being counted
+	KindCountOther   HighlightKind = "count_other"   // other drawers holding the same part
+	KindEmpty        HighlightKind = "empty"         // drawers with no stock
+)
+
+// BinHighlight asks for one drawer to be lit for a reason.
+type BinHighlight struct {
+	BinID int64
+	Kind  HighlightKind
+}
 
 type Service interface {
 	LocatePart(ctx context.Context, partID int64) error
 	LocateBin(ctx context.Context, controllerID, binID int64) error
+	// HighlightBins lights drawers of any rack at once, each with the colour and pattern
+	// of its kind (kinds switched off in the settings are skipped), and turns off the other
+	// controllers still showing an earlier highlight. It returns how many drawers were lit.
+	HighlightBins(ctx context.Context, items []BinHighlight) (int, error)
+	// LightEmptyBins lights every drawer that holds no stock.
+	LightEmptyBins(ctx context.Context) (int, error)
 	GlobalOff(ctx context.Context) error
 	Ping(ctx context.Context, ip string) (bool, error)
 }
@@ -30,6 +53,7 @@ type controllerState struct {
 	snapshot      *WLEDSnapshot
 	knownSegments []int
 	ledCount      int
+	animCancel    context.CancelFunc // stops the blink/pulse loop; guarded by opMu
 }
 
 type service struct {
@@ -103,6 +127,7 @@ func (s *service) turnOffController(ctx context.Context, ctrl db.Controller) err
 	st := s.getControllerState(ctrl.ID)
 	st.opMu.Lock()
 	defer st.opMu.Unlock()
+	s.stopAnimation(st)
 
 	s.timersMu.Lock()
 	if st.timer != nil {
@@ -144,6 +169,7 @@ func (s *service) LocatePart(ctx context.Context, partID int64) error {
 	}
 
 	settings, _ := s.store.GetSettings(ctx)
+	cfg := highlight.Parse(settings.HighlightJson.String)
 
 	type ctrlBatch struct {
 		assignments []db.GetPartAssignmentsRow
@@ -209,8 +235,11 @@ func (s *service) LocatePart(ctx context.Context, partID int64) error {
 			}
 
 			hexColor := resolveLocateHexColor(settings)
+			pattern := cfg.Locate.Pattern
 			if settings.LocateColorByStock.Bool {
-				hexColor = resolveStockHealthHexColor(settings, part, a.Quantity)
+				if hex, pat, ok := resolveStockHealthStyle(settings, cfg, part, a.Quantity); ok {
+					hexColor, pattern = hex, pat
+				}
 			}
 			rgb, rgbErr := HexToRGBArray(hexColor)
 			if rgbErr != nil {
@@ -219,9 +248,10 @@ func (s *service) LocatePart(ctx context.Context, partID int64) error {
 
 			for _, r := range ranges {
 				bySeg[int(r.SegmentID)] = append(bySeg[int(r.SegmentID)], LEDRange{
-					Start: int(r.StartIndex),
-					Count: int(r.Width),
-					RGB:   rgb,
+					Start:   int(r.StartIndex),
+					Count:   int(r.Width),
+					RGB:     rgb,
+					Pattern: pattern,
 				})
 			}
 			foundAny = true
@@ -265,10 +295,12 @@ func (s *service) LocateBin(ctx context.Context, controllerID, binID int64) erro
 	}
 
 	settings, _ := s.store.GetSettings(ctx)
+	cfg := highlight.Parse(settings.HighlightJson.String)
 	hexColor := resolveLocateHexColor(settings)
+	pattern := cfg.Locate.Pattern
 	if settings.LocateColorByStock.Bool {
-		if binHex, ok := s.resolveBinStockColor(ctx, binID, settings); ok {
-			hexColor = binHex
+		if binHex, pat, ok := s.resolveBinStockStyle(ctx, binID, settings, cfg); ok {
+			hexColor, pattern = binHex, pat
 		}
 	}
 
@@ -280,28 +312,29 @@ func (s *service) LocateBin(ctx context.Context, controllerID, binID int64) erro
 	bySeg := make(map[int][]LEDRange)
 	for _, r := range ranges {
 		bySeg[int(r.SegmentID)] = append(bySeg[int(r.SegmentID)], LEDRange{
-			Start: int(r.StartIndex),
-			Count: int(r.Width),
-			RGB:   rgb,
+			Start:   int(r.StartIndex),
+			Count:   int(r.Width),
+			RGB:     rgb,
+			Pattern: pattern,
 		})
 	}
 
 	return s.executeLocate(ctx, controller, containers, bySeg, settings)
 }
 
-func (s *service) resolveBinStockColor(ctx context.Context, binID int64, settings db.Setting) (string, bool) {
+func (s *service) resolveBinStockStyle(ctx context.Context, binID int64, settings db.Setting, cfg highlight.Config) (string, highlight.Pattern, bool) {
 	parts, err := s.store.ListParts(ctx, db.ListPartsParams{
 		BinID:  sql.NullInt64{Int64: binID, Valid: true},
 		Limit:  50,
 		Offset: 0,
 	})
 	if err != nil || len(parts) == 0 {
-		return "", false
+		return "", "", false
 	}
 
 	assignments, err := s.store.GetAllPartAssignments(ctx)
 	if err != nil {
-		return "", false
+		return "", "", false
 	}
 	qtyByPart := make(map[int64]int64)
 	for _, a := range assignments {
@@ -331,20 +364,30 @@ func (s *service) resolveBinStockColor(ctx context.Context, binID int64, setting
 
 	switch worstRank {
 	case 3:
-		return fallbackHex(settings.ColorStockCritical, "#EF4444"), true
+		return stockStyle(cfg.StockCritical, fallbackHex(settings.ColorStockCritical, "#EF4444"))
 	case 2:
-		return fallbackHex(settings.ColorStockLow, "#F59E0B"), true
+		return stockStyle(cfg.StockLow, fallbackHex(settings.ColorStockLow, "#F59E0B"))
 	case 1:
-		return fallbackHex(settings.ColorStockOk, "#10B981"), true
+		return stockStyle(cfg.StockOK, fallbackHex(settings.ColorStockOk, "#10B981"))
 	default:
-		return "", false
+		return "", "", false
 	}
+}
+
+// stockStyle returns a stock level's colour and pattern, or ok=false when the user switched
+// that level off (the caller then keeps the plain locate colour).
+func stockStyle(st highlight.State, hex string) (string, highlight.Pattern, bool) {
+	if !st.Enabled {
+		return "", "", false
+	}
+	return hex, st.Pattern, true
 }
 
 func (s *service) executeLocate(ctx context.Context, ctrl db.Controller, containers []db.Container, bySeg map[int][]LEDRange, settings db.Setting) error {
 	st := s.getControllerState(ctrl.ID)
 	st.opMu.Lock()
 	defer st.opMu.Unlock()
+	s.stopAnimation(st)
 
 	s.timersMu.Lock()
 	if st.timer != nil {
@@ -438,6 +481,14 @@ func (s *service) executeLocate(ctx context.Context, ctrl db.Controller, contain
 	}
 	s.timersMu.Unlock()
 
+	if anyAnimated(bySeg) {
+		animFor := maxAnimation
+		if hasTimeout {
+			animFor = timeoutDur
+		}
+		s.startAnimation(ctrl, st, ledCount, bySeg, animFor)
+	}
+
 	return nil
 }
 
@@ -453,6 +504,7 @@ func (s *service) handleTimeout(ctrl db.Controller, myGen uint64) {
 	}
 	st.active = false
 	st.timer = nil
+	s.stopAnimation(st)
 	snap := st.snapshot
 	knownSegs := append([]int(nil), st.knownSegments...)
 	ledCount := st.ledCount
@@ -537,6 +589,21 @@ func resolveStockHealthHexColor(settings db.Setting, part db.Part, qty int64) st
 		return fallbackHex(settings.ColorStockLow, "#F59E0B")
 	}
 	return fallbackHex(settings.ColorStockOk, "#10B981")
+}
+
+// resolveStockHealthStyle is resolveStockHealthHexColor plus the pattern; ok=false when the
+// matching stock level is switched off.
+func resolveStockHealthStyle(settings db.Setting, cfg highlight.Config, part db.Part, qty int64) (string, highlight.Pattern, bool) {
+	minThresh := part.MinStockThreshold.Int64
+	reorder := part.ReorderLevel.Int64
+	switch {
+	case qty <= minThresh:
+		return stockStyle(cfg.StockCritical, fallbackHex(settings.ColorStockCritical, "#EF4444"))
+	case qty <= reorder:
+		return stockStyle(cfg.StockLow, fallbackHex(settings.ColorStockLow, "#F59E0B"))
+	default:
+		return stockStyle(cfg.StockOK, fallbackHex(settings.ColorStockOk, "#10B981"))
+	}
 }
 
 func fallbackHex(ns sql.NullString, def string) string {

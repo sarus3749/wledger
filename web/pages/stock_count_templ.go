@@ -67,7 +67,7 @@ type StockCountStepView struct {
 	BinName       string
 	Lines         []StockCountLine
 	BinID         int64
-	ControllerID  int64 // 0 = no LED controller
+	CanLight      bool // some drawer of this step sits on an LED controller
 	Rack          []StockCountRackBin
 	PrevPos       *int
 	NextPos       *int
@@ -621,15 +621,15 @@ func StockCountStep(user auth.User, step StockCountStepView) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			if step.ControllerID > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "<div class=\"mt-2\" hx-post=\"")
+			if step.CanLight {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "<div class=\"mt-2\" data-light-trigger hx-post=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var34 string
-				templ_7745c5c3_Var34, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("/hardware/%d/locate?bin_id=%d", step.ControllerID, step.BinID))
+				templ_7745c5c3_Var34, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("/stock-count/%d/light?pos=%d", step.SessionID, step.Position))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/pages/stock_count.templ`, Line: 168, Col: 108}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `web/pages/stock_count.templ`, Line: 168, Col: 126}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var34))
 				if templ_7745c5c3_Err != nil {

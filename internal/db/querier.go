@@ -153,6 +153,8 @@ type Querier interface {
 	ListAuditLogs(ctx context.Context, arg ListAuditLogsParams) ([]ListAuditLogsRow, error)
 	ListBinContents(ctx context.Context) ([]ListBinContentsRow, error)
 	ListBinStockLines(ctx context.Context, binID sql.NullInt64) ([]ListBinStockLinesRow, error)
+	// Drawers holding no stock at all (no assignment, or only zero-quantity ones).
+	ListEmptyBins(ctx context.Context) ([]Bin, error)
 	ListInventoryBins(ctx context.Context, containerID interface{}) ([]ListInventoryBinsRow, error)
 	ListInventoryCounts(ctx context.Context, sessionID int64) ([]InventoryCount, error)
 	ListInventorySessions(ctx context.Context, limit int64) ([]ListInventorySessionsRow, error)

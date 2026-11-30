@@ -1297,5 +1297,47 @@
   },
   "ShowOutOfStockHelp": {
     "other": "同时列出库存为 0 的零件"
+  },
+  "DrawerLighting": {
+    "other": "抽屉照明"
+  },
+  "LocateColorByStock": {
+    "other": "按库存水平为定位的抽屉着色"
+  },
+  "LocateColorByStockHelp": {
+    "other": "关闭：定位的抽屉始终使用定位颜色。也可以在下方单独关闭每个库存等级。"
+  },
+  "HighlightLocate": {
+    "other": "定位（颜色：界面颜色）"
+  },
+  "HighlightCountCurrent": {
+    "other": "盘点：当前抽屉"
+  },
+  "HighlightCountOther": {
+    "other": "盘点：存放同一零件的其他抽屉"
+  },
+  "HighlightEmpty": {
+    "other": "空抽屉"
+  },
+  "HighlightHelp": {
+    "other": "关闭的状态不会点亮任何灯（关闭的库存等级使用定位颜色）。闪烁和呼吸效果由 WLEDger 在照明持续期间每秒绘制约五次。"
+  },
+  "PatternSolid": {
+    "other": "常亮"
+  },
+  "PatternBlink": {
+    "other": "闪烁"
+  },
+  "PatternFastBlink": {
+    "other": "快速闪烁"
+  },
+  "PatternPulse": {
+    "other": "呼吸"
+  },
+  "LightEmptyDrawers": {
+    "other": "点亮空抽屉"
+  },
+  "LightEmptyDrawersHelp": {
+    "other": "点亮所有货架中没有库存的抽屉"
   }
 }

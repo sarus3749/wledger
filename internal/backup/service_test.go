@@ -268,6 +268,7 @@ func TestExportAndRestore_V2FullFidelity(t *testing.T) {
 		ColorStockCritical:            sql.NullString{String: "#FF0000", Valid: true},
 		InspirationSeedsApplied:       sql.NullBool{Bool: true, Valid: true},
 		LocateColorByStock:            sql.NullBool{Bool: true, Valid: true},
+		HighlightJson:                 sql.NullString{String: `{"count_other":{"enabled":false,"color":"#123456","pattern":"pulse"}}`, Valid: true},
 		EnableControllerPing:          sql.NullBool{Bool: false, Valid: true},
 		ControllerPingIntervalSeconds: sql.NullInt64{Int64: 120, Valid: true},
 		CreatedAt:                     sql.NullTime{Time: time.Now().UTC(), Valid: true},
@@ -449,6 +450,9 @@ func TestExportAndRestore_V2FullFidelity(t *testing.T) {
 	}
 	if !gotSettings.LocateColorByStock.Bool {
 		t.Error("expected LocateColorByStock=true after restore")
+	}
+	if !strings.Contains(gotSettings.HighlightJson.String, `"pulse"`) || !strings.Contains(gotSettings.HighlightJson.String, "#123456") {
+		t.Errorf("expected the drawer lighting config to survive a restore, got %q", gotSettings.HighlightJson.String)
 	}
 	if !gotSettings.EnableControllerPing.Valid || gotSettings.EnableControllerPing.Bool {
 		t.Errorf("expected EnableControllerPing=false after restore, got %+v", gotSettings.EnableControllerPing)

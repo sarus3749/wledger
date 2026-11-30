@@ -62,6 +62,7 @@ func setupStockCount(t *testing.T) *countFixture {
 	r.Get("/stock-count/{sid}", h.HandleStockCountStep)
 	r.Post("/stock-count/{sid}/validate", h.HandleStockCountValidate)
 	r.Post("/stock-count/{sid}/skip", h.HandleStockCountSkip)
+	r.Post("/stock-count/{sid}/light", h.HandleStockCountLight)
 	r.Post("/stock-count/{sid}/finish", h.HandleStockCountFinish)
 	r.Get("/stock-count/{sid}/summary", h.HandleStockCountSummary)
 	f.r = r
@@ -244,8 +245,7 @@ func TestStockCount_StepShowsRackMapOtherDrawersAndLocates(t *testing.T) {
 	f := setupStockCount(t)
 	sid := f.start(t, fmt.Sprint(f.rack))
 
-	// A standalone rack has no controller: no locate trigger, but the map and the
-	// other drawers are still shown.
+	// A standalone rack has no controller: the map and the other drawers are still shown.
 	body := f.do(http.MethodGet, fmt.Sprintf("/stock-count/%d", sid), nil).Body.String()
 	for _, want := range []string{"data-rack-map", "data-current-bin", "data-has-part", "data-other-bins", "B1"} {
 		if !strings.Contains(body, want) {
@@ -267,8 +267,8 @@ func TestStockCount_StepShowsRackMapOtherDrawersAndLocates(t *testing.T) {
 		t.Fatalf("attach controller: %v", err)
 	}
 	body = f.do(http.MethodGet, fmt.Sprintf("/stock-count/%d", sid), nil).Body.String()
-	want := fmt.Sprintf("/hardware/%d/locate?bin_id=%d", ctrl.ID, f.binA)
+	want := fmt.Sprintf("/stock-count/%d/light?pos=1", sid)
 	if !strings.Contains(body, want) || !strings.Contains(body, `hx-trigger="load`) {
-		t.Errorf("step must light drawer A1 on load (%s)", want)
+		t.Errorf("step must light the drawers on load (%s)", want)
 	}
 }

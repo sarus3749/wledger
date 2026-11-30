@@ -43,6 +43,11 @@ This fork layers on features that were missing for day-to-day use. Everything be
 - **Add an existing part** to a drawer, not only create a new one.
 - **Stock count by location**: walk through drawers one by one, enter what you counted, validate and move to the next. The counted quantity replaces the stock and every change is audited.
 
+**Lighting**
+- **Stock count lights the drawers:** the drawer being counted is lit steadily and every other drawer holding the same part, in any rack, blinks in another colour.
+- **Configurable states and patterns** (Settings → Drawer lighting): colour, pattern (steady, blinking, fast blinking, pulsing) and on/off for each state: locate, the three stock levels, the drawer being counted, other drawers with the same part, and empty drawers. Switching the stock-level colouring off is possible too.
+- **Light empty drawers:** one button in the sidebar lights every drawer that holds no stock.
+
 **Dashboard**
 - Optional **rack view with the real drawer layout**; hover a drawer to see its contents with images (enable it in Settings).
 

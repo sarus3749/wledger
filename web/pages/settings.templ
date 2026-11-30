@@ -5,6 +5,7 @@ import (
 	"github.com/tuxedocurly/wledger/internal/auth"
 	"github.com/tuxedocurly/wledger/internal/currency"
 	"github.com/tuxedocurly/wledger/internal/db"
+	"github.com/tuxedocurly/wledger/internal/highlight"
 	"github.com/tuxedocurly/wledger/internal/i18n"
 	"github.com/tuxedocurly/wledger/web/components"
 	"github.com/tuxedocurly/wledger/web/icons"
@@ -203,6 +204,13 @@ templ Settings(user auth.User, s db.Setting, users []db.ListUsersRow, apiTokens 
 											<span class="text-sm opacity-70">{ i18n.T(ctx, "Seconds") }</span>
 										</div>
 									</div>
+								</div>
+								<div>
+									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2 border-t border-base-content/5 pt-6">
+										@icons.Zap(templ.Attributes{"class": "w-5 h-5"})
+										{ i18n.T(ctx, "DrawerLighting") }
+									</h3>
+									@components.HighlightSettings(highlight.Parse(s.HighlightJson.String), s.LocateColorByStock.Bool)
 								</div>
 								<div>
 									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2 border-t border-base-content/5 pt-6">

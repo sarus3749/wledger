@@ -739,6 +739,7 @@ func (s *service) restoreData(ctx context.Context, qtx db.Querier, manifest Mani
 		ControllerPingIntervalSeconds: pingInterval,
 		Currency:                      restoredCurrency,
 		DashboardBinHover:             manifest.Settings.DashboardBinHover,
+		HighlightJson:                 manifest.Settings.HighlightJson,
 	}); err != nil {
 		return fmt.Errorf("settings restore: %w", err)
 	}

@@ -11,6 +11,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/tuxedocurly/wledger/internal/auth"
 	"github.com/tuxedocurly/wledger/internal/inventory"
+	"github.com/tuxedocurly/wledger/internal/wled"
 	"github.com/tuxedocurly/wledger/web/pages"
 )
 
@@ -124,7 +125,7 @@ func (h *Handler) HandleStockCountStep(w http.ResponseWriter, r *http.Request) {
 		ContainerName: step.Bin.ContainerName, BinName: step.Bin.BinName, PrevPos: step.PrevPos, NextPos: step.NextPos,
 	}
 	view.BinID = step.Bin.BinID
-	view.ControllerID = step.Rack.ControllerID
+	view.CanLight = step.Rack.ControllerID > 0
 	withPart := map[int64]bool{} // drawers of this rack holding one of the parts being counted
 	for _, l := range step.Lines {
 		line := pages.StockCountLine{
@@ -132,6 +133,7 @@ func (h *Handler) HandleStockCountStep(w http.ResponseWriter, r *http.Request) {
 			PartNumber: l.PartNumber, ImagePath: l.ImagePath, Expected: l.Expected,
 		}
 		for _, o := range l.Others {
+			view.CanLight = true
 			line.Others = append(line.Others, pages.StockCountOtherBin{BinName: o.BinName, ContainerName: o.ContainerName, Quantity: o.Quantity})
 			if o.ContainerID == step.Rack.ContainerID {
 				withPart[o.BinID] = true
@@ -272,4 +274,41 @@ func (h *Handler) HandleStockCountSummary(w http.ResponseWriter, r *http.Request
 	}
 	user, _ := auth.LookupUser(ctx)
 	pages.StockCountSummary(user, view).Render(ctx, w)
+}
+
+// POST /stock-count/{sid}/light?pos=N
+// Lights the drawer being counted (steady) and every other drawer, in any rack, that holds
+// one of the same parts (a different colour, blinking by default).
+func (h *Handler) HandleStockCountLight(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	sid, ok := sessionIDParam(r)
+	if !ok {
+		h.UIError.Respond(w, r, nil, "Invalid stock count", http.StatusBadRequest)
+		return
+	}
+	var pos *int
+	if raw := r.URL.Query().Get("pos"); raw != "" {
+		p, err := strconv.Atoi(raw)
+		if err != nil || p <= 0 {
+			h.UIError.Respond(w, r, err, "Invalid position", http.StatusBadRequest)
+			return
+		}
+		pos = &p
+	}
+	step, err := h.Inventory.Step(ctx, sid, pos)
+	if err != nil {
+		h.UIError.Respond(w, r, err, "Stock count not found", http.StatusNotFound)
+		return
+	}
+	items := []wled.BinHighlight{{BinID: step.Bin.BinID, Kind: wled.KindCountCurrent}}
+	for _, l := range step.Lines {
+		for _, o := range l.Others {
+			items = append(items, wled.BinHighlight{BinID: o.BinID, Kind: wled.KindCountOther})
+		}
+	}
+	if _, err := h.WLED.HighlightBins(ctx, items); err != nil {
+		h.UIError.Respond(w, r, err, "Locate failed", http.StatusInternalServerError)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
 }

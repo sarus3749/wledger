@@ -9,6 +9,7 @@ import (
 	"github.com/tuxedocurly/wledger/internal/auth"
 	"github.com/tuxedocurly/wledger/internal/config"
 	"github.com/tuxedocurly/wledger/internal/db"
+	"github.com/tuxedocurly/wledger/internal/highlight"
 	"github.com/tuxedocurly/wledger/internal/logger"
 	"github.com/tuxedocurly/wledger/internal/settings"
 	"github.com/tuxedocurly/wledger/web/pages"
@@ -97,6 +98,32 @@ func (h *Handler) HandleSettingsUpdate(w http.ResponseWriter, r *http.Request) {
 		dashboardBinHover = &on
 	}
 
+	var locateColorByStock *bool
+	var highlightCfg *highlight.Config
+	if r.Form.Has("highlight_present") {
+		on := r.FormValue("locate_color_by_stock") == "on"
+		locateColorByStock = &on
+		cfg := highlight.Default()
+		read := func(key string, st *highlight.State) {
+			st.Enabled = r.FormValue("hl_"+key+"_enabled") == "on"
+			if v := r.FormValue("hl_" + key + "_pattern"); v != "" {
+				st.Pattern = highlight.Pattern(v)
+			}
+			if v := r.FormValue("hl_" + key + "_color"); v != "" {
+				st.Color = v
+			}
+		}
+		read("locate", &cfg.Locate)
+		read("stock_ok", &cfg.StockOK)
+		read("stock_low", &cfg.StockLow)
+		read("stock_critical", &cfg.StockCritical)
+		read("count_current", &cfg.CountCurrent)
+		read("count_other", &cfg.CountOther)
+		read("empty", &cfg.Empty)
+		cfg = cfg.Normalize()
+		highlightCfg = &cfg
+	}
+
 	colorLocate := r.FormValue("color_locate")
 	colorOk := r.FormValue("color_ok")
 	colorLow := r.FormValue("color_low")
@@ -117,6 +144,8 @@ func (h *Handler) HandleSettingsUpdate(w http.ResponseWriter, r *http.Request) {
 		ControllerPingInterval: pingInterval,
 		Currency:               currencyCode,
 		DashboardBinHover:      dashboardBinHover,
+		LocateColorByStock:     locateColorByStock,
+		Highlight:              highlightCfg,
 	})
 
 	if errors.Is(err, settings.ErrInvalidCurrency) {

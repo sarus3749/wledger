@@ -1297,5 +1297,47 @@
   },
   "ShowOutOfStockHelp": {
     "other": "Elenca anche gli articoli con scorta 0"
+  },
+  "DrawerLighting": {
+    "other": "Illuminazione dei cassetti"
+  },
+  "LocateColorByStock": {
+    "other": "Colora il cassetto localizzato in base alla scorta"
+  },
+  "LocateColorByStockHelp": {
+    "other": "Disattivato: un cassetto localizzato usa sempre il colore di localizzazione. Puoi anche disattivare ogni livello di scorta qui sotto."
+  },
+  "HighlightLocate": {
+    "other": "Localizza (colore: colori dell'interfaccia)"
+  },
+  "HighlightCountCurrent": {
+    "other": "Inventario: cassetto in corso"
+  },
+  "HighlightCountOther": {
+    "other": "Inventario: altri cassetti con lo stesso articolo"
+  },
+  "HighlightEmpty": {
+    "other": "Cassetti vuoti"
+  },
+  "HighlightHelp": {
+    "other": "Gli stati disattivati non accendono nulla (un livello di scorta disattivato usa il colore di localizzazione). Lampeggio e pulsazione sono disegnati da WLEDger circa cinque volte al secondo finché dura l'illuminazione."
+  },
+  "PatternSolid": {
+    "other": "Fisso"
+  },
+  "PatternBlink": {
+    "other": "Lampeggiante"
+  },
+  "PatternFastBlink": {
+    "other": "Lampeggio veloce"
+  },
+  "PatternPulse": {
+    "other": "Pulsazione"
+  },
+  "LightEmptyDrawers": {
+    "other": "Illumina i cassetti vuoti"
+  },
+  "LightEmptyDrawersHelp": {
+    "other": "Illumina tutti i cassetti senza scorta in tutti i rack"
   }
 }

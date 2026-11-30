@@ -134,6 +134,7 @@ func NewWithOptions(ctx context.Context, mw *middleware.Manager, sessionManager 
 			r.Get("/hardware/{id}/grid", h.HandleHardwareGrid)
 			r.Get("/hardware/containers/{id}/configure", h.HandleContainerConfigure)
 			r.Post("/hardware/off", h.HandleGlobalOff)
+			r.Post("/hardware/empty", h.HandleLightEmpty)
 
 			// Inspiration
 			r.Get("/inspiration", h.HandleInspiration)
@@ -188,6 +189,7 @@ func NewWithOptions(ctx context.Context, mw *middleware.Manager, sessionManager 
 				r.Get("/stock-count/{sid}", h.HandleStockCountStep)
 				r.Post("/stock-count/{sid}/validate", h.HandleStockCountValidate)
 				r.Post("/stock-count/{sid}/skip", h.HandleStockCountSkip)
+				r.Post("/stock-count/{sid}/light", h.HandleStockCountLight)
 				r.Post("/stock-count/{sid}/finish", h.HandleStockCountFinish)
 				r.Get("/stock-count/{sid}/summary", h.HandleStockCountSummary)
 				r.With(middleware.MaxBodyBytes(config.MaxUploadSizeParts)).Post("/parts", h.HandlePartsCreate)

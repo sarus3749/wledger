@@ -8,6 +8,8 @@ import (
 	"net"
 	"strconv"
 	"time"
+
+	"github.com/tuxedocurly/wledger/internal/highlight"
 )
 
 const (
@@ -26,6 +28,8 @@ type LEDRange struct {
 	Start int
 	Count int
 	RGB   [3]byte
+	// Pattern animates the range (empty = solid); see the highlight package.
+	Pattern highlight.Pattern
 }
 
 // EncodeDNRGBPacket builds a single WLED DNRGB UDP packet:

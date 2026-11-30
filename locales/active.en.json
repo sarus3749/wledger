@@ -1315,5 +1315,47 @@
   },
   "ShowOutOfStockHelp": {
     "other": "Also list parts whose stock is 0"
+  },
+  "DrawerLighting": {
+    "other": "Drawer lighting"
+  },
+  "LocateColorByStock": {
+    "other": "Colour a located drawer by its stock level"
+  },
+  "LocateColorByStockHelp": {
+    "other": "Off: a located drawer always uses the locate colour. You can also switch each stock level off below."
+  },
+  "HighlightLocate": {
+    "other": "Locate (colour: Interface colours)"
+  },
+  "HighlightCountCurrent": {
+    "other": "Stock count: drawer being counted"
+  },
+  "HighlightCountOther": {
+    "other": "Stock count: other drawers holding the same part"
+  },
+  "HighlightEmpty": {
+    "other": "Empty drawers"
+  },
+  "HighlightHelp": {
+    "other": "Switched-off states light nothing (a stock level that is off uses the locate colour). Blinking and pulsing are drawn by WLEDger about five times a second while the lighting lasts."
+  },
+  "PatternSolid": {
+    "other": "Steady"
+  },
+  "PatternBlink": {
+    "other": "Blinking"
+  },
+  "PatternFastBlink": {
+    "other": "Fast blinking"
+  },
+  "PatternPulse": {
+    "other": "Pulsing"
+  },
+  "LightEmptyDrawers": {
+    "other": "Light empty drawers"
+  },
+  "LightEmptyDrawersHelp": {
+    "other": "Light every drawer that holds no stock, in all racks"
   }
 }

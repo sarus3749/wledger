@@ -38,7 +38,11 @@ func TestSettingsPage_CurrencySelector(t *testing.T) {
 			t.Errorf("currency %s missing from selector", c.Code)
 		}
 	}
-	if strings.Count(html, "selected") != 1 || !strings.Contains(html, `<option value="EUR" selected`) {
+	// Only look inside the currency <select>: other selects on the page have selected options too.
+	start := strings.Index(html, `name="currency"`)
+	end := start + strings.Index(html[start:], "</select>")
+	selector := html[start:end]
+	if strings.Count(selector, "selected") != 1 || !strings.Contains(selector, `<option value="EUR" selected`) {
 		t.Fatalf("exactly EUR should be selected")
 	}
 }
