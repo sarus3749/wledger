@@ -959,8 +959,8 @@ func TestRouter_Wave4_SettingsTokens_Barcode_And_ProjectsRBAC(t *testing.T) {
 
 	// Owner revokes via /revoke alias (303 redirect on standard form POST), plus verify /delete and DELETE /{id} routes work.
 	recRevoke := doCookieReq(editorCookie, http.MethodPost, fmt.Sprintf("/settings/tokens/%d/revoke", tokID), "", "")
-	if recRevoke.Code != http.StatusSeeOther || recRevoke.Header().Get("Location") != "/settings" {
-		t.Fatalf("POST /settings/tokens/%d/revoke expected 303 -> /settings, got %d", tokID, recRevoke.Code)
+	if recRevoke.Code != http.StatusSeeOther || recRevoke.Header().Get("Location") != "/settings?tab=account" {
+		t.Fatalf("POST /settings/tokens/%d/revoke expected 303 -> /settings?tab=account, got %d", tokID, recRevoke.Code)
 	}
 	apiReqAfter := httptest.NewRequest(http.MethodGet, "/api/v1/parts", nil)
 	apiReqAfter.Header.Set("Authorization", "Bearer "+createdPlaintext)
@@ -970,7 +970,7 @@ func TestRouter_Wave4_SettingsTokens_Barcode_And_ProjectsRBAC(t *testing.T) {
 		t.Fatalf("revoked UI-created Bearer token expected 401 on /api/v1/parts, got %d", apiRecAfter.Code)
 	}
 	tok2, _ := tokenSvc.CreateToken(ctx, apitoken.CreateTokenRequest{UserID: editorUser.ID, Name: "Temp2", Scopes: "read"})
-	if recDelPost := doCookieReq(editorCookie, http.MethodPost, fmt.Sprintf("/settings/tokens/%d/delete", tok2.Token.ID), "", ""); recDelPost.Code != http.StatusSeeOther || recDelPost.Header().Get("Location") != "/settings" {
+	if recDelPost := doCookieReq(editorCookie, http.MethodPost, fmt.Sprintf("/settings/tokens/%d/delete", tok2.Token.ID), "", ""); recDelPost.Code != http.StatusSeeOther || recDelPost.Header().Get("Location") != "/settings?tab=account" {
 		t.Fatalf("POST /settings/tokens/%d/delete expected 303 -> /settings, got %d", tok2.Token.ID, recDelPost.Code)
 	}
 	tok3, _ := tokenSvc.CreateToken(ctx, apitoken.CreateTokenRequest{UserID: editorUser.ID, Name: "Temp3", Scopes: "read"})
