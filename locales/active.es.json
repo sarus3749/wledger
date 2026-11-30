@@ -1325,9 +1325,6 @@
   "LocateColorByStockHelp": {
     "other": "Desactivado: el cajón localizado usa siempre el color de localización. También puede desactivar cada nivel de stock abajo."
   },
-  "HighlightLocate": {
-    "other": "Localizar (color: colores de la interfaz)"
-  },
   "HighlightCountCurrent": {
     "other": "Inventario: cajón en curso"
   },

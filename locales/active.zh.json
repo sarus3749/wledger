@@ -1307,9 +1307,6 @@
   "LocateColorByStockHelp": {
     "other": "关闭：定位的抽屉始终使用定位颜色。也可以在下方单独关闭每个库存等级。"
   },
-  "HighlightLocate": {
-    "other": "定位（颜色：界面颜色）"
-  },
   "HighlightCountCurrent": {
     "other": "盘点：当前抽屉"
   },

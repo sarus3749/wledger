@@ -205,22 +205,10 @@ templ Settings(user auth.User, s db.Setting, users []db.ListUsersRow, apiTokens 
 								</div>
 								<div>
 									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2 border-t border-base-content/5 pt-6">
-										@icons.SwatchBook(templ.Attributes{"class": "w-5 h-5"})
-										{ i18n.T(ctx, "InterfaceColors") }
-									</h3>
-									<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-										@components.ColorPicker(i18n.T(ctx, "LocateAction"), "color_locate", s.ColorLocate.String)
-										@components.ColorPicker(i18n.T(ctx, "StockLevelOK"), "color_ok", s.ColorStockOk.String)
-										@components.ColorPicker(i18n.T(ctx, "StockLevelLow"), "color_low", s.ColorStockLow.String)
-										@components.ColorPicker(i18n.T(ctx, "StockLevelCritical"), "color_critical", s.ColorStockCritical.String)
-									</div>
-								</div>
-								<div>
-									<h3 class="font-bold text-sm uppercase tracking-wider opacity-50 mb-4 flex items-center gap-2 border-t border-base-content/5 pt-6">
 										@icons.Zap(templ.Attributes{"class": "w-5 h-5"})
 										{ i18n.T(ctx, "DrawerLighting") }
 									</h3>
-									@components.HighlightSettings(highlight.Parse(s.HighlightJson.String), s.LocateColorByStock.Bool)
+									@components.HighlightSettings(highlight.Parse(s.HighlightJson.String), s.LocateColorByStock.Bool, components.HighlightColors{Locate: s.ColorLocate.String, StockOK: s.ColorStockOk.String, StockLow: s.ColorStockLow.String, StockCritical: s.ColorStockCritical.String})
 								</div>
 </div></div>
 				</section>

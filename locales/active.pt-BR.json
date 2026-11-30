@@ -1307,9 +1307,6 @@
   "LocateColorByStockHelp": {
     "other": "Desativado: a gaveta localizada usa sempre a cor de localização. Você também pode desativar cada nível de estoque abaixo."
   },
-  "HighlightLocate": {
-    "other": "Localizar (cor: cores da interface)"
-  },
   "HighlightCountCurrent": {
     "other": "Inventário: gaveta em contagem"
   },

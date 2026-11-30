@@ -1307,9 +1307,6 @@
   "LocateColorByStockHelp": {
     "other": "Disattivato: un cassetto localizzato usa sempre il colore di localizzazione. Puoi anche disattivare ogni livello di scorta qui sotto."
   },
-  "HighlightLocate": {
-    "other": "Localizza (colore: colori dell'interfaccia)"
-  },
   "HighlightCountCurrent": {
     "other": "Inventario: cassetto in corso"
   },
