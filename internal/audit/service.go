@@ -69,6 +69,7 @@ func (s *service) LogWithTx(ctx context.Context, q db.Querier, action, entityTyp
 		Details:    sql.NullString{String: details, Valid: details != ""},
 		OldValue:   oldJSON,
 		NewValue:   newJSON,
+		Source:     middleware.SourceFromContext(ctx),
 	})
 
 	if err != nil {
@@ -107,6 +108,7 @@ func Log(ctx context.Context, q db.Querier, action, entityType string, entityID 
 		Details:    sql.NullString{String: details, Valid: details != ""},
 		OldValue:   oldJSON,
 		NewValue:   newJSON,
+		Source:     middleware.SourceFromContext(ctx),
 	})
 
 	if err != nil {

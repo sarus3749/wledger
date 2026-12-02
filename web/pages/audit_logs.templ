@@ -79,6 +79,16 @@ templ AuditLogs(user auth.User, logs []db.ListAuditLogsRow, users []db.ListUsers
 							</select>
 						</div>
 						<div class="form-control">
+							<label class="label pt-0 pb-1" for="audit-source-filter">
+								<span class="label-text text-md font-bold uppercase opacity-50">{ i18n.T(ctx, "AuditSource") }</span>
+							</label>
+							<select id="audit-source-filter" name="source" class="select select-bordered select-md w-full">
+								<option value="">{ i18n.T(ctx, "AuditSourceAll") }</option>
+								<option value="web" selected?={ filters.Source.String == "web" }>{ i18n.T(ctx, "AuditSourceWeb") }</option>
+								<option value="api" selected?={ filters.Source.String == "api" }>{ i18n.T(ctx, "AuditSourceAPI") }</option>
+							</select>
+						</div>
+						<div class="form-control">
 							<label class="label pt-0 pb-1">
 								<span class="label-text text-md font-bold uppercase opacity-50">{ i18n.T(ctx, "Entity") }</span>
 							</label>
@@ -116,6 +126,7 @@ templ AuditLogs(user auth.User, logs []db.ListAuditLogsRow, users []db.ListUsers
 							<tr class="bg-base-200">
 								<th>{ i18n.T(ctx, "Timestamp") }</th>
 								<th>{ i18n.T(ctx, "User") }</th>
+								<th>{ i18n.T(ctx, "AuditSource") }</th>
 								<th>{ i18n.T(ctx, "Action") }</th>
 								<th>{ i18n.T(ctx, "Entity") }</th>
 								<th>{ i18n.T(ctx, "Details") }</th>
@@ -147,6 +158,13 @@ templ AuditLogRows(logs []db.ListAuditLogsRow, filters db.ListAuditLogsParams, c
 				<div class="flex flex-col">
 					<span class="text-sm font-medium">{ log.UserEmail.String }</span>
 				</div>
+			</td>
+			<td>
+				if log.Source == "api" {
+					<span class="badge badge-sm badge-secondary font-mono">{ i18n.T(ctx, "AuditSourceAPI") }</span>
+				} else {
+					<span class="badge badge-sm badge-ghost font-mono">{ i18n.T(ctx, "AuditSourceWeb") }</span>
+				}
 			</td>
 			<td>
 				<span class={ "badge badge-sm font-mono " + getActionBadgeClass(log.ActionType) }>
@@ -227,6 +245,9 @@ func getFilterQuery(f db.ListAuditLogsParams) string {
 	}
 	if f.EntityType.Valid && f.EntityType.String != "" {
 		v.Set("entity_type", f.EntityType.String)
+	}
+	if f.Source.Valid && f.Source.String != "" {
+		v.Set("source", f.Source.String)
 	}
 	if f.UserID.Valid {
 		v.Set("user_id", fmt.Sprintf("%d", f.UserID.Int64))

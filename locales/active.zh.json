@@ -1387,5 +1387,17 @@
   },
   "Appearance": {
     "other": "外观"
+  },
+  "AuditSource": {
+    "other": "来源"
+  },
+  "AuditSourceAll": {
+    "other": "所有来源"
+  },
+  "AuditSourceWeb": {
+    "other": "网站"
+  },
+  "AuditSourceAPI": {
+    "other": "API"
   }
 }

@@ -1405,5 +1405,17 @@
   },
   "Appearance": {
     "other": "Appearance"
+  },
+  "AuditSource": {
+    "other": "Source"
+  },
+  "AuditSourceAll": {
+    "other": "All sources"
+  },
+  "AuditSourceWeb": {
+    "other": "Website"
+  },
+  "AuditSourceAPI": {
+    "other": "API"
   }
 }

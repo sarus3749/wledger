@@ -17,15 +17,17 @@ WHERE
     (al.action_type = ?1 OR ?1 IS NULL) AND
     (al.entity_type = ?2 OR ?2 IS NULL) AND
     (al.user_id = ?3 OR ?3 IS NULL) AND
-    (al.details LIKE '%' || ?4 || '%' OR ?4 IS NULL) AND
-    (al.created_at >= ?5 OR ?5 IS NULL) AND
-    (al.created_at <= ?6 OR ?6 IS NULL)
+    (al.source = ?4 OR ?4 IS NULL) AND
+    (al.details LIKE '%' || ?5 || '%' OR ?5 IS NULL) AND
+    (al.created_at >= ?6 OR ?6 IS NULL) AND
+    (al.created_at <= ?7 OR ?7 IS NULL)
 `
 
 type CountAuditLogsParams struct {
 	ActionType sql.NullString `json:"action_type"`
 	EntityType sql.NullString `json:"entity_type"`
 	UserID     sql.NullInt64  `json:"user_id"`
+	Source     sql.NullString `json:"source"`
 	Search     sql.NullString `json:"search"`
 	StartDate  sql.NullTime   `json:"start_date"`
 	EndDate    sql.NullTime   `json:"end_date"`
@@ -36,6 +38,7 @@ func (q *Queries) CountAuditLogs(ctx context.Context, arg CountAuditLogsParams) 
 		arg.ActionType,
 		arg.EntityType,
 		arg.UserID,
+		arg.Source,
 		arg.Search,
 		arg.StartDate,
 		arg.EndDate,
@@ -47,9 +50,9 @@ func (q *Queries) CountAuditLogs(ctx context.Context, arg CountAuditLogsParams) 
 
 const createAuditLog = `-- name: CreateAuditLog :exec
 INSERT INTO audit_logs (
-    user_id, action_type, entity_type, entity_id, details, old_value, new_value
+    user_id, action_type, entity_type, entity_id, details, old_value, new_value, source
 ) VALUES (
-    ?, ?, ?, ?, ?, ?, ?
+    ?, ?, ?, ?, ?, ?, ?, COALESCE(NULLIF(CAST(?8 AS TEXT), ''), 'web')
 )
 `
 
@@ -61,6 +64,7 @@ type CreateAuditLogParams struct {
 	Details    sql.NullString `json:"details"`
 	OldValue   interface{}    `json:"old_value"`
 	NewValue   interface{}    `json:"new_value"`
+	Source     string         `json:"source"`
 }
 
 func (q *Queries) CreateAuditLog(ctx context.Context, arg CreateAuditLogParams) error {
@@ -72,6 +76,7 @@ func (q *Queries) CreateAuditLog(ctx context.Context, arg CreateAuditLogParams) 
 		arg.Details,
 		arg.OldValue,
 		arg.NewValue,
+		arg.Source,
 	)
 	return err
 }
@@ -86,7 +91,8 @@ SELECT
     details, 
     CAST(COALESCE(old_value, '{}') AS BLOB) as old_value, 
     CAST(COALESCE(new_value, '{}') AS BLOB) as new_value, 
-    created_at 
+    created_at,
+    source
 FROM audit_logs 
 ORDER BY id
 `
@@ -101,6 +107,7 @@ type GetAllAuditLogsRow struct {
 	OldValue   []byte         `json:"old_value"`
 	NewValue   []byte         `json:"new_value"`
 	CreatedAt  sql.NullTime   `json:"created_at"`
+	Source     string         `json:"source"`
 }
 
 func (q *Queries) GetAllAuditLogs(ctx context.Context) ([]GetAllAuditLogsRow, error) {
@@ -122,6 +129,7 @@ func (q *Queries) GetAllAuditLogs(ctx context.Context) ([]GetAllAuditLogsRow, er
 			&i.OldValue,
 			&i.NewValue,
 			&i.CreatedAt,
+			&i.Source,
 		); err != nil {
 			return nil, err
 		}
@@ -148,6 +156,7 @@ SELECT
     CAST(COALESCE(al.old_value, '{}') AS BLOB) AS old_value, 
     CAST(COALESCE(al.new_value, '{}') AS BLOB) AS new_value, 
     al.created_at,
+    al.source,
     u.email as user_email
 FROM audit_logs al
 LEFT JOIN users u ON al.user_id = u.id
@@ -155,17 +164,19 @@ WHERE
     (al.action_type = ?1 OR ?1 IS NULL) AND
     (al.entity_type = ?2 OR ?2 IS NULL) AND
     (al.user_id = ?3 OR ?3 IS NULL) AND
-    (al.details LIKE '%' || ?4 || '%' OR ?4 IS NULL) AND
-    (al.created_at >= ?5 OR ?5 IS NULL) AND
-    (al.created_at <= ?6 OR ?6 IS NULL)
+    (al.source = ?4 OR ?4 IS NULL) AND
+    (al.details LIKE '%' || ?5 || '%' OR ?5 IS NULL) AND
+    (al.created_at >= ?6 OR ?6 IS NULL) AND
+    (al.created_at <= ?7 OR ?7 IS NULL)
 ORDER BY al.created_at DESC
-LIMIT ?8 OFFSET ?7
+LIMIT ?9 OFFSET ?8
 `
 
 type ListAuditLogsParams struct {
 	ActionType sql.NullString `json:"action_type"`
 	EntityType sql.NullString `json:"entity_type"`
 	UserID     sql.NullInt64  `json:"user_id"`
+	Source     sql.NullString `json:"source"`
 	Search     sql.NullString `json:"search"`
 	StartDate  sql.NullTime   `json:"start_date"`
 	EndDate    sql.NullTime   `json:"end_date"`
@@ -183,6 +194,7 @@ type ListAuditLogsRow struct {
 	OldValue   []byte         `json:"old_value"`
 	NewValue   []byte         `json:"new_value"`
 	CreatedAt  sql.NullTime   `json:"created_at"`
+	Source     string         `json:"source"`
 	UserEmail  sql.NullString `json:"user_email"`
 }
 
@@ -191,6 +203,7 @@ func (q *Queries) ListAuditLogs(ctx context.Context, arg ListAuditLogsParams) ([
 		arg.ActionType,
 		arg.EntityType,
 		arg.UserID,
+		arg.Source,
 		arg.Search,
 		arg.StartDate,
 		arg.EndDate,
@@ -214,6 +227,7 @@ func (q *Queries) ListAuditLogs(ctx context.Context, arg ListAuditLogsParams) ([
 			&i.OldValue,
 			&i.NewValue,
 			&i.CreatedAt,
+			&i.Source,
 			&i.UserEmail,
 		); err != nil {
 			return nil, err
@@ -231,9 +245,9 @@ func (q *Queries) ListAuditLogs(ctx context.Context, arg ListAuditLogsParams) ([
 
 const restoreAuditLog = `-- name: RestoreAuditLog :exec
 INSERT INTO audit_logs (
-    id, user_id, action_type, entity_type, entity_id, details, old_value, new_value, created_at
+    id, user_id, action_type, entity_type, entity_id, details, old_value, new_value, created_at, source
 ) VALUES (
-    ?, ?, ?, ?, ?, ?, ?, ?, ?
+    ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(NULLIF(CAST(?10 AS TEXT), ''), 'web')
 )
 `
 
@@ -247,6 +261,7 @@ type RestoreAuditLogParams struct {
 	OldValue   interface{}    `json:"old_value"`
 	NewValue   interface{}    `json:"new_value"`
 	CreatedAt  sql.NullTime   `json:"created_at"`
+	Source     string         `json:"source"`
 }
 
 func (q *Queries) RestoreAuditLog(ctx context.Context, arg RestoreAuditLogParams) error {
@@ -260,6 +275,7 @@ func (q *Queries) RestoreAuditLog(ctx context.Context, arg RestoreAuditLogParams
 		arg.OldValue,
 		arg.NewValue,
 		arg.CreatedAt,
+		arg.Source,
 	)
 	return err
 }

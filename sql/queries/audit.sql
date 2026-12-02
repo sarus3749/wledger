@@ -8,22 +8,23 @@ SELECT
     details, 
     CAST(COALESCE(old_value, '{}') AS BLOB) as old_value, 
     CAST(COALESCE(new_value, '{}') AS BLOB) as new_value, 
-    created_at 
+    created_at,
+    source
 FROM audit_logs 
 ORDER BY id;
 
 -- name: RestoreAuditLog :exec
 INSERT INTO audit_logs (
-    id, user_id, action_type, entity_type, entity_id, details, old_value, new_value, created_at
+    id, user_id, action_type, entity_type, entity_id, details, old_value, new_value, created_at, source
 ) VALUES (
-    ?, ?, ?, ?, ?, ?, ?, ?, ?
+    ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(NULLIF(CAST(sqlc.arg('source') AS TEXT), ''), 'web')
 );
 
 -- name: CreateAuditLog :exec
 INSERT INTO audit_logs (
-    user_id, action_type, entity_type, entity_id, details, old_value, new_value
+    user_id, action_type, entity_type, entity_id, details, old_value, new_value, source
 ) VALUES (
-    ?, ?, ?, ?, ?, ?, ?
+    ?, ?, ?, ?, ?, ?, ?, COALESCE(NULLIF(CAST(sqlc.arg('source') AS TEXT), ''), 'web')
 );
 
 -- name: ListAuditLogs :many
@@ -38,6 +39,7 @@ SELECT
     CAST(COALESCE(al.old_value, '{}') AS BLOB) AS old_value, 
     CAST(COALESCE(al.new_value, '{}') AS BLOB) AS new_value, 
     al.created_at,
+    al.source,
     u.email as user_email
 FROM audit_logs al
 LEFT JOIN users u ON al.user_id = u.id
@@ -45,6 +47,7 @@ WHERE
     (al.action_type = sqlc.narg('action_type') OR sqlc.narg('action_type') IS NULL) AND
     (al.entity_type = sqlc.narg('entity_type') OR sqlc.narg('entity_type') IS NULL) AND
     (al.user_id = sqlc.narg('user_id') OR sqlc.narg('user_id') IS NULL) AND
+    (al.source = sqlc.narg('source') OR sqlc.narg('source') IS NULL) AND
     (al.details LIKE '%' || sqlc.narg('search') || '%' OR sqlc.narg('search') IS NULL) AND
     (al.created_at >= sqlc.narg('start_date') OR sqlc.narg('start_date') IS NULL) AND
     (al.created_at <= sqlc.narg('end_date') OR sqlc.narg('end_date') IS NULL)
@@ -58,6 +61,7 @@ WHERE
     (al.action_type = sqlc.narg('action_type') OR sqlc.narg('action_type') IS NULL) AND
     (al.entity_type = sqlc.narg('entity_type') OR sqlc.narg('entity_type') IS NULL) AND
     (al.user_id = sqlc.narg('user_id') OR sqlc.narg('user_id') IS NULL) AND
+    (al.source = sqlc.narg('source') OR sqlc.narg('source') IS NULL) AND
     (al.details LIKE '%' || sqlc.narg('search') || '%' OR sqlc.narg('search') IS NULL) AND
     (al.created_at >= sqlc.narg('start_date') OR sqlc.narg('start_date') IS NULL) AND
     (al.created_at <= sqlc.narg('end_date') OR sqlc.narg('end_date') IS NULL);

@@ -1387,5 +1387,17 @@
   },
   "Appearance": {
     "other": "Оформление"
+  },
+  "AuditSource": {
+    "other": "Источник"
+  },
+  "AuditSourceAll": {
+    "other": "Все источники"
+  },
+  "AuditSourceWeb": {
+    "other": "Сайт"
+  },
+  "AuditSourceAPI": {
+    "other": "API"
   }
 }

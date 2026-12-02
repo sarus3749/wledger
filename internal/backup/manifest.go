@@ -85,6 +85,7 @@ type auditLogCompat struct {
 	OldValue   json.RawMessage `json:"old_value"`
 	NewValue   json.RawMessage `json:"new_value"`
 	CreatedAt  sql.NullTime    `json:"created_at"`
+	Source     string          `json:"source"`
 }
 
 func rawJSONToBytes(raw json.RawMessage) any {
@@ -140,6 +141,7 @@ func (m *Manifest) UnmarshalJSON(data []byte) error {
 				OldValue:   rawJSONToBytes(l.OldValue),
 				NewValue:   rawJSONToBytes(l.NewValue),
 				CreatedAt:  l.CreatedAt,
+				Source:     l.Source,
 			}
 		}
 	}

@@ -1387,5 +1387,17 @@
   },
   "Appearance": {
     "other": "Aparência"
+  },
+  "AuditSource": {
+    "other": "Origem"
+  },
+  "AuditSourceAll": {
+    "other": "Todas as origens"
+  },
+  "AuditSourceWeb": {
+    "other": "Site"
+  },
+  "AuditSourceAPI": {
+    "other": "API"
   }
 }
