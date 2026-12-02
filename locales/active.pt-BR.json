@@ -1366,5 +1366,26 @@
   },
   "SourcingInfoPlaceholder": {
     "other": "Nº do pedido, vendedor, data, preço pago…"
+  },
+  "APIDocs": {
+    "other": "Documentação da API"
+  },
+  "APIDocsDescription": {
+    "other": "Referência da API REST JSON para automatizar o seu inventário."
+  },
+  "APIDocsAuth": {
+    "other": "Autenticação"
+  },
+  "APIDocsBaseURL": {
+    "other": "URL base"
+  },
+  "APIDocsScopes": {
+    "other": "Envie um token de acesso pessoal no cabeçalho Authorization. Um token «read» pode consultar e acender gavetas; «write» é necessário para alterar dados. Crie tokens em"
+  },
+  "APIDocsManageTokens": {
+    "other": "Configurações"
+  },
+  "Appearance": {
+    "other": "Aparência"
   }
 }

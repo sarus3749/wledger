@@ -1366,5 +1366,26 @@
   },
   "SourcingInfoPlaceholder": {
     "other": "N° de commande, vendeur, date, prix payé…"
+  },
+  "APIDocs": {
+    "other": "Documentation de l'API"
+  },
+  "APIDocsDescription": {
+    "other": "Référence de l'API REST JSON pour automatiser votre inventaire."
+  },
+  "APIDocsAuth": {
+    "other": "Authentification"
+  },
+  "APIDocsBaseURL": {
+    "other": "URL de base"
+  },
+  "APIDocsScopes": {
+    "other": "Envoyez un jeton d'accès personnel dans l'en-tête Authorization. Un jeton « read » peut consulter et allumer les tiroirs ; « write » est nécessaire pour modifier les données. Créez vos jetons dans"
+  },
+  "APIDocsManageTokens": {
+    "other": "Paramètres"
+  },
+  "Appearance": {
+    "other": "Apparence"
   }
 }

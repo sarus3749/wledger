@@ -1366,5 +1366,26 @@
   },
   "SourcingInfoPlaceholder": {
     "other": "Номер заказа, продавец, дата, цена…"
+  },
+  "APIDocs": {
+    "other": "Документация API"
+  },
+  "APIDocsDescription": {
+    "other": "Справочник по JSON REST API для автоматизации вашего инвентаря."
+  },
+  "APIDocsAuth": {
+    "other": "Аутентификация"
+  },
+  "APIDocsBaseURL": {
+    "other": "Базовый URL"
+  },
+  "APIDocsScopes": {
+    "other": "Передавайте персональный токен в заголовке Authorization. Токен «read» позволяет читать данные и подсвечивать ячейки; для изменений нужен «write». Токены создаются в"
+  },
+  "APIDocsManageTokens": {
+    "other": "Настройки"
+  },
+  "Appearance": {
+    "other": "Оформление"
   }
 }

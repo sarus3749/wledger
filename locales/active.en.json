@@ -1384,5 +1384,26 @@
   },
   "SourcingInfoPlaceholder": {
     "other": "Order number, seller, date, price paid…"
+  },
+  "APIDocs": {
+    "other": "API documentation"
+  },
+  "APIDocsDescription": {
+    "other": "Reference of the JSON REST API used to automate your inventory."
+  },
+  "APIDocsAuth": {
+    "other": "Authentication"
+  },
+  "APIDocsBaseURL": {
+    "other": "Base URL"
+  },
+  "APIDocsScopes": {
+    "other": "Send a personal access token in the Authorization header. A \"read\" token can query and light bins; \"write\" is needed to change data. Create tokens in"
+  },
+  "APIDocsManageTokens": {
+    "other": "Settings"
+  },
+  "Appearance": {
+    "other": "Appearance"
   }
 }

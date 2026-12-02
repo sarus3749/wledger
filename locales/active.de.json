@@ -1366,5 +1366,26 @@
   },
   "SourcingInfoPlaceholder": {
     "other": "Bestellnummer, Verkäufer, Datum, gezahlter Preis…"
+  },
+  "APIDocs": {
+    "other": "API-Dokumentation"
+  },
+  "APIDocsDescription": {
+    "other": "Referenz der JSON-REST-API zur Automatisierung Ihres Inventars."
+  },
+  "APIDocsAuth": {
+    "other": "Authentifizierung"
+  },
+  "APIDocsBaseURL": {
+    "other": "Basis-URL"
+  },
+  "APIDocsScopes": {
+    "other": "Senden Sie ein persönliches Zugriffstoken im Authorization-Header. Ein „read“-Token kann abfragen und Fächer beleuchten; zum Ändern von Daten ist „write“ nötig. Tokens erstellen unter"
+  },
+  "APIDocsManageTokens": {
+    "other": "Einstellungen"
+  },
+  "Appearance": {
+    "other": "Darstellung"
   }
 }
