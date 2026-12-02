@@ -17,6 +17,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/go-chi/chi/v5"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -55,7 +56,7 @@ func Handler(api http.Handler, version string, logger *slog.Logger) http.Handler
 		// Reject unknown / revoked tokens up front with a cheap authenticated read.
 		probe := httptest.NewRecorder()
 		pr := httptest.NewRequest(http.MethodGet, "/controllers", nil)
-		pr = pr.WithContext(r.Context())
+		pr = pr.WithContext(freshRouting(r.Context()))
 		pr.Header.Set("Authorization", auth)
 		api.ServeHTTP(probe, pr)
 		if probe.Code == http.StatusUnauthorized {
@@ -64,6 +65,12 @@ func Handler(api http.Handler, version string, logger *slog.Logger) http.Handler
 		}
 		streamable.ServeHTTP(w, r)
 	})
+}
+
+// freshRouting drops the chi routing state inherited from the outer /mcp request. Without it the
+// REST router would reuse the outer method and path (POST /mcp) instead of the replayed ones.
+func freshRouting(ctx context.Context) context.Context {
+	return context.WithValue(ctx, chi.RouteCtxKey, (*chi.Context)(nil))
 }
 
 func unauthorized(w http.ResponseWriter) {
@@ -155,7 +162,7 @@ func call(ctx context.Context, api http.Handler, t tool, req *mcp.CallToolReques
 		contentType = "application/json"
 	}
 
-	hreq := httptest.NewRequest(t.Method, target, body).WithContext(ctx)
+	hreq := httptest.NewRequest(t.Method, target, body).WithContext(freshRouting(ctx))
 	if contentType != "" {
 		hreq.Header.Set("Content-Type", contentType)
 	}
