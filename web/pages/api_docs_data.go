@@ -22,7 +22,7 @@ var APIReference = []APIGroup{
 	}},
 	{Title: "Parts", Endpoints: []APIEndpoint{
 		{"GET", "/parts", "read", "List parts with stock totals. Filters: q (full-text), tag, limit, offset.", ""},
-		{"POST", "/parts", "write", "Create a part, or duplicate one with copy_from_part_id.", `{"name": "Resistor 10k", "part_number": "RC0805", "unit_cost": 0.02, "sourcing": "AliExpress order 123", "tags": ["resistor"], "links": [{"label": "Shop", "url": "https://..."}]}`},
+		{"POST", "/parts", "write", "Create a part (name required; tags and links accepted).", `{"name": "Resistor 10k", "part_number": "RC0805", "unit_cost": 0.02, "sourcing": "AliExpress order 123", "tags": ["resistor"], "links": [{"label": "Shop", "url": "https://..."}]}`},
 		{"GET", "/parts/{id}", "read", "One part with its tags, links, documents and bin assignments.", ""},
 		{"PUT", "/parts/{id}", "write", "Update a part. Omitted fields are kept.", `{"unit_cost": 0.03, "tags": ["resistor", "smd"]}`},
 		{"DELETE", "/parts/{id}", "write", "Delete a part.", ""},
