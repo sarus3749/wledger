@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"github.com/tuxedocurly/wledger/internal/projects"
 	"log/slog"
 	"time"
 
@@ -84,8 +85,10 @@ type Dependencies struct {
 	WLED     WLEDController
 	Barcodes BarcodeParser
 	Projects ProjectManager
-	Logger   *slog.Logger
-	Version  string
+	// ProjectService backs project / BOM management endpoints (create, edit, BOM lines, CSV import).
+	ProjectService projects.Service
+	Logger         *slog.Logger
+	Version        string
 }
 
 // ErrorResponse is the canonical error envelope returned by /api/v1 endpoints.

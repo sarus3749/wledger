@@ -26,8 +26,8 @@ import (
 	"github.com/tuxedocurly/wledger/internal/hardware"
 	"github.com/tuxedocurly/wledger/internal/i18n"
 	"github.com/tuxedocurly/wledger/internal/images"
-	"github.com/tuxedocurly/wledger/internal/inventory"
 	"github.com/tuxedocurly/wledger/internal/inspiration"
+	"github.com/tuxedocurly/wledger/internal/inventory"
 	"github.com/tuxedocurly/wledger/internal/logger"
 	"github.com/tuxedocurly/wledger/internal/middleware"
 	"github.com/tuxedocurly/wledger/internal/parts"
@@ -208,16 +208,17 @@ func main() {
 
 	// JSON REST API v1 Router
 	apiRouter := api.NewRouter(api.Dependencies{
-		Store:    store,
-		Tokens:   tokenSvc,
-		Parts:    partsService,
-		Stock:    stockService,
-		Hardware: hardwareService,
-		WLED:     wledService,
-		Barcodes: barcodeParserAdapter{},
-		Projects: projectManagerAdapter{svc: projectsService},
-		Logger:   log,
-		Version:  "v2",
+		Store:          store,
+		Tokens:         tokenSvc,
+		Parts:          partsService,
+		Stock:          stockService,
+		Hardware:       hardwareService,
+		WLED:           wledService,
+		Barcodes:       barcodeParserAdapter{},
+		Projects:       projectManagerAdapter{svc: projectsService},
+		ProjectService: projectsService,
+		Logger:         log,
+		Version:        "v2",
 	})
 
 	// Middleware Manager & Router Setup

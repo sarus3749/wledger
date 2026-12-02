@@ -22,6 +22,7 @@ import (
 	"github.com/tuxedocurly/wledger/internal/documents"
 	"github.com/tuxedocurly/wledger/internal/hardware"
 	"github.com/tuxedocurly/wledger/internal/parts"
+	"github.com/tuxedocurly/wledger/internal/projects"
 	"github.com/tuxedocurly/wledger/internal/stock"
 	"github.com/tuxedocurly/wledger/internal/tags"
 	"github.com/tuxedocurly/wledger/internal/wled"
@@ -148,16 +149,18 @@ func newHarness(t *testing.T, withBarcodes, withProjects bool) *apiTestHarness {
 	hwSvc := hardware.NewService(store, wled.NewClient(), discardLogger)
 	wSpy := &spyWLED{}
 	pSpy := &stubProjects{shortageOnID: 99}
+	projSvc := projects.NewService(store, nil, discardLogger)
 
 	deps := api.Dependencies{
-		Store:    store,
-		Tokens:   tokenSvc,
-		Parts:    partsSvc,
-		Stock:    stockSvc,
-		Hardware: hwSvc,
-		WLED:     wSpy,
-		Logger:   discardLogger,
-		Version:  "v2.test",
+		Store:          store,
+		Tokens:         tokenSvc,
+		Parts:          partsSvc,
+		Stock:          stockSvc,
+		Hardware:       hwSvc,
+		WLED:           wSpy,
+		ProjectService: projSvc,
+		Logger:         discardLogger,
+		Version:        "v2.test",
 	}
 	if withBarcodes {
 		deps.Barcodes = stubBarcodes{}

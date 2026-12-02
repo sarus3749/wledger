@@ -69,6 +69,16 @@ func NewRouter(deps Dependencies) http.Handler {
 		r.With(requireScope(apitoken.ScopeRead)).Get("/projects", h.handleListProjects)
 		r.With(requireScope(apitoken.ScopeRead)).Post("/projects/{id}/locate", h.handleLocateProject)
 		r.With(requireScope(apitoken.ScopeWrite)).Post("/projects/{id}/build", h.handleBuildProject)
+		r.With(requireScope(apitoken.ScopeRead)).Get("/projects/{id}", h.handleGetProject)
+		r.With(requireScope(apitoken.ScopeWrite)).Post("/projects", h.handleCreateProject)
+		r.With(requireScope(apitoken.ScopeWrite)).Patch("/projects/{id}", h.handleUpdateProject)
+		r.With(requireScope(apitoken.ScopeWrite)).Delete("/projects/{id}", h.handleDeleteProject)
+		r.With(requireScope(apitoken.ScopeRead)).Get("/projects/{id}/bom", h.handleListBOM)
+		r.With(requireScope(apitoken.ScopeWrite)).Post("/projects/{id}/bom", h.handleCreateBOMItem)
+		r.With(requireScope(apitoken.ScopeWrite)).Post("/projects/{id}/bom/import", h.handleImportBOM)
+		r.With(requireScope(apitoken.ScopeWrite)).Patch("/projects/{id}/bom/{item_id}", h.handleUpdateBOMItem)
+		r.With(requireScope(apitoken.ScopeWrite)).Delete("/projects/{id}/bom/{item_id}", h.handleDeleteBOMItem)
+		r.With(requireScope(apitoken.ScopeRead)).Post("/projects/{id}/bom/{item_id}/locate", h.handleLocateBOMItem)
 	})
 
 	return r
