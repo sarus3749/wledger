@@ -161,6 +161,9 @@ func NewWithOptions(ctx context.Context, mw *middleware.Manager, sessionManager 
 			// Settings View
 			r.Get("/settings", h.HandleSettings)
 
+			// REST API reference
+			r.Get("/api-docs", h.HandleAPIDocs)
+
 			// Self-Service Password Change
 			r.Post("/settings/password", h.HandleSettingsPassword)
 

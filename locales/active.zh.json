@@ -1367,6 +1367,27 @@
   "SourcingInfoPlaceholder": {
     "other": "订单号、卖家、日期、支付价格……"
   },
+  "APIDocs": {
+    "other": "API 文档"
+  },
+  "APIDocsDescription": {
+    "other": "用于自动化库存管理的 JSON REST API 参考。"
+  },
+  "APIDocsAuth": {
+    "other": "身份验证"
+  },
+  "APIDocsBaseURL": {
+    "other": "基础 URL"
+  },
+  "APIDocsScopes": {
+    "other": "在 Authorization 请求头中发送个人访问令牌。“read”令牌可查询并点亮抽屉；修改数据需要“write”。请在以下位置创建令牌："
+  },
+  "APIDocsManageTokens": {
+    "other": "设置"
+  },
+  "Appearance": {
+    "other": "外观"
+  },
   "AuditSource": {
     "other": "来源"
   },

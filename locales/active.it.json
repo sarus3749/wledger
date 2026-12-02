@@ -1367,6 +1367,27 @@
   "SourcingInfoPlaceholder": {
     "other": "N. ordine, venditore, data, prezzo pagato…"
   },
+  "APIDocs": {
+    "other": "Documentazione API"
+  },
+  "APIDocsDescription": {
+    "other": "Riferimento dell'API REST JSON per automatizzare l'inventario."
+  },
+  "APIDocsAuth": {
+    "other": "Autenticazione"
+  },
+  "APIDocsBaseURL": {
+    "other": "URL di base"
+  },
+  "APIDocsScopes": {
+    "other": "Invia un token di accesso personale nell'intestazione Authorization. Un token «read» può consultare e illuminare i cassetti; «write» serve per modificare i dati. Crea i token in"
+  },
+  "APIDocsManageTokens": {
+    "other": "Impostazioni"
+  },
+  "Appearance": {
+    "other": "Aspetto"
+  },
   "AuditSource": {
     "other": "Origine"
   },

@@ -5,20 +5,22 @@ import "github.com/tuxedocurly/wledger/internal/i18n"
 import "github.com/tuxedocurly/wledger/web/icons"
 
 templ Sidebar(user auth.User) {
-	<aside class="bg-base-200 w-80 h-full flex flex-col border-r border-base-300">
+	<aside class="bg-base-200 w-64 h-full flex flex-col border-r border-base-300">
 		<!-- Sidebar Header -->
 		<div class="flex flex-col shrink-0">
-			<a href="/" class="flex items-center justify-center h-16 shrink-0 hover:bg-base-300 transition-colors px-4">
+			<a href="/" class="flex items-center justify-center h-12 shrink-0 hover:bg-base-300 transition-colors px-4">
 				<img src="/static/img/wledger-name-rainbow.png" alt="WLEDger" class="h-8 w-auto object-contain"/>
 			</a>
-			<div class="px-6 pb-4 border-b border-base-300/50 mb-2">
+			<div class="px-4 pb-3 border-b border-base-300/50 mb-2 flex items-center gap-2">
 				if user.IsAuthenticated() {
-					<div class="flex flex-col">
-						<span class="text-sm font-semibold truncate">{ user.Email }</span>
+					<div class="flex flex-col min-w-0 flex-1">
+						<span class="text-sm font-semibold truncate" title={ user.Email }>{ user.Email }</span>
 						<span class="text-xs opacity-50 uppercase tracking-wider font-mono mt-0.5">{ i18n.T(ctx, user.Role) }</span>
 					</div>
+					@LogoutButton()
 				} else {
-					<span class="text-xs opacity-50 uppercase tracking-wider font-mono mt-0.5">{ i18n.T(ctx, "GuestAccess") }</span>
+					<span class="text-xs opacity-50 uppercase tracking-wider font-mono mt-0.5 flex-1">{ i18n.T(ctx, "GuestAccess") }</span>
+					@LoginButton()
 				}
 			</div>
 		</div>
@@ -49,12 +51,9 @@ templ Sidebar(user auth.User) {
 		</ul>
 		<!-- Sidebar Footer -->
 		<div class="p-4 border-t border-base-300 bg-base-200/50 space-y-2 shrink-0">
-			@LanguageSwitcher()
-			@ThemeToggle()
-			if user.IsAuthenticated() {
-				@LogoutButton()
-			} else {
-				@LoginButton()
+			if !user.IsAuthenticated() {
+				@LanguageSwitcher()
+				@ThemeToggle()
 			}
 			@LightEmptyButton()
 			@GlobalOffButton()
@@ -72,14 +71,14 @@ templ LanguageSwitcher() {
 			<span>{ i18n.T(ctx, i18n.GetLanguage(ctx)) }</span>
 		</div>
 		<ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow bg-base-300 rounded-box w-full mb-2">
-			<li><a href="?lang=en">{ i18n.T(ctx, "English") }</a></li>
-			<li><a href="?lang=es">{ i18n.T(ctx, "Spanish") }</a></li>
-			<li><a href="?lang=zh">{ i18n.T(ctx, "Chinese") }</a></li>
-			<li><a href="?lang=pt-BR">{ i18n.T(ctx, "Portuguese") }</a></li>
-			<li><a href="?lang=it">{ i18n.T(ctx, "Italian") }</a></li>
-			<li><a href="?lang=de">{ i18n.T(ctx, "German") }</a></li>
-			<li><a href="?lang=fr">{ i18n.T(ctx, "French") }</a></li>
-			<li><a href="?lang=ru">{ i18n.T(ctx, "Russian") }</a></li>
+			<li><a href="?tab=account&lang=en">{ i18n.T(ctx, "English") }</a></li>
+			<li><a href="?tab=account&lang=es">{ i18n.T(ctx, "Spanish") }</a></li>
+			<li><a href="?tab=account&lang=zh">{ i18n.T(ctx, "Chinese") }</a></li>
+			<li><a href="?tab=account&lang=pt-BR">{ i18n.T(ctx, "Portuguese") }</a></li>
+			<li><a href="?tab=account&lang=it">{ i18n.T(ctx, "Italian") }</a></li>
+			<li><a href="?tab=account&lang=de">{ i18n.T(ctx, "German") }</a></li>
+			<li><a href="?tab=account&lang=fr">{ i18n.T(ctx, "French") }</a></li>
+			<li><a href="?tab=account&lang=ru">{ i18n.T(ctx, "Russian") }</a></li>
 		</ul>
 	</div>
 }
@@ -109,18 +108,16 @@ templ GlobalOffButton() {
 }
 
 templ LogoutButton() {
-	<form action="/logout" method="POST" class="w-full">
-		<button type="submit" class="btn btn-ghost justify-start w-full normal-case text-base font-normal px-2 text-error hover:bg-error/10">
+	<form action="/logout" method="POST" class="shrink-0">
+		<button type="submit" class="btn btn-ghost btn-square btn-sm text-error hover:bg-error/10" title={ i18n.T(ctx, "LogOut") } aria-label={ i18n.T(ctx, "LogOut") }>
 			@icons.LogOut(templ.Attributes{"class": "w-5 h-5"})
-			{ i18n.T(ctx, "LogOut") }
 		</button>
 	</form>
 }
 
 templ LoginButton() {
-	<a href="/login" class="btn btn-ghost justify-start w-full normal-case text-base font-normal px-2 text-primary hover:text-primary">
+	<a href="/login" class="btn btn-ghost btn-square btn-sm text-primary hover:text-primary shrink-0" title={ i18n.T(ctx, "LogIn") } aria-label={ i18n.T(ctx, "LogIn") }>
 		@icons.LogIn(templ.Attributes{"class": "w-5 h-5"})
-		{ i18n.T(ctx, "LogIn") }
 	</a>
 }
 
@@ -143,7 +140,7 @@ templ ThemeToggle() {
 }
 
 templ CommunityLinks() {
-	<li class="menu-title text-[12px] font-bold opacity-80 uppercase tracking-wider mt-4">{ i18n.T(ctx, "Community") }</li>
+	<li class="menu-title text-[12px] font-bold opacity-80 uppercase tracking-wider mt-2">{ i18n.T(ctx, "Community") }</li>
 	<li>
 		<a href="https://github.com/tuxedocurly/wledger/issues/new" target="_blank" class="text-base-content/70">
 			@icons.Github(templ.Attributes{"class": "w-5 h-5"})
@@ -233,11 +230,21 @@ templ NavLinks(user auth.User) {
 				</span>
 			</a>
 		</li>
+	}
+	if user.IsAuthenticated() {
 		<li>
 			<a href="/settings">
 				@icons.Settings(templ.Attributes{"class": "w-5 h-5"})
 				<span class="ml-3">
 					{ i18n.T(ctx, "Settings") }
+				</span>
+			</a>
+		</li>
+		<li>
+			<a href="/api-docs">
+				@icons.BookOpen(templ.Attributes{"class": "w-5 h-5"})
+				<span class="ml-3">
+					{ i18n.T(ctx, "APIDocs") }
 				</span>
 			</a>
 		</li>

@@ -1,0 +1,66 @@
+package pages
+
+import (
+	"github.com/tuxedocurly/wledger/internal/auth"
+	"github.com/tuxedocurly/wledger/internal/i18n"
+	"github.com/tuxedocurly/wledger/web/components"
+	"github.com/tuxedocurly/wledger/web/layouts"
+)
+
+func apiMethodClass(m string) string {
+	switch m {
+	case "GET":
+		return "badge-info"
+	case "POST":
+		return "badge-success"
+	case "PUT", "PATCH":
+		return "badge-warning"
+	case "DELETE":
+		return "badge-error"
+	}
+	return "badge-ghost"
+}
+
+templ APIDocs(user auth.User, baseURL string) {
+	@layouts.Base(i18n.T(ctx, "APIDocs"), user) {
+		<div class="max-w-5xl mx-auto w-full px-4">
+			@components.PageHeader(i18n.T(ctx, "APIDocs"), i18n.T(ctx, "APIDocsDescription"), nil)
+			<div class="card bg-base-200 shadow-sm border border-base-300 mb-6">
+				<div class="card-body p-4 space-y-3">
+					<h2 class="font-bold">{ i18n.T(ctx, "APIDocsAuth") }</h2>
+					<p class="text-sm opacity-80">
+						{ i18n.T(ctx, "APIDocsBaseURL") }:
+						<code class="font-mono">{ baseURL }/api/v1</code>
+					</p>
+					<pre class="bg-base-300 rounded-lg p-3 text-xs overflow-x-auto"><code>curl -H "Authorization: Bearer wlg_..." { baseURL }/api/v1/parts?q=resistor</code></pre>
+					<p class="text-sm opacity-80">
+						{ i18n.T(ctx, "APIDocsScopes") }
+						<a class="link link-primary" href="/settings">{ i18n.T(ctx, "APIDocsManageTokens") }</a>
+					</p>
+				</div>
+			</div>
+			for _, g := range APIReference {
+				<div class="card bg-base-100 shadow-sm border border-base-300 mb-6">
+					<div class="card-body p-4">
+						<h2 class="card-title text-lg mb-2">{ g.Title }</h2>
+						<div class="divide-y divide-base-300">
+							for _, e := range g.Endpoints {
+								<div class="py-3">
+									<div class="flex flex-wrap items-center gap-2">
+										<span class={ "badge badge-sm font-mono " + apiMethodClass(e.Method) }>{ e.Method }</span>
+										<code class="font-mono text-sm break-all">{ "/api/v1" + e.Path }</code>
+										<span class="badge badge-sm badge-outline ml-auto">{ e.Scope }</span>
+									</div>
+									<p class="text-sm opacity-80 mt-1">{ e.Summary }</p>
+									if e.Body != "" {
+										<pre class="bg-base-200 rounded p-2 mt-2 text-xs overflow-x-auto"><code>{ e.Body }</code></pre>
+									}
+								</div>
+							}
+						</div>
+					</div>
+				</div>
+			}
+		</div>
+	}
+}
