@@ -162,7 +162,14 @@ func TestMCP_ReadToolsWithoutArguments(t *testing.T) {
 		rr := httptest.NewRecorder()
 		mcpHandler.ServeHTTP(rr, req)
 		var out rpcResponse
-		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		if rr.Code != http.StatusOK {
+			t.Errorf("%s -> HTTP %d %s", args, rr.Code, rr.Body.String())
+			continue
+		}
+		if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil {
+			t.Errorf("%s -> undecodable response %q: %v", args, rr.Body.String(), err)
+			continue
+		}
 		if out.Result.IsError || out.Error != nil {
 			t.Errorf("%s -> %d %s", args, rr.Code, rr.Body.String())
 		}
@@ -193,7 +200,15 @@ func TestMCP_ReplayUnderChiRouter(t *testing.T) {
 			t.Fatalf("%s: HTTP %d %s", name, rr.Code, rr.Body.String())
 		}
 		var out rpcResponse
-		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil {
+			t.Fatalf("%s: undecodable response %q: %v", name, rr.Body.String(), err)
+		}
+		if out.Error != nil {
+			t.Fatalf("%s: JSON-RPC error %q", name, out.Error.Message)
+		}
+		if len(out.Result.Content) == 0 {
+			t.Fatalf("%s: empty tool result", name)
+		}
 		return out
 	}
 
