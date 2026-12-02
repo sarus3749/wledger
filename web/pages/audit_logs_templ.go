@@ -274,7 +274,7 @@ func AuditLogs(user auth.User, logs []db.ListAuditLogsRow, users []db.ListUsersR
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</select></div><div class=\"form-control\"><label class=\"label pt-0 pb-1\"><span class=\"label-text text-md font-bold uppercase opacity-50\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</select></div><div class=\"form-control\"><label class=\"label pt-0 pb-1\" for=\"audit-source-filter\"><span class=\"label-text text-md font-bold uppercase opacity-50\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -287,7 +287,7 @@ func AuditLogs(user auth.User, logs []db.ListAuditLogsRow, users []db.ListUsersR
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</span></label> <select name=\"source\" class=\"select select-bordered select-md w-full\"><option value=\"\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</span></label> <select id=\"audit-source-filter\" name=\"source\" class=\"select select-bordered select-md w-full\"><option value=\"\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

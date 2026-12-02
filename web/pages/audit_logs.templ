@@ -79,10 +79,10 @@ templ AuditLogs(user auth.User, logs []db.ListAuditLogsRow, users []db.ListUsers
 							</select>
 						</div>
 						<div class="form-control">
-							<label class="label pt-0 pb-1">
+							<label class="label pt-0 pb-1" for="audit-source-filter">
 								<span class="label-text text-md font-bold uppercase opacity-50">{ i18n.T(ctx, "AuditSource") }</span>
 							</label>
-							<select name="source" class="select select-bordered select-md w-full">
+							<select id="audit-source-filter" name="source" class="select select-bordered select-md w-full">
 								<option value="">{ i18n.T(ctx, "AuditSourceAll") }</option>
 								<option value="web" selected?={ filters.Source.String == "web" }>{ i18n.T(ctx, "AuditSourceWeb") }</option>
 								<option value="api" selected?={ filters.Source.String == "api" }>{ i18n.T(ctx, "AuditSourceAPI") }</option>

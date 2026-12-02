@@ -22,18 +22,19 @@ func TestAPI_AuditLogsRecordTheirSource(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var api, web int
+	var siteSource, apiSource string
 	for _, l := range logs {
-		switch l.Source {
-		case "api":
-			api++
-		case "web":
-			web++
-		default:
-			t.Fatalf("unexpected source %q", l.Source)
+		switch {
+		case l.Details.String == "from the site":
+			siteSource = l.Source
+		case l.EntityType == "PART" && l.ActionType == "CREATE" && l.Details.String != "from the site":
+			apiSource = l.Source
 		}
 	}
-	if api == 0 || web == 0 {
-		t.Fatalf("expected both sources, got api=%d web=%d", api, web)
+	if siteSource != "web" {
+		t.Fatalf("website entry source = %q, want web", siteSource)
+	}
+	if apiSource != "api" {
+		t.Fatalf("API entry source = %q, want api", apiSource)
 	}
 }
