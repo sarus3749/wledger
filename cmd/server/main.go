@@ -29,6 +29,7 @@ import (
 	"github.com/tuxedocurly/wledger/internal/inspiration"
 	"github.com/tuxedocurly/wledger/internal/inventory"
 	"github.com/tuxedocurly/wledger/internal/logger"
+	"github.com/tuxedocurly/wledger/internal/mcpserver"
 	"github.com/tuxedocurly/wledger/internal/middleware"
 	"github.com/tuxedocurly/wledger/internal/parts"
 	"github.com/tuxedocurly/wledger/internal/projects"
@@ -227,6 +228,7 @@ func main() {
 		TrustProxy:   cfg.TrustProxy,
 		UploadsDir:   cfg.UploadsDir,
 		APIRouter:    apiRouter,
+		MCPHandler:   mcpserver.Handler(apiRouter, "v2", log),
 		TokenHandler: tokenHandler,
 	})
 

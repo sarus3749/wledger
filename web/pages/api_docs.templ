@@ -39,6 +39,16 @@ templ APIDocs(user auth.User, baseURL string) {
 					</p>
 				</div>
 			</div>
+			<div class="card bg-base-200 shadow-sm border border-base-300 mb-6">
+				<div class="card-body p-4 space-y-3">
+					<h2 class="font-bold">{ i18n.T(ctx, "APIDocsMCPTitle") }</h2>
+					<p class="text-sm opacity-80">{ i18n.T(ctx, "APIDocsMCPDescription") }</p>
+					<p class="text-sm opacity-80">
+						<code class="font-mono">{ baseURL }/mcp</code>
+					</p>
+					<pre class="bg-base-300 rounded-lg p-3 text-xs overflow-x-auto"><code>claude mcp add --transport http wledger { baseURL }/mcp --header "Authorization: Bearer wlg_..."</code></pre>
+				</div>
+			</div>
 			for _, g := range APIReference {
 				<div class="card bg-base-100 shadow-sm border border-base-300 mb-6">
 					<div class="card-body p-4">

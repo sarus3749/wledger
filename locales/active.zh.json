@@ -1399,5 +1399,11 @@
   },
   "AuditSourceAPI": {
     "other": "API"
+  },
+  "APIDocsMCPTitle": {
+    "other": "MCP 服务器（AI 助手）"
+  },
+  "APIDocsMCPDescription": {
+    "other": "同一 API 也以 Model Context Protocol 服务器的形式提供，使用相同的令牌和权限：助手可以搜索零件、调整库存、点亮抽屉并管理项目与 BOM。端点与示例："
   }
 }
