@@ -57,7 +57,7 @@ This fork layers on features that were missing for day-to-day use. Everything be
 
 **API**
 - Parts carry a free-text `sourcing` field (order, seller, price paid) next to the technical `description`.
-- Upload, copy from another part (`{"copy_from_part_id": N}`) and delete part images (`POST` / `DELETE /api/v1/parts/{id}/image`), create/list/delete containers (including compound ones) and edit bins (`PATCH /api/v1/bins/{id}`: rename and/or resize with `col_span` / `row_span`; overlaps return 409) and delete empty bins (`DELETE /api/v1/bins/{id}`; 409 if the bin still holds stock). Project summaries include `github_repo`.
+- Upload, copy from another part (`{"copy_from_part_id": N}`) and delete part images (`POST` / `DELETE /api/v1/parts/{id}/image`), create/list/delete containers (including compound ones) and edit bins (`PATCH /api/v1/bins/{id}`: rename and/or resize with `col_span` / `row_span`; overlaps return 409) and delete empty bins (`DELETE /api/v1/bins/{id}`; 409 if the bin still holds stock). Projects and BOMs are fully manageable: `GET/POST /api/v1/projects`, `GET/PATCH/DELETE /api/v1/projects/{id}` (`?boards=N` evaluates stock and shortages for N boards), `GET/POST /api/v1/projects/{id}/bom`, `PATCH/DELETE /api/v1/projects/{id}/bom/{item_id}` (`"part_id": null` unlinks the inventory part), `POST /api/v1/projects/{id}/bom/import` (CSV body or multipart `file`) and `POST /api/v1/projects/{id}/bom/{item_id}/locate`. Project summaries include `github_repo`.
 
 **Delivery**
 - A GitHub Actions workflow builds and publishes a `linux/amd64` image to GHCR, and static assets carry a content hash so a reverse proxy never serves stale files.
