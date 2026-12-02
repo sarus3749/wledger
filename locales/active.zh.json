@@ -1366,5 +1366,17 @@
   },
   "SourcingInfoPlaceholder": {
     "other": "订单号、卖家、日期、支付价格……"
+  },
+  "AuditSource": {
+    "other": "来源"
+  },
+  "AuditSourceAll": {
+    "other": "所有来源"
+  },
+  "AuditSourceWeb": {
+    "other": "网站"
+  },
+  "AuditSourceAPI": {
+    "other": "API"
   }
 }

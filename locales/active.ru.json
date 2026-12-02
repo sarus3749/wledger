@@ -1366,5 +1366,17 @@
   },
   "SourcingInfoPlaceholder": {
     "other": "Номер заказа, продавец, дата, цена…"
+  },
+  "AuditSource": {
+    "other": "Источник"
+  },
+  "AuditSourceAll": {
+    "other": "Все источники"
+  },
+  "AuditSourceWeb": {
+    "other": "Сайт"
+  },
+  "AuditSourceAPI": {
+    "other": "API"
   }
 }

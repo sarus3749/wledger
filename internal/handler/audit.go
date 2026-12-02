@@ -56,6 +56,10 @@ func (h *Handler) HandleAuditLogs(w http.ResponseWriter, r *http.Request) {
 
 	actionType := q.Get("action_type")
 	entityType := q.Get("entity_type")
+	source := q.Get("source")
+	if source != "web" && source != "api" {
+		source = ""
+	}
 	search := q.Get("search")
 	startDate := parseDateFilter(q.Get("start_date"), false)
 	endDate := parseDateFilter(q.Get("end_date"), true)
@@ -74,6 +78,7 @@ func (h *Handler) HandleAuditLogs(w http.ResponseWriter, r *http.Request) {
 		ActionType: sql.NullString{String: actionType, Valid: actionType != ""},
 		EntityType: sql.NullString{String: entityType, Valid: entityType != ""},
 		Search:     sql.NullString{String: search, Valid: search != ""},
+		Source:     sql.NullString{String: source, Valid: source != ""},
 		UserID:     userID,
 		StartDate:  startDate,
 		EndDate:    endDate,
@@ -91,6 +96,7 @@ func (h *Handler) HandleAuditLogs(w http.ResponseWriter, r *http.Request) {
 		EntityType: params.EntityType,
 		UserID:     params.UserID,
 		Search:     params.Search,
+		Source:     params.Source,
 		StartDate:  params.StartDate,
 		EndDate:    params.EndDate,
 	}

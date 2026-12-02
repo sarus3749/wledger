@@ -1384,5 +1384,17 @@
   },
   "SourcingInfoPlaceholder": {
     "other": "N.º de pedido, vendedor, fecha, precio pagado…"
+  },
+  "AuditSource": {
+    "other": "Origen"
+  },
+  "AuditSourceAll": {
+    "other": "Todos los orígenes"
+  },
+  "AuditSourceWeb": {
+    "other": "Sitio web"
+  },
+  "AuditSourceAPI": {
+    "other": "API"
   }
 }
