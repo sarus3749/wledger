@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/go-chi/chi/v5"
+
 	"github.com/tuxedocurly/wledger/internal/mcpserver"
 )
 
@@ -140,5 +142,76 @@ func TestMCP_ToolsReplayTheRESTAPI(t *testing.T) {
 	}
 	if res := callTool(wr.Plaintext, "get_project", map[string]any{"project_id": 0}); !res.Result.IsError {
 		t.Fatalf("project_id 0 must be an error")
+	}
+}
+
+func TestMCP_ReadToolsWithoutArguments(t *testing.T) {
+	h := newHarness(t, false, false)
+	_, wr := seedUserAndToken(t, h.tokenSvc, h.store, "mcp0@example.com", "editor", "read,write", nil)
+	api := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.URL.Path = "/api/v1" + r.URL.Path
+		h.handler.ServeHTTP(w, r)
+	})
+	mcpHandler := mcpserver.Handler(api, "test", nil)
+	for _, args := range []string{`{"name":"list_projects"}`, `{"name":"list_projects","arguments":{}}`, `{"name":"list_projects","arguments":null}`, `{"name":"list_racks"}`, `{"name":"list_parts"}`} {
+		body := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":` + args + `}`
+		req := httptest.NewRequest(http.MethodPost, "/mcp", strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Accept", "application/json, text/event-stream")
+		req.Header.Set("Authorization", "Bearer "+wr.Plaintext)
+		rr := httptest.NewRecorder()
+		mcpHandler.ServeHTTP(rr, req)
+		var out rpcResponse
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		if out.Result.IsError || out.Error != nil {
+			t.Errorf("%s -> %d %s", args, rr.Code, rr.Body.String())
+		}
+	}
+}
+
+// The MCP endpoint is mounted on a chi router in production; replayed API calls must not
+// inherit that router's method/path state.
+func TestMCP_ReplayUnderChiRouter(t *testing.T) {
+	h := newHarness(t, false, false)
+	_, wr := seedUserAndToken(t, h.tokenSvc, h.store, "mcpchi@example.com", "editor", "read,write", nil)
+	api := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.URL.Path = "/api/v1" + r.URL.Path
+		h.handler.ServeHTTP(w, r)
+	})
+	outer := chi.NewRouter()
+	outer.Handle("/mcp", mcpserver.Handler(api, "test", nil))
+
+	call := func(name string, args map[string]any) rpcResponse {
+		body, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": name, "arguments": args}})
+		req := httptest.NewRequest(http.MethodPost, "/mcp", bytes.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Accept", "application/json, text/event-stream")
+		req.Header.Set("Authorization", "Bearer "+wr.Plaintext)
+		rr := httptest.NewRecorder()
+		outer.ServeHTTP(rr, req)
+		if rr.Code != http.StatusOK {
+			t.Fatalf("%s: HTTP %d %s", name, rr.Code, rr.Body.String())
+		}
+		var out rpcResponse
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		return out
+	}
+
+	if res := call("list_projects", map[string]any{}); res.Result.IsError {
+		t.Fatalf("list_projects under chi: %s", res.Result.Content[0].Text)
+	}
+	if res := call("list_racks", nil); res.Result.IsError {
+		t.Fatalf("list_racks under chi: %s", res.Result.Content[0].Text)
+	}
+	res := call("create_project", map[string]any{"name": "Under chi"})
+	var proj struct {
+		ID int64 `json:"id"`
+	}
+	_ = json.Unmarshal([]byte(res.Result.Content[0].Text), &proj)
+	if res.Result.IsError || proj.ID == 0 {
+		t.Fatalf("create_project under chi: %s", res.Result.Content[0].Text)
+	}
+	if res := call("get_project", map[string]any{"project_id": proj.ID}); res.Result.IsError {
+		t.Fatalf("get_project under chi: %s", res.Result.Content[0].Text)
 	}
 }
