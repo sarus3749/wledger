@@ -24,7 +24,23 @@ type ContextKey string
 
 const (
 	UserContextKey ContextKey = ContextKey(config.SessionKeyUserID)
+	// SourceContextKey tells audit logging where the request came from (SourceWeb or SourceAPI).
+	SourceContextKey ContextKey = "audit_source"
 )
+
+// Audit sources.
+const (
+	SourceWeb = "web"
+	SourceAPI = "api"
+)
+
+// SourceFromContext returns the audit source of the request, defaulting to the web UI.
+func SourceFromContext(ctx context.Context) string {
+	if s, ok := ctx.Value(SourceContextKey).(string); ok && s != "" {
+		return s
+	}
+	return SourceWeb
+}
 
 type settingsContextKey struct{}
 

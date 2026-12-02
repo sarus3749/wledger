@@ -30,6 +30,7 @@ type AuditLog struct {
 	OldValue   interface{}    `json:"old_value"`
 	NewValue   interface{}    `json:"new_value"`
 	CreatedAt  sql.NullTime   `json:"created_at"`
+	Source     string         `json:"source"`
 }
 
 type Bin struct {

@@ -205,6 +205,7 @@ func (s *service) fetchBackupManifest(ctx context.Context) (*Manifest, []db.Part
 			OldValue:   toJSONRaw(l.OldValue),
 			NewValue:   toJSONRaw(l.NewValue),
 			CreatedAt:  l.CreatedAt,
+			Source:     l.Source,
 		})
 	}
 
@@ -907,6 +908,7 @@ func (s *service) restoreV2AndAudit(ctx context.Context, qtx db.Querier, manifes
 			OldValue:   oldVal,
 			NewValue:   newVal,
 			CreatedAt:  l.CreatedAt,
+			Source:     l.Source,
 		}); err != nil {
 			return fmt.Errorf("audit log restore: %w", err)
 		}

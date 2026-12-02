@@ -100,6 +100,7 @@ func bearerAuthMiddleware(tokens TokenAuthenticator) func(http.Handler) http.Han
 			ctx := context.WithValue(r.Context(), principalContextKey, principal)
 			ctx = auth.WithUser(ctx, principal.User)
 			ctx = context.WithValue(ctx, middleware.UserContextKey, principal.User.ID)
+			ctx = context.WithValue(ctx, middleware.SourceContextKey, middleware.SourceAPI)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}

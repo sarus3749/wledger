@@ -70,6 +70,7 @@ This fork layers on features that were missing for day-to-day use. Everything be
 
 Connect your WLED-powered LED strips or matrices to your storage — or manage controller-less storage racks natively.
 
+- **Audit log source:** every audit entry records whether the action came from the website or from the REST API (a bearer token), with a badge and a filter in the Audit Logs page. Entries older than this feature show as website.
 - **Safe LED Auto Map:** the painter's "Auto Map" buttons only renumber LEDs on existing drawers; they never move, rename, resize or add drawers on a rack that already has a layout (they populate a rack only when it is empty).
 - **Visual Locate, Multi-LED & X/Y Crosshair Bins:** Click "Locate" on a part and its bin glows instantly — supporting 1-LED-per-bin grids, multi-LED wide bins (`Width >= 1`), and front-mounted **X/Y Crosshair (2-Strip)** perimeter layouts (`Cols + Rows` LEDs across 1 or 2 GPIOs).
 - **Standalone Containers:** Create and organize controller-less containers without any fake controller IP workarounds, mount them on Dashboard Walls, and attach/detach them to WLED controllers anytime.
