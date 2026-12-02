@@ -1399,5 +1399,11 @@
   },
   "AuditSourceAPI": {
     "other": "API"
+  },
+  "APIDocsMCPTitle": {
+    "other": "MCP-сервер (ИИ-ассистенты)"
+  },
+  "APIDocsMCPDescription": {
+    "other": "Тот же API доступен как сервер Model Context Protocol с теми же токенами и правами: ассистенты могут искать детали, менять остатки, подсвечивать ячейки и управлять проектами и BOM. Адрес и пример:"
   }
 }

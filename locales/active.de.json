@@ -1399,5 +1399,11 @@
   },
   "AuditSourceAPI": {
     "other": "API"
+  },
+  "APIDocsMCPTitle": {
+    "other": "MCP-Server (KI-Assistenten)"
+  },
+  "APIDocsMCPDescription": {
+    "other": "Dieselbe API ist als Model-Context-Protocol-Server verfügbar, mit denselben Tokens und Rechten: Assistenten können Teile suchen, Bestände anpassen, Fächer beleuchten sowie Projekte und Stücklisten verwalten. Endpunkt und Beispiel:"
   }
 }

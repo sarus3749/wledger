@@ -23,7 +23,9 @@ type Options struct {
 	UploadsDir       string
 	LoginRateLimiter *middleware.IPRateLimiter
 	APIRouter        http.Handler
-	TokenHandler     *handler.APITokenHandler
+	// MCPHandler serves the Model Context Protocol endpoint at /mcp (Bearer-authenticated).
+	MCPHandler   http.Handler
+	TokenHandler *handler.APITokenHandler
 }
 
 // New creates and configures a new chi router using default background context and runtime config.
@@ -84,6 +86,12 @@ func NewWithOptions(ctx context.Context, mw *middleware.Manager, sessionManager 
 		r.Group(func(r chi.Router) {
 			r.Use(csrfProtectionMiddleware())
 			r.Mount("/api/v1", opts.APIRouter)
+		})
+	}
+	if opts.MCPHandler != nil {
+		r.Group(func(r chi.Router) {
+			r.Use(csrfProtectionMiddleware())
+			r.Handle("/mcp", opts.MCPHandler)
 		})
 	}
 
@@ -292,7 +300,7 @@ func csrfProtectionMiddleware() func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		protected := protection.Handler(next)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if strings.HasPrefix(r.URL.Path, "/api/v1/") && hasBearerToken(r) {
+			if (strings.HasPrefix(r.URL.Path, "/api/v1/") || r.URL.Path == "/mcp") && hasBearerToken(r) {
 				next.ServeHTTP(w, r)
 				return
 			}

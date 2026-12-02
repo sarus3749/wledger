@@ -70,6 +70,7 @@ This fork layers on features that were missing for day-to-day use. Everything be
 
 Connect your WLED-powered LED strips or matrices to your storage — or manage controller-less storage racks natively.
 
+- **MCP server (`/mcp`):** the REST API is also exposed as a Model Context Protocol server (Streamable HTTP, same `Authorization: Bearer wlg_...` tokens and scopes) so AI assistants can search the inventory, adjust stock, light drawers and manage projects and BOMs. Example: `claude mcp add --transport http wledger https://your-host/mcp --header "Authorization: Bearer wlg_..."`. Tool calls replay the REST API in-process, so validation and audit logging (source "api") are identical.
 - **Audit log source:** every audit entry records whether the action came from the website or from the REST API (a bearer token), with a badge and a filter in the Audit Logs page. Entries older than this feature show as website.
 - **Safe LED Auto Map:** the painter's "Auto Map" buttons only renumber LEDs on existing drawers; they never move, rename, resize or add drawers on a rack that already has a layout (they populate a rack only when it is empty).
 - **Visual Locate, Multi-LED & X/Y Crosshair Bins:** Click "Locate" on a part and its bin glows instantly — supporting 1-LED-per-bin grids, multi-LED wide bins (`Width >= 1`), and front-mounted **X/Y Crosshair (2-Strip)** perimeter layouts (`Cols + Rows` LEDs across 1 or 2 GPIOs).

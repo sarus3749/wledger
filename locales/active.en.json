@@ -1417,5 +1417,11 @@
   },
   "AuditSourceAPI": {
     "other": "API"
+  },
+  "APIDocsMCPTitle": {
+    "other": "MCP server (AI assistants)"
+  },
+  "APIDocsMCPDescription": {
+    "other": "The same API is available as a Model Context Protocol server, with the same tokens and scopes: assistants can search parts, adjust stock, light drawers and manage projects and BOMs. Endpoint and example:"
   }
 }

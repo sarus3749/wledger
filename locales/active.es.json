@@ -1417,5 +1417,11 @@
   },
   "AuditSourceAPI": {
     "other": "API"
+  },
+  "APIDocsMCPTitle": {
+    "other": "Servidor MCP (asistentes de IA)"
+  },
+  "APIDocsMCPDescription": {
+    "other": "La misma API está disponible como servidor Model Context Protocol, con los mismos tokens y permisos: los asistentes pueden buscar piezas, ajustar el stock, iluminar cajones y gestionar proyectos y BOM. Endpoint y ejemplo:"
   }
 }
