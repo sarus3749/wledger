@@ -44,7 +44,7 @@ var APIReference = []APIGroup{
 		{"PATCH", "/bins/{id}", "write", "Rename and/or resize a bin (col_span, row_span). Overlaps return 409.", `{"name": "A1", "row_span": 2}`},
 		{"DELETE", "/bins/{id}", "write", "Delete an empty bin (409 when it still holds stock).", ""},
 		{"GET", "/controllers", "read", "List WLED controllers.", ""},
-		{"POST", "/controllers/{id}/locate", "read", "Light one bin of a controller (bin_id) or the whole controller.", `{"bin_id": 34}`},
+		{"POST", "/controllers/{id}/locate", "read", "Light one bin of a controller: the given bin_id, or the first configured bin when omitted.", `{"bin_id": 34}`},
 		{"POST", "/hardware/stop-locate", "read", "Turn every light off.", ""},
 	}},
 	{Title: "Projects", Endpoints: []APIEndpoint{
